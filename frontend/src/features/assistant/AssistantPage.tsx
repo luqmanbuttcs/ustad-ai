@@ -266,8 +266,8 @@ export function AssistantPage() {
   useEffect(() => {
     // Braces matter: newer browsers return a Promise from scrollIntoView, and React treats an
     // effect's return value as its cleanup function.
-    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
-  }, [msgs, chat.isPending, photo.isPending])
+    if (msgs.length || busy) endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+  }, [msgs, busy])
   const onPhoto = (file: File | undefined) => {
     if (!file || busy) return
     const note = text.trim()
@@ -311,7 +311,7 @@ export function AssistantPage() {
             onChange={(e) => setMachineId(e.target.value ? Number(e.target.value) : null)}
             className="min-h-10 w-full min-w-0 rounded-xl border border-line bg-surface-subtle px-3 text-sm font-semibold text-ink sm:w-auto"
           >
-            <option value="">Not sure / general</option>
+            <option value="">General question</option>
             {machines.data?.map((m) => (
               <option key={m.id} value={m.id}>
                 {m.display_name}{m.status === 'red' ? ' · critical' : m.status === 'yellow' ? ' · watch' : ''}
@@ -329,22 +329,22 @@ export function AssistantPage() {
 
       <div className="flex-1 overflow-y-auto overscroll-contain" aria-live="polite">
         {msgs.length === 0 && (
-          <div className="rise flex min-h-full flex-col justify-end gap-4 pb-2 sm:justify-start">
-            <div className="flex items-start gap-3">
+          <div className="rise flex min-h-full flex-col gap-4 pb-2">
+            <div className="mt-auto flex items-start gap-3 sm:mt-0">
               <span className="btn-brand grid size-10 shrink-0 place-items-center rounded-2xl text-white">
                 <Sparkles size={20} aria-hidden />
               </span>
               <div className="lift min-w-0 rounded-2xl rounded-tl-md border border-line/80 bg-card px-4 py-3">
                 <p className="urdu text-lg leading-relaxed text-ink" lang="ur" dir="rtl">السلام علیکم! میں استاد ہوں۔</p>
                 <p className="mt-1 text-sm text-ink">Tell me what the machine is doing. Type, speak in Urdu, or send a photo of the part.</p>
-                <p className="mt-1 text-xs text-muted">I answer from the manuals, with page numbers, and from your team's past fixes.</p>
+                <p className="mt-1 hidden text-xs text-muted min-[380px]:block">I answer from the manuals, with page numbers, and from your team's past fixes.</p>
               </div>
             </div>
             <div>
               <p className="mb-2 px-1 text-[11px] font-bold tracking-wider text-muted uppercase">Try one</p>
-              <div className="no-scrollbar -mx-3 flex gap-2 overflow-x-auto px-3 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+              <div className="flex flex-wrap gap-2">
                 {CHIPS.map((c) => (
-                  <button key={c} type="button" onClick={() => send(c)} dir="auto" className={cn('min-h-10 shrink-0 rounded-full border border-line bg-card px-4 text-[13px] font-semibold whitespace-nowrap text-ink shadow-sm hover:border-brand hover:bg-brand-soft active:scale-[0.98]', isUrduScript(c) && 'urdu text-sm font-normal')}>
+                  <button key={c} type="button" onClick={() => send(c)} dir="auto" className={cn('min-h-10 max-w-full rounded-full border border-line bg-card px-3.5 py-1.5 text-left text-[13px] leading-snug font-semibold text-ink shadow-sm hover:border-brand hover:bg-brand-soft active:scale-[0.98]', isUrduScript(c) && 'urdu text-sm font-normal')}>
                     {c}
                   </button>
                 ))}

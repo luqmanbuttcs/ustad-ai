@@ -20,7 +20,7 @@ const TABS = [
   { key: 'active', label: 'Active' },
   { key: 'done', label: 'Done' },
   { key: 'all', label: 'All' },
-  { key: 'know', label: 'Team know-how' },
+  { key: 'know', label: <><span className="sm:hidden">Know-how</span><span className="hidden sm:inline">Team know-how</span></> },
 ] as const
 
 
@@ -218,7 +218,7 @@ function WorkOrderRow({ wo }: { wo: WorkOrder }) {
               {wo.assignee_id == null && <option value="">Unassigned</option>}
               {techs.data?.map((t) => (
                 <option key={t.id} value={t.id}>
-                  {t.name} ({t.skill}, {t.shift})
+                  {t.name} ({t.skill}){t.shift ? ` · ${t.shift}` : ''}
                 </option>
               ))}
             </select>

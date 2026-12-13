@@ -154,7 +154,7 @@ export function EmptyState({ children }: { children: ReactNode }) {
 /** Segmented tabs (pill group). */
 export function Tabs<T extends string>({ tabs, value, onChange, label }: { tabs: { key: T; label: ReactNode }[]; value: T; onChange: (k: T) => void; label: string }) {
   return (
-    <div role="tablist" aria-label={label} className="no-scrollbar flex max-w-full gap-1 self-start overflow-x-auto rounded-xl border border-line bg-surface-subtle p-1">
+    <div role="tablist" aria-label={label} className="grid w-full auto-cols-fr grid-flow-col gap-1 rounded-xl border border-line bg-surface-subtle p-1 sm:flex sm:w-auto sm:max-w-full sm:self-start">
       {tabs.map((t) => (
         <button
           key={t.key}
@@ -162,7 +162,7 @@ export function Tabs<T extends string>({ tabs, value, onChange, label }: { tabs:
           type="button"
           aria-selected={value === t.key}
           onClick={() => onChange(t.key)}
-          className={cn('flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-semibold transition-colors sm:px-4', value === t.key ? 'bg-card text-ink shadow-sm' : 'text-muted hover:text-ink')}
+          className={cn('flex min-h-10 min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-lg px-1.5 text-[13px] font-semibold transition-colors sm:shrink-0 sm:gap-1.5 sm:px-4 sm:text-sm', value === t.key ? 'bg-card text-ink shadow-sm' : 'text-muted hover:text-ink')}
         >
           {t.label}
         </button>

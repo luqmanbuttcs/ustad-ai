@@ -405,8 +405,8 @@ export function DashboardPage() {
           <Search size={18} className="absolute top-1/2 left-3 -translate-y-1/2 text-outline" aria-hidden />
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search machine" className="min-h-10 w-full rounded-lg border border-line bg-card pr-3 pl-10 text-sm" />
         </label>
-        <div className="no-scrollbar relative -mx-2.5 flex items-center gap-1.5 overflow-x-auto px-2.5 sm:contents">
-        <div className="flex shrink-0 gap-1.5 sm:flex-wrap" role="group" aria-label="Filter by status">
+        {/* Phones: status chips as an even 4-up grid, then line + open-WO toggle side by side. Nothing scrolls or clips. */}
+        <div className="grid grid-cols-4 gap-1.5 sm:flex sm:flex-wrap" role="group" aria-label="Filter by status">
           {FILTERS.map((f) => (
             <button
               key={f.key}
@@ -414,26 +414,28 @@ export function DashboardPage() {
               aria-pressed={status === f.key}
               onClick={() => setStatus(f.key)}
               className={cn(
-                'inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-sm font-medium',
+                'inline-flex min-h-10 min-w-0 items-center justify-center gap-1 rounded-full border px-1.5 text-[13px] font-medium whitespace-nowrap sm:gap-1.5 sm:px-3.5 sm:text-sm',
                 status === f.key ? 'border-brand bg-brand-soft text-brand-dark' : 'border-line bg-card text-ink hover:bg-paper',
               )}
             >
-              {f.icon && <f.icon size={16} className={f.color} aria-hidden />} {f.label}
+              {f.icon && <f.icon size={15} className={cn('shrink-0 max-[379px]:hidden', f.color)} aria-hidden />}
+              <span className="truncate">{f.label}</span>
             </button>
           ))}
         </div>
-        <label className="shrink-0">
-          <span className="sr-only">Production line</span>
-          <select value={line} onChange={(e) => setLine(e.target.value)} className="min-h-10 rounded-lg border border-line bg-card px-3 text-sm">
-            {LINES.map((l) => (
-              <option key={l}>{l}</option>
-            ))}
-          </select>
-        </label>
-        <label className="flex min-h-10 shrink-0 items-center gap-2 px-1 text-sm whitespace-nowrap text-ink">
-          <input type="checkbox" checked={withWo} onChange={(e) => setWithWo(e.target.checked)} className="size-4 accent-brand" />
-          <span className="sm:hidden">Open work orders</span><span className="hidden sm:inline">Machines with open work orders</span>
-        </label>
+        <div className="grid grid-cols-2 gap-1.5 sm:contents">
+          <label className="min-w-0">
+            <span className="sr-only">Production line</span>
+            <select value={line} onChange={(e) => setLine(e.target.value)} className="min-h-10 w-full rounded-lg border border-line bg-card px-3 text-sm sm:w-auto">
+              {LINES.map((l) => (
+                <option key={l}>{l}</option>
+              ))}
+            </select>
+          </label>
+          <label className={cn('flex min-h-10 min-w-0 items-center gap-2 rounded-lg border px-3 text-[13px] text-ink sm:border-0 sm:px-1 sm:text-sm', withWo ? 'border-brand bg-brand-soft/60' : 'border-line')}>
+            <input type="checkbox" checked={withWo} onChange={(e) => setWithWo(e.target.checked)} className="size-4 shrink-0 accent-brand" />
+            <span className="truncate sm:hidden">Open orders</span><span className="hidden whitespace-nowrap sm:inline">Machines with open work orders</span>
+          </label>
         </div>
         <span className="ml-auto hidden text-[13px] text-muted sm:inline">Sorted by risk, worst first</span>
       </div>
