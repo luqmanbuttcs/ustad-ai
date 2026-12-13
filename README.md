@@ -7,6 +7,10 @@
 
 > The live server may take up to a minute to wake if nobody has used it recently.
 
+![UstadAI dashboard: M-003 caught 24 hours before it fails, work order raised and alert sent](docs/screenshots/dashboard.jpg)
+
+**Jump to:** [Screenshots](#screenshots) · [What it does](#what-ustadai-does) · [Accuracy](#accuracy) · [Architecture](#architecture) · [Project structure](#project-structure) · [Run it locally](#run-it-locally) · [Demo script](#demo-script-for-judges) · [Team](#team)
+
 ## The problem
 When a machine breaks in a Pakistani factory, the line stops and everyone waits for the one senior "ustad" who knows the machine. Manuals are long English PDFs that most technicians don't read. Maintenance usually happens after the breakdown, at a cost of lakhs of rupees per hour of downtime.
 
@@ -26,6 +30,19 @@ When a machine breaks in a Pakistani factory, the line stops and everyone waits 
 | ⭐ Extra | **Spoken replies:** every answer can be read aloud in a Pakistani Urdu voice, and plays automatically when the question was spoken (hands-free for a technician at the machine) | Assistant (Sunein / Listen) |
 | ⭐ Extra | **Photo diagnosis:** photograph a part, leak or nameplate. A vision model describes it, reads the nameplate, and the assistant answers with cited manual pages | Assistant (camera button) |
 | Judges | Paste or upload **new sensor rows** (CSV or form); messy CSVs are cleaned and explained | Live Test |
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Welcome page with the 3-step guided demo](docs/screenshots/welcome.jpg) | ![Ask Ustad answering an Urdu question with manual pages and a team fix](docs/screenshots/assistant-urdu.jpg) |
+| **Welcome page.** Every visit starts here, with a 3-step guided demo, light and dark themes, and the builder's links. | **Ask Ustad in Urdu.** Safety step first, numbered repair steps, a past fix from the team, and the manual pages it used. |
+| ![Machine page for M-003 with reasons and risk trend](docs/screenshots/machine.jpg) | ![Work orders raised automatically, with alerts](docs/screenshots/work-orders.jpg) |
+| **Machine page.** Risk, the likely part, the reasons in plain words, the 7-day risk trend and the repair history. | **Work orders.** Raised automatically when a machine turns 🔴, assigned by skill and shift. Closing one records the fix. |
+| ![Live Test scoring a judge's sensor row](docs/screenshots/live-test.jpg) | ![Reports: precision, recall, F1 and the confusion matrix](docs/screenshots/reports.jpg) |
+| **Live Test.** Paste or upload new sensor rows. An extreme reading turns the machine 🔴 at once, with the reason. | **Reports.** Precision, recall and F1 on unseen months, against a baseline, plus manual-search accuracy. |
+| ![Dashboard in the dark control-room theme](docs/screenshots/dashboard-dark.jpg) | <img src="docs/screenshots/phone-dashboard.jpg" alt="Dashboard on a phone" width="300"> |
+| **Dark theme.** A control-room look for the shop floor; the app follows the system setting. | **On a phone.** Bottom navigation, large touch targets, no sideways scrolling. Installable as an app (PWA). |
 
 ## Accuracy
 **Failure prediction.** For every machine-hour the model predicts which component fails in the next 24 h. We use a time-based split: train on Jan–Aug 2015, tune thresholds on Sep–Oct, and test on unseen Nov–Dec 2015.
@@ -65,6 +82,38 @@ flowchart LR
 - **Two LLM calls per question** (planner, then composer). Cited pages are checked against the retrieved pages, so the model cannot invent page numbers.
 - **Light enough for a 512 MB free server:** an int8 MiniLM embedder runs on onnxruntime, with no torch and no vector DB. The whole app uses about 300–400 MB RAM.
 
+## Project structure
+```
+ustad-ai/
+├── backend/                 FastAPI app (Python 3.12)
+│   ├── app/
+│   │   ├── api/             REST endpoints: machines, telemetry, assistant, voice, vision, work orders, reports
+│   │   ├── ml/              features, XGBoost training, prediction, guardrails, "why" explanations
+│   │   ├── rag/             manual ingestion (PyMuPDF), int8 MiniLM embedder, BM25 + vector search
+│   │   ├── agent/           planner and composer prompts, tools, Groq → Gemini failover
+│   │   ├── services/        scoring, work orders, alerts (email/WhatsApp/log), team know-how, CSV cleaning, simulator clock
+│   │   └── db/              SQLAlchemy models and demo seeding
+│   ├── artifacts/           trained model, metrics.json, sensor stats, manual search index
+│   ├── data/
+│   │   ├── manuals/         motor, pump and compressor manuals (PDF) + manuals.json
+│   │   ├── eval/            30 hand-labelled manual-search questions
+│   │   └── raw/             Azure PdM dataset (the 80 MB telemetry CSV is not committed; the demo replays artifacts/demo_slice.parquet)
+│   ├── models/minilm-int8/  quantised embedding model used in production
+│   ├── scripts/             eval_rag, build_demo_slice, prepare_deploy
+│   └── tests/               39 pytest tests
+├── frontend/                React 19 + Vite + TypeScript + Tailwind v4
+│   ├── public/              icons, PWA manifest, builder photo
+│   └── src/
+│       ├── features/        welcome, dashboard, machine, assistant, work-orders, reports, live-test
+│       ├── components/      app shell, guided demo card, UI kit, brand icons
+│       ├── api/             typed API client
+│       └── lib/             voice recording, spoken replies, photo resize, helpers
+├── docs/                    build plan and phase notes written at hour 0, plus README screenshots
+├── design/                  Google Stitch UI explorations and the design system
+├── Dockerfile               one container: builds the frontend, serves it from FastAPI
+└── .env.example             every setting the app reads (copy to .env; never commit .env)
+```
+
 ## Tech stack
 FastAPI · SQLAlchemy + SQLite · XGBoost · scikit-learn (Isolation Forest) · PyMuPDF · onnxruntime (MiniLM int8) · BM25 · Groq (gpt-oss, Qwen vision, Whisper) · Gemini · edge-tts · React 19 · Vite · TypeScript · Tailwind v4 · TanStack Query · Recharts · Resend · Docker · Railway
 
@@ -88,7 +137,7 @@ npm install && npm run dev                          # open http://localhost:5173
 ```
 Or run everything in one container: `docker build -t ustadai . && docker run -p 10000:10000 --env-file .env ustadai`, then open http://localhost:10000.
 
-**Tests:** `cd backend && python -m pytest` runs 37 tests: model, API, telemetry cleaning, assistant, work orders, alerts, team know-how, spoken replies and photo diagnosis.
+**Tests:** `cd backend && python -m pytest` runs 39 tests: model, API, telemetry cleaning, assistant, work orders, alerts, team know-how, spoken replies and photo diagnosis.
 
 ## Demo script (for judges)
 1. **Welcome page:** the first visit opens an intro with a 3-step guided demo (Start the 3-step demo). The ⓘ button or the footer's "About & demo" link brings it back.

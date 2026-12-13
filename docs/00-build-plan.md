@@ -1,4 +1,6 @@
-# CLAUDE.md: UstadAI (AI Maintenance Engineer for Pakistani Factories)
+# 00 · Build plan: UstadAI (AI Maintenance Engineer for Pakistani Factories)
+
+> Written at the start of the hackathon (13 Dec 2026, hour 0) to plan the 24 hours. Some early choices changed while building: alerts moved from Telegram to email, and the app is deployed on Railway instead of Hugging Face Spaces. The main [README](../README.md) describes the finished project.
 
 > **Ustad** (استاد) = the senior master technician every factory depends on. UstadAI keeps that knowledge in the company.
 > Infinity Hack '26 · AI Track. Target: **Level 3 (Production), 100 marks**, built in strict level order so a working Level 1 always exists.
@@ -11,15 +13,15 @@ This file is the source of truth for how we build. **Read it at the start of eve
 
 | # | File | Use it when |
 |---|------|-------------|
-| 01 | [docs/01-research-product-understanding.md](docs/01-research-product-understanding.md) | Deciding *what* to build, scope cuts, acceptance criteria |
-| 02 | [docs/02-folder-structure-installation.md](docs/02-folder-structure-installation.md) | Creating files, installing, env vars, conventions |
-| 03 | [docs/03-ui-ux-design.md](docs/03-ui-ux-design.md) | Any screen, layout, color, copy |
-| 04 | [docs/04-frontend.md](docs/04-frontend.md) | React code, state, API client, components |
-| 05 | [docs/05-external-platforms.md](docs/05-external-platforms.md) | Groq, Gemini, Whisper, email/WhatsApp alerts, datasets, manuals, HF Spaces |
-| 06 | [docs/06-backend.md](docs/06-backend.md) | FastAPI, DB schema, endpoints, ML, RAG, agent |
-| 07 | [docs/07-testing-and-fixing.md](docs/07-testing-and-fixing.md) | Tests, eval sets, bug workflow, QA checklist |
-| 08 | [docs/08-deployment.md](docs/08-deployment.md) | Docker, CI/CD, HF Spaces, rollback |
-| 09 | [docs/09-presentation.md](docs/09-presentation.md) | Pitch deck, demo video, live demo script |
+| 01 | [docs/01-research-product-understanding.md](01-research-product-understanding.md) | Deciding *what* to build, scope cuts, acceptance criteria |
+| 02 | [docs/02-folder-structure-installation.md](02-folder-structure-installation.md) | Creating files, installing, env vars, conventions |
+| 03 | [docs/03-ui-ux-design.md](03-ui-ux-design.md) | Any screen, layout, color, copy |
+| 04 | [docs/04-frontend.md](04-frontend.md) | React code, state, API client, components |
+| 05 | [docs/05-external-platforms.md](05-external-platforms.md) | Groq, Gemini, Whisper, email/WhatsApp alerts, datasets, manuals, HF Spaces |
+| 06 | [docs/06-backend.md](06-backend.md) | FastAPI, DB schema, endpoints, ML, RAG, agent |
+| 07 | [docs/07-testing-and-fixing.md](07-testing-and-fixing.md) | Tests, eval sets, bug workflow, QA checklist |
+| 08 | [docs/08-deployment.md](08-deployment.md) | Docker, CI/CD, HF Spaces, rollback |
+| 09 | [docs/09-presentation.md](09-presentation.md) | Pitch deck, demo video, live demo script |
 
 ---
 

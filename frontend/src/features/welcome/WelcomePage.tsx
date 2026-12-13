@@ -157,7 +157,7 @@ export function WelcomePage() {
       </section>
 
       {/* Proof */}
-      <section className="mx-auto -mt-8 max-w-6xl px-4 md:px-6">
+      <section className="relative z-10 mx-auto -mt-8 max-w-6xl px-4 md:px-6">
         <div className="lift grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line/80 bg-line md:grid-cols-4">
           {stats.map((s, i) => (
             <div key={s.label} className="rise flex flex-col gap-1 bg-card p-4 md:p-5" style={{ '--i': i } as React.CSSProperties}>

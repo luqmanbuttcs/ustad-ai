@@ -1,0 +1,4 @@
+# Keep GitHub's language bar honest: the Stitch design exports are reference HTML, not app code.
+design/** linguist-documentation
+docs/** linguist-documentation
+*.pdf binary
