@@ -41,6 +41,14 @@ function Root() {
   )
 }
 
+// A reload always starts at the top: forget the browser's and the router's saved scroll positions.
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+try {
+  sessionStorage.removeItem('react-router-scroll-positions')
+} catch {
+  /* storage blocked */
+}
+
 const router = createBrowserRouter([
   {
     element: <Root />,
