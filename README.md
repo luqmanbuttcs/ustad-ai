@@ -40,7 +40,7 @@ All **114 of 114** test-period failures were flagged 🔴, on average **23.5 hou
 
 The guardrails flag extreme sensor readings even when the model has seen no error codes, which is the case for judges' brand-new rows. There are two: one on the 3 h and 24 h averages, and one on the **newest single reading**, so a single extreme row pasted in Live Test (for example vibration 75) turns the machine 🔴 at once instead of being averaged away. They cost a little precision (11 extra alarms in two months) and make the system robust.
 
-**Manual search.** On 25 hand-labelled technician questions (15 original plus 10 judge-style questions written later, without tuning on them), the right manual page is the top result for **21/25 (84%)** and in the top 4 for **23/25 (92%)**. Run `python -m scripts.eval_rag` to check. In the app, an LLM first rewrites Urdu and Roman Urdu questions into English search queries.
+**Manual search.** Three manuals are indexed: a motor (WEG W22), a pump (Grundfos NK) and an air compressor (KAESER SK). On 30 hand-labelled technician questions (15 original, 10 judge-style questions written later without tuning on them, and 5 compressor questions), the right manual page is the top result for **25/30 (83%)** and in the top 4 for **28/30 (93%)**. Run `python -m scripts.eval_rag` to check. In the app, an LLM first rewrites Urdu and Roman Urdu questions into English search queries.
 
 Sources: `backend/artifacts/metrics.json` and `backend/data/eval/golden_questions.json`.
 
@@ -104,6 +104,7 @@ Or run everything in one container: `docker build -t ustadai . && docker run -p 
 - Microsoft Azure Predictive Maintenance dataset (Kaggle: `arnabbiswas1/microsoft-azure-predictive-maintenance`). The sim clock replays Dec 2015.
 - WEG low-voltage electric motors installation, operation and maintenance manual (50033244). Only the English pages are indexed.
 - Grundfos NK, NKG installation and operating instructions.
+- KAESER SK series rotary screw compressor operating manual (901848 21 E, via ManualsLib). The table-of-contents pages are skipped (`backend/data/manuals/manuals.json`).
 - all-MiniLM-L6-v2 (sentence-transformers, Apache-2.0), int8 ONNX.
 
 ## Team

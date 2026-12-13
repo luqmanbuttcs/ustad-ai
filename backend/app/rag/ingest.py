@@ -42,14 +42,23 @@ def is_english(text: str) -> bool:
 
 
 def manual_meta(pdf: Path) -> dict:
-    """Title + kind (motor | pump) from the optional manuals.json, else from the file name."""
+    """Title, kind (motor | pump | compressor) and pages to skip, from the optional manuals.json, else the file name.
+
+    skip_pages is an inclusive [first, last] range, e.g. a table of contents that would match every query.
+    """
     cfg_file = MANUALS_DIR / "manuals.json"
     cfg = json.loads(cfg_file.read_text(encoding="utf-8")) if cfg_file.exists() else {}
     if pdf.name in cfg:
-        return {"title": cfg[pdf.name].get("title", pdf.stem), "kind": cfg[pdf.name].get("kind", "general")}
+        c = cfg[pdf.name]
+        return {"title": c.get("title", pdf.stem), "kind": c.get("kind", "general"), "skip": c.get("skip_pages")}
     name = pdf.stem.lower()
-    kind = "pump" if "pump" in name or "etanorm" in name else "motor" if "motor" in name or "w22" in name else "general"
-    return {"title": pdf.stem.replace("_", " ").replace("-", " "), "kind": kind}
+    kind = (
+        "pump" if "pump" in name or "etanorm" in name
+        else "motor" if "motor" in name or "w22" in name
+        else "compressor" if "compressor" in name
+        else "general"
+    )  # fmt: skip
+    return {"title": pdf.stem.replace("_", " ").replace("-", " "), "kind": kind, "skip": None}
 
 
 def _clean_pages(pages: list[str]) -> list[str]:
@@ -91,7 +100,10 @@ def extract_chunks(pdf: Path) -> list[dict]:
     pages = _clean_pages(raw)
     chunks = []
     skipped = 0
+    first, last = meta["skip"] or (0, 0)
     for i, text in enumerate(pages):
+        if first <= i + 1 <= last:
+            continue
         if not is_english(text):
             skipped += 1
             continue

@@ -1,0 +1,7 @@
+{
+  "compressor_manual.pdf": {
+    "title": "KAESER SK compressor manual",
+    "kind": "compressor",
+    "skip_pages": [1, 19]
+  }
+}

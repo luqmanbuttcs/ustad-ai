@@ -13,7 +13,7 @@ import { BuilderPhoto, GITHUB, GitHubIcon, LINKEDIN, LinkedInIcon, REPO } from '
 const FEATURES = [
   { icon: Activity, title: 'Failure warning 24 h early', text: 'An XGBoost model plus sensor guardrails scores every machine every hour and says which part is likely to fail, and why.' },
   { icon: Mic, title: 'Ask Ustad in Urdu, by voice', text: 'Type or speak in Urdu, Roman Urdu or English. Ustad answers in your language and can read the answer aloud.' },
-  { icon: BookOpenText, title: 'Answers from the real manuals', text: 'Every fix cites the WEG motor or Grundfos pump manual with the page number, so a technician can check it.' },
+  { icon: BookOpenText, title: 'Answers from the real manuals', text: 'Every fix cites the motor, pump or compressor manual with the page number, so a technician can check it.' },
   { icon: ClipboardCheck, title: 'Work orders raise themselves', text: 'When a machine turns critical, a P1 work order is created, the right technician is assigned and an alert goes out.' },
   { icon: Lightbulb, title: 'Team know-how that stays', text: 'Closing a job records the cause and the fix. Ustad quotes it next time, even after that technician has left.' },
   { icon: Camera, title: 'Photo diagnosis', text: 'Snap the part or its nameplate. Ustad reads it, spots the problem and answers with manual pages.' },
@@ -51,7 +51,7 @@ export function WelcomePage() {
     { value: r ? `${r.events.caught}/${r.events.failures}` : '114/114', label: 'real failures caught in the test period' },
     { value: r ? `${Math.round(r.events.avg_lead_hours)} h` : '23 h', label: 'warning before the breakdown, on average' },
     { value: r ? r.binary.f1.toFixed(2) : '0.96', label: 'F1 score on unseen months' },
-    { value: '84%', label: 'questions answered from the right manual page first' },
+    { value: '83%', label: 'questions answered from the right manual page first' },
   ]
 
   return (

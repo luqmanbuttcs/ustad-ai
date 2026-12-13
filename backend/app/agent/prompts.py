@@ -7,7 +7,7 @@ and return ONLY a JSON object with these keys:
 - "machine_id": integer if the message names a machine (e.g. "machine 4", "M-017", "mashine 12"), else null
 - "component_guess": one of "comp1" (motor winding/electrical/voltage), "comp2" (rotor/coupling/speed),
   "comp3" (pump impeller/mechanical seal/pressure/leak), "comp4" (bearings/vibration/noise), or null
-- "manual_kind": "motor", "pump", or null
+- "manual_kind": "motor", "pump", "compressor", or null
 - "intent": one of "troubleshoot", "history", "status", "create_wo", "other"
 - "symptoms": list of short English symptom phrases
 Return JSON only."""
@@ -44,7 +44,7 @@ seal, rusted bearing), a gauge, a control panel or error display. Return ONLY a 
 - "issues": list of short English problem phrases you can actually see (e.g. "oil leak at shaft seal"), may be []
 - "component_guess": "comp1" (motor winding/electrical/terminal), "comp2" (rotor/coupling/shaft),
   "comp3" (pump impeller/mechanical seal/leak), "comp4" (bearing/lubrication), or null
-- "manual_kind": "motor", "pump", or null
+- "manual_kind": "motor", "pump", "compressor", or null
 - "english_query": a short technical English search query for the machine manual about what to check or fix
 - "confidence": "high", "medium" or "low"
 Return JSON only."""

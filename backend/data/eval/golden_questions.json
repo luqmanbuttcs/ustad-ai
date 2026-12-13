@@ -23,5 +23,10 @@
   {"q": "Pump runs but delivers less water than it should", "manual": "Grundfos", "pages": [46, 47], "set": "judge-style"},
   {"q": "How do I prime the pump when the water level is below the pump?", "manual": "Grundfos", "pages": [37], "set": "judge-style"},
   {"q": "How do I check the pump is turning in the right direction?", "manual": "Grundfos", "pages": [37, 46], "set": "judge-style"},
-  {"q": "Is it OK to run the pump with the outlet valve closed?", "manual": "Grundfos", "pages": [50, 28], "set": "judge-style"}
+  {"q": "Is it OK to run the pump with the outlet valve closed?", "manual": "Grundfos", "pages": [50, 28], "set": "judge-style"},
+  {"q": "The compressor is using too much oil and oil is leaking inside the machine", "manual": "KAESER", "pages": [72, 73], "set": "compressor"},
+  {"q": "How do I change the cooling oil in the compressor?", "manual": "KAESER", "pages": [89, 90, 91, 92], "set": "compressor"},
+  {"q": "How do I check the compressor cooling oil level?", "manual": "KAESER", "pages": [84, 85], "set": "compressor"},
+  {"q": "How do I check and adjust the compressor drive belt tension?", "manual": "KAESER", "pages": [82, 83], "set": "compressor"},
+  {"q": "At what temperature should the compressor shut down for safety?", "manual": "KAESER", "pages": [84, 41], "set": "compressor"}
 ]

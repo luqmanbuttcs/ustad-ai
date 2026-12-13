@@ -84,7 +84,7 @@ def answer(db: Session, message: str, machine_id: int | None = None, language: s
     comp = plan.get("component_guess") if plan.get("component_guess") in COMPONENT_NAMES else None
     if comp is None and health and health.get("likely_component"):
         comp = health["likely_component"]
-    kind = plan.get("manual_kind") if plan.get("manual_kind") in ("motor", "pump") else None
+    kind = plan.get("manual_kind") if plan.get("manual_kind") in ("motor", "pump", "compressor") else None
     if kind is None:  # planner unsure or offline: route by the words in the question
         kind = guess_manual_kind(message, str(plan.get("english_query") or ""))
     hits, found = search_manual(str(plan.get("english_query") or message), kind=kind)
