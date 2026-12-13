@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
   Activity, ArrowRight, BellRing, BookOpenText, BrainCircuit, Camera, ClipboardCheck, Cpu, Factory,
-  Lightbulb, Mic, Play, Smartphone, Sparkles, Wrench,
+  Laptop, Lightbulb, Mic, Play, Smartphone, Sparkles, Wrench,
 } from 'lucide-react'
 import { getModelReport } from '../../api'
 import { useApp } from '../../store'
@@ -98,23 +98,30 @@ export function WelcomePage() {
                 Open the dashboard <ArrowRight size={18} aria-hidden />
               </button>
             </div>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-muted dark:text-white/55">
-              <span className="flex items-center gap-2">
-                <BuilderPhoto size={36} />
-                <span>
-                  Built by <span className="font-semibold text-ink dark:text-white/85">Muhammad Luqman Butt</span>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-3 text-xs text-muted dark:text-white/55">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <BuilderPhoto size={40} />
+                <span className="flex min-w-0 flex-col leading-tight">
+                  <span className="text-[11px]">Built by</span>
+                  <span className="text-[13px] font-semibold whitespace-nowrap text-ink dark:text-white/90">Muhammad Luqman Butt</span>
                 </span>
-              </span>
-              <span className="flex items-center gap-1">
-                <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" aria-label="Luqman Butt on LinkedIn (opens in a new tab)" className="grid size-9 place-items-center rounded-lg text-ink/70 hover:bg-ink/5 hover:text-ink dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white">
-                  <LinkedInIcon size={16} />
-                </a>
-                <a href={GITHUB} target="_blank" rel="noopener noreferrer" aria-label="Luqman Butt on GitHub (opens in a new tab)" className="grid size-9 place-items-center rounded-lg text-ink/70 hover:bg-ink/5 hover:text-ink dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white">
-                  <GitHubIcon size={16} />
-                </a>
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Smartphone size={14} aria-hidden /> Works on a phone
+                <span className="flex items-center">
+                  <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" aria-label="Luqman Butt on LinkedIn (opens in a new tab)" className="grid size-9 place-items-center rounded-lg text-ink/70 hover:bg-ink/5 hover:text-[#0A66C2] dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white">
+                    <LinkedInIcon size={17} />
+                  </a>
+                  <a href={GITHUB} target="_blank" rel="noopener noreferrer" aria-label="Luqman Butt on GitHub (opens in a new tab)" className="grid size-9 place-items-center rounded-lg text-ink/70 hover:bg-ink/5 hover:text-ink dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white">
+                    <GitHubIcon size={17} />
+                  </a>
+                </span>
+              </div>
+              <span
+                title="Works on laptop and phone"
+                className="flex items-center gap-1.5 rounded-full border border-ink/10 bg-white/60 px-2.5 py-1.5 text-ink/70 dark:border-white/15 dark:bg-white/5 dark:text-white/70"
+              >
+                <Laptop size={16} aria-hidden />
+                <span className="h-3 w-px bg-current opacity-30" aria-hidden />
+                <Smartphone size={15} aria-hidden />
+                <span className="sr-only">Works on laptop and phone</span>
               </span>
             </div>
           </div>
@@ -235,24 +242,26 @@ export function WelcomePage() {
             </div>
           </div>
         </div>
-        <div className="lift mt-6 flex flex-col gap-4 rounded-2xl border border-line/80 bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex min-w-0 items-center gap-3">
-            <BuilderPhoto size={72} />
+        <div className="lift mt-6 flex flex-col items-center gap-5 rounded-2xl border border-line/80 bg-card p-5 text-center sm:flex-row sm:justify-between sm:text-left">
+          <div className="flex min-w-0 flex-col items-center gap-3 sm:flex-row sm:gap-4">
+            <BuilderPhoto size={88} />
             <div className="min-w-0">
               <p className="text-[11px] font-bold tracking-wider text-brand uppercase">Built by</p>
-              <p className="font-display text-lg font-semibold text-ink">Muhammad Luqman Butt</p>
-              <p className="text-[13px] text-muted">Solo, in 24 hours, for Infinity Hack &rsquo;26</p>
+              <p className="font-display text-xl font-semibold text-ink">Muhammad Luqman Butt</p>
+              <p className="text-[13px] text-muted" style={{ textWrap: 'balance' }}>
+                Solo, in 24 hours, for <span className="whitespace-nowrap">Infinity Hack &rsquo;26</span>
+              </p>
             </div>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#0A66C2] px-4 text-sm font-semibold text-white hover:brightness-110">
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:justify-end">
+            <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#0A66C2] px-4 text-sm font-semibold text-white hover:brightness-110">
               <LinkedInIcon /> LinkedIn
             </a>
-            <a href={GITHUB} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-ink px-4 text-sm font-semibold text-paper hover:opacity-90">
+            <a href={GITHUB} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-ink px-4 text-sm font-semibold text-paper hover:opacity-90">
               <GitHubIcon /> GitHub
             </a>
-            <a href={REPO} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-4 text-sm font-semibold text-ink hover:bg-surface-subtle">
-              <GitHubIcon size={16} />Source code
+            <a href={REPO} target="_blank" rel="noopener noreferrer" className="col-span-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line px-4 text-sm font-semibold text-ink hover:bg-surface-subtle">
+              <GitHubIcon size={16} /> Source code
             </a>
           </div>
         </div>
