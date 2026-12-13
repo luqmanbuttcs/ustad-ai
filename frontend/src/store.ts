@@ -34,26 +34,14 @@ interface AppState {
   setIncident: (i: Incident | null) => void
 }
 
-// The intro shows once per browser tab session, so every new visitor (and every judge opening the link) starts on it.
-const INTRO_KEY = 'ustad-intro-seen'
-const introSeen = () => {
-  try { return sessionStorage.getItem(INTRO_KEY) === '1' } catch { return false }
-}
-const rememberIntro = (seen: boolean) => {
-  try { if (seen) sessionStorage.setItem(INTRO_KEY, '1'); else sessionStorage.removeItem(INTRO_KEY) } catch { /* private mode */ }
-}
-
+// The intro is not saved anywhere: every page load or reload starts on the welcome page.
 export const useApp = create<AppState>()(
   persist(
     (set) => ({
-      seenIntro: introSeen(),
-      setSeenIntro: (seenIntro) => {
-        rememberIntro(seenIntro)
-        set({ seenIntro })
-      },
+      seenIntro: false,
+      setSeenIntro: (seenIntro) => set({ seenIntro }),
       tour: { active: false, done: [], minimized: false },
       startTour: () => {
-        rememberIntro(true)
         set({ seenIntro: true, tour: { active: true, done: [], minimized: false } })
       },
       endTour: () => set((st) => ({ tour: { ...st.tour, active: false } })),
@@ -69,7 +57,7 @@ export const useApp = create<AppState>()(
       setIncident: (incident) => set({ incident }),
     }),
     { name: 'ustad-app', partialize: (s) => ({ role: s.role, theme: s.theme, tour: s.tour }),
-      // Older builds saved seenIntro in localStorage; ignore it so the intro follows the per-session rule.
+      // Older builds saved seenIntro in localStorage; ignore it so every load starts on the intro.
       merge: (saved, current) => ({ ...current, ...(saved as Partial<AppState>), seenIntro: current.seenIntro }),
     },
   ),

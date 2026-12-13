@@ -227,7 +227,7 @@ export function AppShell() {
     document.title = 'UstadAI'
   }, [loc.pathname])
 
-  if (!seenIntro && loc.pathname === '/') return <Navigate to="/welcome" replace />
+  if (!seenIntro) return <Navigate to="/welcome" replace />
 
   return (
     <div className="min-h-dvh pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">
