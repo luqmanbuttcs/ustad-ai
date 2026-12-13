@@ -118,26 +118,43 @@ ustad-ai/
 FastAPI · SQLAlchemy + SQLite · XGBoost · scikit-learn (Isolation Forest) · PyMuPDF · onnxruntime (MiniLM int8) · BM25 · Groq (gpt-oss, Qwen vision, Whisper) · Gemini · edge-tts · React 19 · Vite · TypeScript · Tailwind v4 · TanStack Query · Recharts · Resend · Docker · Railway
 
 ## Run it locally
-Requirements: Python 3.12+ and Node 20+.
+There are two ways. Pick one.
 
+| | Option A: development mode | Option B: one Docker container |
+|---|---|---|
+| Good for | changing the code (hot reload) | trying the finished app, same as the live server |
+| Needs | Python 3.12+ and Node 20+ | Docker |
+| Open | **http://localhost:5173** (Vite, which forwards `/api` to the backend on port 8000) | **http://localhost:10000** (FastAPI serves the built app and the API) |
+
+First, in both cases, create your secrets file (it is never committed):
 ```bash
-# 1. Secrets (never committed)
-cp .env.example .env        # add GROQ_API_KEY, GEMINI_API_KEY (and RESEND_API_KEY + ALERT_EMAIL_TO for email)
-
-# 2. Backend
-cd backend
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-python -m app.rag.ingest                            # index the manuals in data/manuals (about 30 s)
-uvicorn app.main:app --reload --port 8000           # first start seeds the demo database
-
-# 3. Frontend (second terminal)
-cd frontend
-npm install && npm run dev                          # open http://localhost:5173
+cp .env.example .env        # Windows PowerShell: copy .env.example .env
+# then add GROQ_API_KEY, GEMINI_API_KEY (and RESEND_API_KEY + ALERT_EMAIL_TO for email alerts)
 ```
-Or run everything in one container: `docker build -t ustadai . && docker run -p 10000:10000 --env-file .env ustadai`, then open http://localhost:10000.
 
-**Tests:** `cd backend && python -m pytest` runs 39 tests: model, API, telemetry cleaning, assistant, work orders, alerts, team know-how, spoken replies and photo diagnosis.
+### Option A: development mode (two terminals)
+```bash
+# Terminal 1: backend on port 8000
+cd backend
+python -m venv .venv
+source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python -m app.rag.ingest           # index the manuals in data/manuals (about 30 s)
+uvicorn app.main:app --reload --port 8000    # first start seeds the demo database
+
+# Terminal 2: frontend on port 5173
+cd frontend
+npm install
+npm run dev                        # then open http://localhost:5173
+```
+
+### Option B: one Docker container
+```bash
+docker build -t ustadai .
+docker run -p 10000:10000 --env-file .env ustadai    # then open http://localhost:10000
+```
+
+**Tests:** from `backend/` (with the virtual environment active), `python -m pytest` runs 39 tests: model, API, telemetry cleaning, assistant, work orders, alerts, team know-how, spoken replies and photo diagnosis.
 
 ## Demo script (for judges)
 1. **Welcome page:** the first visit opens an intro with a 3-step guided demo (Start the 3-step demo). The ⓘ button or the footer's "About & demo" link brings it back.
