@@ -1,6 +1,6 @@
 # 06 · Backend
 
-Python 3.11 · FastAPI · SQLAlchemy 2 + SQLite · XGBoost · IsolationForest · SHAP · ChromaDB + BM25 · OpenAI SDK (Groq/Gemini).
+Python 3.12 · FastAPI · SQLAlchemy 2 + SQLite · XGBoost · IsolationForest · SHAP · ChromaDB + BM25 · OpenAI SDK (Groq/Gemini).
 
 ## 1. System architecture
 
@@ -8,14 +8,14 @@ Python 3.11 · FastAPI · SQLAlchemy 2 + SQLite · XGBoost · IsolationForest ·
 flowchart TB
     subgraph Client
       FE[React app]
-      TGU[Supervisor on Telegram]
+      TGU[Supervisor: email / WhatsApp]
     end
     subgraph Container[Docker container on HF Spaces :7860]
       API[FastAPI routers]
       subgraph Services
         SC[scoring.py<br/>rescore + transitions]
         WO[work_orders.py<br/>create + assign]
-        AL[alerts.py<br/>Telegram / Resend / log]
+        AL[alerts.py<br/>Email (Resend) / WhatsApp (CallMeBot) / log]
         CLK[sim_clock.py]
         VO[voice.py]
       end
@@ -40,7 +40,7 @@ flowchart TB
     FE -->|/api| API
     API --> SC --> FEAT --> XGB & IF
     SC --> SH
-    SC -->|🔴 transition| WO --> AL --> TGX[Telegram API] --> TGU
+    SC -->|🔴 transition| WO --> AL --> TGX[Resend / CallMeBot] --> TGU
     API --> CLK
     API --> VO --> GW[Groq Whisper]
     API --> LANG --> PLAN --> TOOLS --> COMP
@@ -129,7 +129,7 @@ erDiagram
         string name
         string skill
         string shift
-        string telegram_handle
+        string phone
         bool active
     }
     work_orders {
@@ -185,7 +185,7 @@ erDiagram
 | `predictions` | `status ∈ green, yellow, red`; `reasons` = list of `{feature, text, shap, pct_change}` | (machine_id, ts DESC) |
 | `technicians` | `skill ∈ electrical, mechanical, pump` | — |
 | `work_orders` | `code = WO-0001`; `priority ∈ P1,P2,P3`; `status ∈ open, in_progress, done`; `source ∈ auto_alert, chat, manual` | (status), (machine_id, component, status) for dedupe |
-| `alerts` | `channel ∈ telegram, email, log` | (machine_id, created_at) |
+| `alerts` | `channel ∈ email, whatsapp, log` | (machine_id, created_at) |
 
 Seeded technicians `[Assumption]`: Imran (electrical, day), Bilal (mechanical, day), Asif (pump, day), Naveed (electrical, night), Usman (mechanical, night), Kashif (pump, night).
 
@@ -213,7 +213,7 @@ All under `/api`. JSON. Errors: `{"error":{"code","message","details"}}` with pr
 | PATCH | `/work-orders/{id}` | status / assignee | L3 |
 | GET | `/technicians` | list + open WO counts | L3 |
 | GET | `/alerts?limit=50` | feed | L3 |
-| POST | `/alerts/test` | send test Telegram/email | L3 |
+| POST | `/alerts/test` | send test email/WhatsApp | L3 |
 | GET | `/reports/model` | metrics.json | L3 |
 | GET | `/reports/kpis` | plant KPIs | L3 |
 
@@ -307,8 +307,11 @@ on transition to red → handle_red(machine, prediction)
 - Judge rows: score each affected machine at `max(row.datetime)` for that machine (not sim_now).
 - Unknown machine id → create machine (`model="unknown"` → all model one-hot 0, `age=median`).
 
+### 5.4b Sensor guardrails (added after stress tests, 13 Dec)
+The model leans heavily on error codes (top-6 features by gain are error counts). Judges' new rows carry no error codes, so a pure model kept an obviously overheating machine 🟢. Fix: per-sensor `z = |mean − healthy mean| / healthy std` on the 3 h and 24 h means. `z ≥ 4` → at least 🟡, `z ≥ 8` → 🔴 with component = that sensor's mapped part (comp1 volt, comp2 rotate, comp3 pressure, comp4 vibration). Displayed risk is lifted to 0.75+ for guardrail reds. `metrics.json` reports both `binary` (the served system, model + guardrails) and `model_only`.
+
 ### 5.5 Explain why (`ml/explain.py`)
-- SHAP `TreeExplainer` on predicted class; take top-3 positive contributions.
+- SHAP values from XGBoost's built-in `pred_contribs=True` (no `shap` package needed) for the predicted class; take top-3 positive contributions, skipping trivial ones (sensor change < 10 %, level < 5 % off normal).
 - Templates: `vibration_delta_24h_pct` → "Vibration up 42% vs previous 24 h (48.1 → 68.3)"; `error4_count_24h` → "3× error E4 in last 24 h"; `hours_since_comp4_replaced` → "Bearings last replaced 141 days ago".
 - Reasons stored in English with structured fields; the composer translates them in chat; UI uses templates per language for status labels.
 
@@ -374,7 +377,7 @@ handle_red(machine, pred):
                                problem = "Predicted {component_name} failure in 24 h: {top_reason}",
                                steps = top RAG steps for component (composer in English, cached per component))
   if last alert for machine < ALERT_COOLDOWN_HOURS ago (sim time): skip
-  send_alert(telegram → email → log)
+  send_alert(email → whatsapp (if configured) → log)
 ```
 ### 9.2 Technician assignment
 `skill_for(component)`: comp1 → electrical, comp2/comp4 → mechanical, comp3 → pump. Pick active technician with that skill on the shift matching sim hour (day 08–20) with the fewest open WOs; ties → lowest id. No match → any technician with fewest open WOs.
@@ -389,7 +392,7 @@ handle_red(machine, pred):
 - [ ] All keys server-side; never returned by any endpoint; `/health` shows booleans only.
 - [ ] Input validation with pydantic; upload size limit; CSV parsed with pandas (no eval).
 - [ ] Simple in-memory rate limit: `/chat` 20/min/IP, `/voice` 10/min/IP, `/telemetry*` 30/min/IP.
-- [ ] LLM output treated as data: JSON-parse with schema; cited pages validated; HTML escaped in Telegram messages.
+- [ ] LLM output treated as data: JSON-parse with schema; cited pages validated; HTML escaped in alert emails.
 - [ ] CORS only in dev (`localhost:5173`); prod is same-origin.
 - [ ] Logs exclude API keys and full audio.
 
@@ -416,6 +419,6 @@ handle_red(machine, pred):
 - [ ] SHAP reasons + % change sentences
 **L3**
 - [ ] work order service + endpoints + assignment
-- [ ] red-transition handler + alerts (Telegram, Resend, log) + cooldown
+- [ ] red-transition handler + alerts (Resend email, CallMeBot WhatsApp, log) + cooldown
 - [ ] `/reports/model`, `/reports/kpis`
 - [ ] rate limits + admin token

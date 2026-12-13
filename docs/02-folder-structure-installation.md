@@ -54,7 +54,7 @@ infinity-wave-hackathon/
 │   │   └── services/
 │   │       ├── scoring.py        # rescore + status transition detection
 │   │       ├── work_orders.py    # WO creation + technician assignment
-│   │       ├── alerts.py         # Telegram / Resend / log
+│   │       ├── alerts.py         # Email (Resend) / WhatsApp (CallMeBot) / log
 │   │       ├── voice.py          # Groq Whisper call
 │   │       └── sim_clock.py      # simulated "now"
 │   ├── scripts/
@@ -89,7 +89,7 @@ infinity-wave-hackathon/
 
 | Tool | Version | Check |
 |---|---|---|
-| Python | 3.11.x | `python --version` |
+| Python | 3.12.x (numpy, scikit-learn, xgboost need ≥ 3.12) | `python --version` |
 | Node.js | 22 LTS | `node -v` |
 | npm | 10+ | `npm -v` |
 | Git | 2.40+ | `git --version` |
@@ -111,13 +111,13 @@ pyarrow
 numpy
 scikit-learn
 xgboost
-shap
+# (no shap: XGBoost pred_contribs gives SHAP values)
 joblib
 pymupdf
 chromadb
 rank-bm25
 openai            # used for BOTH Groq and Gemini (OpenAI-compatible endpoints)
-httpx             # Telegram + Resend
+httpx             # Resend email + CallMeBot WhatsApp
 python-multipart  # file uploads
 kaggle            # optional, data download
 pytest
@@ -153,10 +153,10 @@ GEMINI_CHAT_MODEL=gemini-2.5-flash          # [Assumption] verify in ai.google.d
 LLM_TIMEOUT_SECONDS=20
 
 # ---- Alerts ----
-TELEGRAM_BOT_TOKEN=
-TELEGRAM_CHAT_ID=
-RESEND_API_KEY=                             # optional email
-ALERT_EMAIL_TO=
+RESEND_API_KEY=                             # email alerts (primary)
+ALERT_EMAIL_TO=                             # your own email (the one you signed up to Resend with)
+CALLMEBOT_PHONE=                            # optional WhatsApp: your number, e.g. 923001234567
+CALLMEBOT_API_KEY=                          # optional WhatsApp key from CallMeBot
 ALERT_COOLDOWN_HOURS=6
 
 # ---- App ----

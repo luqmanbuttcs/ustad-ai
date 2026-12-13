@@ -1,0 +1,91 @@
+{
+  "trained_at": "2026-12-13T13:07:05+00:00",
+  "git_sha": "unknown",
+  "horizon_hours": 24,
+  "train_period": "2015-01-03..2015-08-31",
+  "val_period": "2015-09-01..2015-10-31",
+  "test_period": "2015-11-01..2016-01-01",
+  "best_iteration": 392,
+  "thresholds": {
+    "yellow": 0.2226,
+    "red": 0.4451
+  },
+  "binary": {
+    "precision": 0.9257,
+    "recall": 0.9981,
+    "f1": 0.9605,
+    "pr_auc": 0.9994,
+    "confusion": [
+      [
+        144203,
+        215
+      ],
+      [
+        5,
+        2677
+      ]
+    ],
+    "support_pos": 2682,
+    "support_total": 147100
+  },
+  "model_only": {
+    "precision": 0.9853,
+    "recall": 0.9981,
+    "f1": 0.9917,
+    "pr_auc": 0.9996,
+    "confusion": [
+      [
+        144378,
+        40
+      ],
+      [
+        5,
+        2677
+      ]
+    ],
+    "support_pos": 2682,
+    "support_total": 147100
+  },
+  "guardrails": {
+    "yellow_z": 4.0,
+    "red_z": 8.0
+  },
+  "per_component": {
+    "comp1": {
+      "precision": 0.9625,
+      "recall": 0.9926,
+      "f1": 0.9773,
+      "support": 672
+    },
+    "comp2": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 1062
+    },
+    "comp3": {
+      "precision": 0.9745,
+      "recall": 1.0,
+      "f1": 0.9871,
+      "support": 420
+    },
+    "comp4": {
+      "precision": 0.9944,
+      "recall": 1.0,
+      "f1": 0.9972,
+      "support": 528
+    }
+  },
+  "events": {
+    "failures": 114,
+    "caught": 114,
+    "event_recall": 1.0,
+    "avg_lead_hours": 23.5
+  },
+  "baseline": {
+    "name": "any sensor 24 h mean z-score > 2",
+    "precision": 0.1213,
+    "recall": 1.0,
+    "f1": 0.2163
+  }
+}

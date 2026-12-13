@@ -36,7 +36,7 @@ Pakistan's textile, cement, pharma and food-processing plants run on motors, pum
 | US-06 | Technician | be told what happened on this machine before ("comp2 replaced on …") | I reuse past fixes | L2 |
 | US-07 | Supervisor | see *why* a machine is at risk ("vibration +40% in 24 h") | I trust and act on the alert | L2 |
 | US-08 | Supervisor | get an auto-generated work order (machine, problem, priority, steps, technician) | no paperwork | L3 |
-| US-09 | Supervisor | get a Telegram (and optional email) alert when a machine turns 🔴 | I react even off-site | L3 |
+| US-09 | Supervisor | get an email (and optional WhatsApp) alert when a machine turns 🔴 | I react even off-site | L3 |
 | US-10 | Manager | see precision, recall, F1 of the model and downtime KPIs | I can trust and justify it | L3 |
 | US-11 | Anyone | open a public link | judges can test live | L3 |
 
@@ -44,7 +44,7 @@ Pakistan's textile, cement, pharma and food-processing plants run on motors, pum
 
 ### Level 1 · Core
 - [ ] **FR-1 Prediction:** model outputs, per machine per hour, `risk` = P(any component fails in next 24 h) and `likely_component`.
-- [ ] **FR-2 Status bands:** 🟢 `risk < 0.30`, 🟡 `0.30–0.70`, 🔴 `≥ 0.70` `[Assumption: tuned on validation set, stored in config]`. Isolation Forest anomaly can raise 🟢 → 🟡, never lower.
+- [ ] **FR-2 Status bands:** thresholds tuned on the validation set and stored in `artifacts/metrics.json` (first run: 🟢 `< 0.22`, 🟡 `0.22–0.45`, 🔴 `≥ 0.45`). **Sensor guardrails:** any sensor's 3 h or 24 h mean ≥ 4 healthy-fleet std devs from normal raises 🟢 → 🟡, ≥ 8 std devs forces 🔴 with that sensor's component. Isolation Forest anomaly can raise 🟢 → 🟡. Nothing ever lowers a status.
 - [ ] **FR-3 Dashboard:** grid of all 100 machines with status, risk %, model, age; filters by status; sorted by risk.
 - [ ] **FR-4 Machine detail:** last 48 h telemetry chart (volt, rotate, pressure, vibration), risk trend, current prediction.
 - [ ] **FR-5 New sensor rows:** accept CSV upload, JSON API and a manual form in Azure telemetry schema; rescore instantly.
@@ -58,7 +58,7 @@ Pakistan's textile, cement, pharma and food-processing plants run on motors, pum
 
 ### Level 3 · Production
 - [ ] **FR-11 Auto work order:** on 🔴 transition (or from chat), create WO with machine, problem summary, priority (P1–P3), steps (from RAG), assigned technician (skill + workload rule), status `open → in_progress → done`.
-- [ ] **FR-12 Alerts:** Telegram message to supervisor on 🔴 transition, with risk, reason, WO id and link; 6 h cooldown per machine.
+- [ ] **FR-12 Alerts:** Email (+ optional WhatsApp) to supervisor on 🔴 transition, with risk, reason, WO id and link; 6 h cooldown per machine.
 - [ ] **FR-13 Accuracy report:** precision, recall, F1, PR-AUC, confusion matrix on a held-out time-based test set; per-component breakdown.
 - [ ] **FR-14 Live deployment:** public HTTPS URL, `/api/health` green.
 
@@ -85,22 +85,22 @@ Pakistan's textile, cement, pharma and food-processing plants run on motors, pum
 |---|---|
 | Azure PdM dataset, 100 machines | Real PLC/SCADA/IoT ingestion (MQTT, OPC-UA) |
 | 1–2 public manuals (motor + centrifugal pump) | Full manual library per OEM |
-| Telegram alerts (+ optional email) | WhatsApp Business API (needs Meta approval) |
+| Email alerts (+ optional WhatsApp via CallMeBot) | Official WhatsApp Business API (needs Meta approval), Telegram (access issues in Pakistan) |
 | Role switcher, no login | Real auth, multi-plant tenancy |
 | Text replies (Urdu/Roman Urdu/English) | Urdu text-to-speech (stretch only, browser voice if available) |
 | SQLite reseeded on boot | Persistent cloud Postgres, audit trail |
 | Rule-based technician assignment | Scheduling optimization, spare-parts inventory |
 
-## 7. Domain mapping `[Assumption: confirm during EDA]`
+## 7. Domain mapping (confirmed in EDA, 13 Dec)
 
 The Azure dataset uses generic components. We map them to real parts so the manual answers make sense:
 
-| Dataset | Dominant signal (verify in EDA) | Mapped real part | Manual section |
+| Dataset | Dominant signal: 24 h mean before failure vs fleet mean | Mapped real part | Manual section |
 |---|---|---|---|
-| `comp1` | voltage | Motor winding / electrical supply | Motor manual: electrical, insulation |
-| `comp2` | rotation | Rotor / coupling / belt drive | Motor manual: alignment, coupling |
-| `comp3` | pressure | Pump impeller / mechanical seal | Pump manual: seal, impeller, cavitation |
-| `comp4` | vibration | Bearings | Motor + pump: bearing lubrication/replacement |
+| `comp1` | voltage +12 % | Motor winding / electrical supply | Motor manual: electrical, insulation |
+| `comp2` | rotation −17 % | Rotor / coupling / belt drive | Motor manual: alignment, coupling |
+| `comp3` | pressure +24 % | Pump impeller / mechanical seal | Pump manual: seal, impeller, cavitation |
+| `comp4` | vibration +25 % | Bearings | Motor + pump: bearing lubrication/replacement |
 | `error1..5` | — | Shown as fault codes `E1..E5` | — |
 | machines 1–100 | — | Mix of "Motor-Pump sets" across 4 lines (Spinning, Weaving, Dyeing, Utilities) `[Assumption]` | — |
 
@@ -115,7 +115,7 @@ The Azure dataset uses generic components. We map them to real parts so the manu
 - [ ] Whisper returns **Hindi (Devanagari)** for Urdu speech → force `language="ur"`; if Devanagari detected, transliterate via LLM.
 - [ ] Both LLM providers **rate-limited** → return retrieval-only answer: top manual passages + page numbers.
 - [ ] Repeated 🔴 → **no alert spam** (cooldown) and **no duplicate open WO** per machine/component.
-- [ ] Telegram not configured → alerts logged and shown in UI "Alerts" feed.
+- [ ] No alert channel configured → alerts logged and shown in UI "Alerts" feed.
 - [ ] Safety questions (electrical isolation) → always prepend LOTO (lockout/tagout) warning.
 
 ## 9. Success metrics
@@ -125,7 +125,7 @@ The Azure dataset uses generic components. We map them to real parts so the manu
 | Failure prediction quality (20) | Test-set F1 ≥ 0.70, recall ≥ 0.80 for "fail in 24 h" `[Assumption: realistic for Azure PdM with rolling features]` |
 | Manual Q&A accuracy (20) | ≥ 85 % of 20 golden questions retrieve the correct page in top-3; 100 % answers cite a page or say "not found" |
 | Urdu / voice (10) | 10/10 golden Urdu/Roman Urdu queries answered in the right script; voice demo works end-to-end |
-| Automation (15) | WO + Telegram alert within 5 s of 🔴 transition |
+| Automation (15) | WO + email/WhatsApp alert within 5 s of 🔴 transition |
 | Ease of use & live demo (15) | Live link up; technician asks in ≤ 2 taps; demo script runs in < 3 min |
 | Code quality, README, architecture (10) | CI green, README complete, Mermaid architecture diagram |
 | Business impact & pitch (10) | Quantified PKR savings story (doc 09) |

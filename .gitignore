@@ -13,12 +13,13 @@ __pycache__/
 # data / runtime
 backend/data/raw/PdM_telemetry.csv
 backend/data/raw/*.zip
-backend/ustad.db
+backend/ustad.db*
 *.log
 
 # node
 node_modules/
 frontend/dist/
+backend/static/
 
 # os / editor
 .DS_Store

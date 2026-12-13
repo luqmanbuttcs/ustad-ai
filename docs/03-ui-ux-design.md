@@ -43,7 +43,7 @@ sequenceDiagram
 ```
 
 ### Flow B: Supervisor reacts to a red machine (L1/L3)
-1. Telegram ping: "🔴 M-017 risk 86%: vibration +42% in 24 h. WO-0013 created."
+1. Email/WhatsApp ping: "🔴 M-017 risk 86%: vibration +42% in 24 h. WO-0013 created."
 2. Taps link → Machine Detail → sees chart + "Why" panel.
 3. Reassigns technician in WO drawer → status `in_progress`.
 
@@ -132,7 +132,7 @@ Card: `WO-0013 · P1 · M-017 · Bearings · Imran · 06:00`. Drawer: problem, s
 Three tabs: **Upload CSV** (drag-drop, sample file download) · **Paste rows** · **Single row form** (machineID, datetime, volt, rotate, pressure, vibration). Result table + "schema help" box showing expected columns.
 
 ### 3.8 Alerts panel
-Bell dropdown: newest first; channel icons (Telegram ✓ / email ✓ / log only); link to machine + WO.
+Bell dropdown: newest first; channel icons (email ✓ / WhatsApp ✓ / log only); link to machine + WO.
 
 ## 4. Component hierarchy
 

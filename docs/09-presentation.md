@@ -12,7 +12,7 @@ Judged here: *Business impact & pitch (10)* + *Ease of use & live demo (15)*, an
 **Solution:** *UstadAI, the senior technician that never leaves.*
 1. **Predicts** which machine fails in the next 24 h (🟢🟡🔴) and **explains why**.
 2. **Guides** the technician in **Urdu, Roman Urdu or English, by voice**, with the exact manual page and what fixed it last time.
-3. **Does the paperwork**: auto work order, right technician, Telegram alert to the supervisor.
+3. **Does the paperwork**: auto work order, right technician, email/WhatsApp alert to the supervisor.
 
 **Why now:** "AI employees" for industrial maintenance are being funded globally in 2026 (PDF), and no one serves Urdu-speaking shop floors.
 
@@ -23,7 +23,7 @@ Judged here: *Business impact & pitch (10)* + *Ease of use & live demo (15)*, an
 | # | Title | Content | Visual |
 |---|---|---|---|
 | 1 | **Problem**: "Every unplanned hour costs lakhs" | 4 pains from PDF as icons; 1 hook line | Photo/illustration of factory floor + 4 icon tiles |
-| 2 | **Solution**: "UstadAI: Predict · Guide · Automate" | 3 columns matching the 3 levels; users: technician, supervisor, manager | Product screenshots: dashboard, chat in Roman Urdu, Telegram alert |
+| 2 | **Solution**: "UstadAI: Predict · Guide · Automate" | 3 columns matching the 3 levels; users: technician, supervisor, manager | Product screenshots: dashboard, chat in Roman Urdu, WhatsApp/email alert |
 | 3 | **Demo** | QR code + live URL; 3 screenshots in flow order; "try it: upload new sensor rows" | Big QR |
 | 4 | **Tech** | Architecture diagram (simplified §4); metrics tiles: F1, recall, page hit@3, Urdu pass rate; "100% free stack" | Mermaid export / clean diagram |
 | 5 | **Impact & roadmap** | PKR saved estimate, knowledge retention, lead time; roadmap (§6); team names + roles | Bar: failures caught vs missed; roadmap timeline |
@@ -35,7 +35,7 @@ Design: use tokens from doc 03 (teal brand, status colors), Inter + Noto Nastali
 Pre-demo setup:
 - [ ] Space warmed up (open `/api/health` 5 min before)
 - [ ] `POST /simulator/reset` with admin token → sim at `SIM_START`
-- [ ] Telegram group open on a phone (screen-mirrored or held to camera)
+- [ ] Email inbox (and WhatsApp, if set up) open on a phone (screen-mirrored or held to camera)
 - [ ] `judge_rows_sample.csv` on desktop; mic permission already granted
 - [ ] Pick the "hero machine" (one that turns 🔴 within +24 h replay) and note its id `[fill after training]`
 
@@ -44,7 +44,7 @@ Pre-demo setup:
 | 0:00 | — | Title slide → live URL | Hook line |
 | 0:15 | Supervisor | Dashboard: point at KPI strip and grid | "100 machines, live health from sensor data." |
 | 0:30 | Supervisor | Click **+24h** | "Watch the next day replay… M-0XX just turned red." |
-| 0:40 | Phone | Telegram ping appears | "The supervisor is alerted instantly, with a work order already created." |
+| 0:40 | Phone | Alert email / WhatsApp appears | "The supervisor is alerted instantly, with a work order already created." |
 | 0:50 | Supervisor | Open M-0XX → Why panel + chart | "Not a black box: vibration up 42 % in 24 h, 3 E4 errors, bearings 141 days old." |
 | 1:10 | Technician | Switch role → Assistant, **hold mic**, say: *"motor bohat garam ho rahi hai aur awaaz aa rahi hai"* | "Imran asks in his own language." |
 | 1:30 | Technician | Reply in Roman Urdu: safety line, steps, `p.42` chip, history ref | "Steps from the actual manual, with the page, and what fixed it last time on this machine." |
@@ -69,7 +69,7 @@ Backup if something fails live: switch to English text question; if LLM down, sh
 ```mermaid
 flowchart LR
     S[Sensor rows] --> F[Features 3h/24h] --> X[XGBoost + IsolationForest] --> D[🟢🟡🔴 + Why SHAP]
-    D -->|🔴| W[Auto work order] --> A[Telegram alert]
+    D -->|🔴| W[Auto work order] --> A[Email / WhatsApp alert]
     V[Voice / text<br/>Urdu · Roman Urdu · EN] --> WH[Whisper] --> P[Planner LLM]
     P --> M[Manual RAG<br/>page-cited] & H[History search] & D
     M & H --> C[Composer LLM<br/>same language] --> T[Technician]

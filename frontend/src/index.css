@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-urdu: "Noto Nastaliq Urdu", serif;
+  --color-brand: #0f766e;
+  --color-brand-dark: #115e59;
+  --color-ok: #16a34a;
+  --color-ok-bg: #dcfce7;
+  --color-warn: #ca8a04;
+  --color-warn-text: #854d0e;
+  --color-warn-bg: #fef9c3;
+  --color-crit: #dc2626;
+  --color-crit-bg: #fee2e2;
+}
+
+html { background: #f8fafc; color: #0f172a; }
+body { font-family: var(--font-sans); }
+.tabular { font-variant-numeric: tabular-nums; }
+.urdu { font-family: var(--font-urdu); font-size: 1.125em; line-height: 2.1; }
+
+/* native <dialog>: stop page scroll behind the modal */
+dialog:modal { overscroll-behavior: contain; }
+dialog::backdrop { background: rgb(15 23 42 / 0.5); overflow: hidden; overscroll-behavior: contain; }
+
+@keyframes pulse-once { 0% { box-shadow: 0 0 0 0 rgb(220 38 38 / .6); } 100% { box-shadow: 0 0 0 12px rgb(220 38 38 / 0); } }
+.pulse-once { animation: pulse-once 1.2s ease-out 2; }
+@media (prefers-reduced-motion: reduce) { .pulse-once { animation: none; } }

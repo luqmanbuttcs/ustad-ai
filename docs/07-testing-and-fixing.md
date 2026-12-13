@@ -42,8 +42,8 @@ LLM mocking: `llm.py` exposes `LLMClient` interface; tests inject `FakeLLM` retu
 | T-15 | FR-10 | Reason text for `vibration_delta_24h_pct=0.42` → "Vibration up 42%…" | unit | string match |
 | T-16 | FR-11 | Advance clock until M-X turns red → exactly 1 WO created, assigned to right skill | integ | 1 WO, skill ok |
 | T-17 | FR-11 | Second red tick for same machine/component → no duplicate WO | integ | still 1 |
-| T-18 | FR-12 | Red transition → alert row; Telegram mocked called once; cooldown blocks 2nd within 6 h | integ | 1 call |
-| T-19 | FR-12 | Telegram not configured → `channel="log"`, `delivered=false` | integ | exact |
+| T-18 | FR-12 | Red transition → alert row; email sender mocked, called once; cooldown blocks 2nd within 6 h | integ | 1 call |
+| T-19 | FR-12 | No alert channel configured → `channel="log"`, `delivered=false` | integ | exact |
 | T-20 | FR-13 | `/reports/model` has precision/recall/f1/pr_auc/confusion | integ | keys present |
 | T-21 | FR-14 | `/health` all true on deployed URL | smoke | 200 |
 | T-22 | NFR-4 | Upload > 5 MB → 413; non-CSV → 422 | integ | codes |
@@ -105,7 +105,7 @@ Rule: no fix merged without a test (or an eval item) that would have caught it, 
 - [ ] Voice: record 5 s Urdu → transcribed → answered
 - [ ] History reference shown for a machine with past replacement
 - [ ] Live Test: upload `judge_rows_sample.csv` → results table; degrading machine turns 🔴
-- [ ] 🔴 → WO created + Telegram received on phone (< 5 s)
+- [ ] 🔴 → WO created + alert email (and WhatsApp if set) received on phone (< 5 s)
 - [ ] WO drawer: reassign + status change persists
 - [ ] Reports: metrics + KPIs render
 

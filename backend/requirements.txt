@@ -1,0 +1,21 @@
+# Python 3.12+ (numpy / scikit-learn / xgboost below need >= 3.12)
+# --- ML (pinned: artifacts in artifacts/ were trained with these exact versions) ---
+numpy==2.5.3
+pandas==3.0.5
+pyarrow==26.0.1
+scipy==1.18.1
+scikit-learn==1.10.0
+xgboost==3.4.1
+joblib==1.6.0
+# --- API ---
+fastapi==0.168.0
+uvicorn[standard]==0.54.0
+pydantic==2.13.5
+pydantic-settings==2.16.4
+SQLAlchemy==2.1.10
+python-multipart==0.0.32
+httpx==0.29.0
+# --- RAG, LLM (added in later phases) ---
+# --- dev ---
+pytest==9.1.1
+ruff==0.17.7

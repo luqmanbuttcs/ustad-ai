@@ -16,7 +16,7 @@ flowchart LR
       UV --> SQL[(SQLite, ephemeral, reseeded)]
       UV --> ART[(model + Chroma artifacts)]
     end
-    HF -->|HTTPS| Groq & Gemini & Telegram
+    HF -->|HTTPS| Groq & Gemini & Resend
     Judges((Judges / users)) --> HF
     UR[UptimeRobot 5-min ping] --> HF
 ```
@@ -41,7 +41,7 @@ COPY frontend/ .
 RUN npm run build
 
 # --- stage 2: backend ---
-FROM python:3.11-slim
+FROM python:3.12-slim
 RUN useradd -m -u 1000 user          # HF Spaces runs as uid 1000
 WORKDIR /app
 COPY backend/requirements.txt .
@@ -90,7 +90,7 @@ flowchart LR
 ```
 
 `ci.yml` steps:
-- [ ] `actions/checkout`, `actions/setup-python@v5 (3.11)`, cache pip
+- [ ] `actions/checkout`, `actions/setup-python@v5 (3.12)`, cache pip
 - [ ] `pip install -r backend/requirements.txt` → `ruff check backend` → `pytest backend/tests -q`
 - [ ] `actions/setup-node (22)`, `npm ci`, `npm run lint`, `npm run test -- --run`, `npm run build`
 
@@ -105,11 +105,11 @@ GitHub secrets: `HF_TOKEN` only. Runtime keys live **only** in HF Space secrets.
 ## 4. Production environment setup (one-time, ≈20 min)
 
 - [ ] Create HF account + Space `ustad-ai` (Docker, blank, public)
-- [ ] Space secrets: `GROQ_API_KEY`, `GEMINI_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `RESEND_API_KEY` (opt), `ADMIN_TOKEN`
+- [ ] Space secrets: `GROQ_API_KEY`, `GEMINI_API_KEY`, `RESEND_API_KEY`, `ALERT_EMAIL_TO`, `CALLMEBOT_PHONE` + `CALLMEBOT_API_KEY` (opt), `ADMIN_TOKEN`
 - [ ] Space variables: `APP_ENV=prod`, `PUBLIC_BASE_URL=https://<space>.hf.space`, `SIM_START`, `RISK_YELLOW`, `RISK_RED`, model names
 - [ ] Create HF **write** token → GitHub repo secret `HF_TOKEN`
 - [ ] First deploy via `workflow_dispatch`; check build logs
-- [ ] Test `/api/alerts/test` from live → Telegram message arrives
+- [ ] Test `/api/alerts/test` from live → alert email arrives
 - [ ] Add UptimeRobot (free) HTTP monitor on `/api/health`, 5-min interval, email to team
 - [ ] Put live URL in README, deck, video description
 
@@ -128,7 +128,7 @@ Model/RAG artifacts are **versioned with code** (`metrics.json` contains `traine
 
 ## 6. Monitoring & logging
 
-- [ ] `/api/health`: `status, version (git sha), sim_now, model_loaded, rag_loaded, llm: {groq_ok, gemini_ok, last_provider}, telegram_configured`
+- [ ] `/api/health`: `status, version (git sha), sim_now, model_loaded, rag_loaded, llm: {groq_ok, gemini_ok, last_provider}, alerts_configured`
 - [ ] Logging: Python `logging` JSON-ish one-liners: `ts level module event key=value`; events: `chat.done provider latency_ms`, `llm.failover`, `score.transition machine from to`, `alert.sent channel ok`, `upload rows accepted rejected`
 - [ ] `chat_logs` table → Reports page shows avg latency + provider mix (nice for judges)
 - [ ] HF Space "Logs" tab for live tail; UptimeRobot for downtime alert
@@ -142,7 +142,7 @@ Model/RAG artifacts are **versioned with code** (`metrics.json` contains `traine
 | HF build infra issue | Switch demo to Render mirror URL; update README link | ~5 min |
 | Both hosts down during judging | Run locally (`make dev`) + share screen; ngrok/cloudflared tunnel optional `[Assumption: verify allowed]` | ~3 min |
 | LLM quota exhausted | Swap to second Groq key / Gemini via Space secret → restart Space; retrieval-only fallback meanwhile | ~2 min |
-| Telegram blocked | Alerts still in UI bell (`log` channel); show that in demo | 0 |
+| Email/WhatsApp provider down | Alerts still in UI bell (`log` channel); show that in demo | 0 |
 
 Checklist before code freeze (14 Dec, 5:00 PM PKT; submit by 4:00 PM):
 - [ ] Last deploy from a tagged commit (`v3-prod` or `final`)

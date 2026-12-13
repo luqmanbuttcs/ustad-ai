@@ -15,7 +15,7 @@ This file is the source of truth for how we build. **Read it at the start of eve
 | 02 | [docs/02-folder-structure-installation.md](docs/02-folder-structure-installation.md) | Creating files, installing, env vars, conventions |
 | 03 | [docs/03-ui-ux-design.md](docs/03-ui-ux-design.md) | Any screen, layout, color, copy |
 | 04 | [docs/04-frontend.md](docs/04-frontend.md) | React code, state, API client, components |
-| 05 | [docs/05-external-platforms.md](docs/05-external-platforms.md) | Groq, Gemini, Whisper, Telegram, datasets, manuals, HF Spaces |
+| 05 | [docs/05-external-platforms.md](docs/05-external-platforms.md) | Groq, Gemini, Whisper, email/WhatsApp alerts, datasets, manuals, HF Spaces |
 | 06 | [docs/06-backend.md](docs/06-backend.md) | FastAPI, DB schema, endpoints, ML, RAG, agent |
 | 07 | [docs/07-testing-and-fixing.md](docs/07-testing-and-fixing.md) | Tests, eval sets, bug workflow, QA checklist |
 | 08 | [docs/08-deployment.md](docs/08-deployment.md) | Docker, CI/CD, HF Spaces, rollback |
@@ -28,7 +28,7 @@ This file is the source of truth for how we build. **Read it at the start of eve
 | Area | Decision | Why |
 |------|----------|-----|
 | Target | Level 3, built L1 → L2 → L3 | PDF: "a working Level 1 beats a broken Level 3" |
-| Backend | Python 3.11 + FastAPI + SQLite (SQLAlchemy) | ML/RAG/agent all Python; SQLite = zero setup |
+| Backend | Python 3.12 + FastAPI + SQLite (SQLAlchemy) | ML/RAG/agent all Python; SQLite = zero setup |
 | ML | XGBoost multiclass (`none`, `comp1`..`comp4`) on Azure PdM, horizon **24 h** | One model gives risk *and* the likely component; SHAP for "why" |
 | Anomaly | Isolation Forest on raw sensors | Sensible scores for judges' unseen rows |
 | RAG | PyMuPDF page chunks → ChromaDB (default ONNX embeddings, no torch) + BM25, fused with RRF | Page numbers preserved; light Docker image |
@@ -37,7 +37,7 @@ This file is the source of truth for how we build. **Read it at the start of eve
 | Assistant | 2-step pipeline: planner LLM → tools (manual, history, health, work order, alert) → composer LLM | Exactly 2 LLM calls, predictable latency, always cites pages |
 | Voice | Browser MediaRecorder → Groq Whisper `whisper-large-v3`, `language="ur"` hint; Web Speech API fallback | Free, handles Urdu |
 | Frontend | React 18 + Vite + TypeScript + Tailwind + shadcn/ui + TanStack Query + Recharts | Best "ease of use" marks; fast with AI assistance |
-| Alerts | Telegram Bot API (primary), email via Resend HTTP API (optional) | Free, HTTPS-only (HF blocks SMTP ports) |
+| Alerts | Email via Resend HTTP API (primary) + WhatsApp via CallMeBot (optional) | Free, HTTPS-only (HF blocks SMTP ports); Telegram dropped (access issues in Pakistan) |
 | Auth | None. Role switcher (Technician / Supervisor / Manager) | Demo speed; documented as future work |
 | Deploy | One Docker container on Hugging Face Spaces (FastAPI serves built React) ; Render as backup | One public URL, no CORS, free |
 | Data persistence | SQLite rebuilt from committed demo slice on every boot | Deterministic demo; HF disk is ephemeral |
@@ -85,7 +85,7 @@ gantt
     Voice (Whisper)                      :b2, 2026-12-14 06:00, 60m
     Deploy v2-smart                      :milestone, m2, 2026-12-14 07:00, 0m
     section L3 Production
-    Work orders + Telegram alerts        :c1, 2026-12-14 07:00, 120m
+    Work orders + email/WhatsApp alerts        :c1, 2026-12-14 07:00, 120m
     Accuracy report page                 :c2, after c1, 60m
     Deploy v3-prod                       :milestone, m3, 2026-12-14 10:00, 0m
     section Ship
@@ -98,7 +98,7 @@ gantt
 
 **Hard cut lines**
 - 02:30 and L1 not live → skip voice entirely; go straight to Urdu text + history.
-- 07:00 and L2 not live → L3 = Telegram alert + auto work order only (no Reports page polish).
+- 07:00 and L2 not live → L3 = email alert + auto work order only (no Reports page polish).
 - 12:00 → feature freeze. Only fixes, video, deck, README after this.
 
 ---
@@ -110,7 +110,7 @@ The docs describe the full design. Solo, we build this reduced version and treat
 | Area | Solo build | Stretch / skip |
 |---|---|---|
 | Frontend | 5 pages; Work Orders as a **table + drawer** (no Kanban) | Kanban, mobile tab bar polish, citation page images |
-| Alerts | **Telegram only** | Resend email, Telegram `/ack` webhook |
+| Alerts | **Email (Resend) only** | WhatsApp via CallMeBot if time allows |
 | Tests | Unit + integration tests T-01…T-20 that are cheap; RAG + Urdu eval scripts | Playwright, vitest beyond StatusBadge |
 | Deploy | HF Spaces + GitHub Actions CI; deploy via `hf upload` script run locally if Actions setup eats time | Render mirror, UptimeRobot |
 | Data | 1 motor manual + 1 pump manual | More manuals |
@@ -122,7 +122,8 @@ Work order inside each block: backend + tests first, then the UI for it, then de
 
 ## 6. Current status
 
-- [ ] Phase 0: repo created, docs committed, `.env` filled
+- [x] Phase 0: repo created, docs committed, `.env` filled
+- [x] L1 · prediction model trained (`python -m app.ml.train`), demo slice built, 8 ML tests pass
 - [ ] Level 1 deployed (`v1-core`)
 - [ ] Level 2 deployed (`v2-smart`)
 - [ ] Level 3 deployed (`v3-prod`)

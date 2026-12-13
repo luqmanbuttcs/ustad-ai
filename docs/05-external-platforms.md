@@ -10,8 +10,8 @@ flowchart LR
     App -->|chat + tool calls| Groq[Groq API<br/>OpenAI-compatible]
     App -->|fallback chat| Gemini[Gemini API<br/>OpenAI-compatible endpoint]
     App -->|speech to text| GW[Groq Whisper]
-    App -->|alerts| TG[Telegram Bot API]
-    App -.->|optional email| RS[Resend API]
+    App -->|alerts| RS[Resend email API]
+    App -.->|optional WhatsApp| CMB[CallMeBot WhatsApp API]
     Browser -.->|voice fallback| WSA[Web Speech API]
     Dev[Build time] --> KG[Kaggle: Azure PdM dataset]
     Dev --> MAN[OEM manual PDFs]
@@ -63,30 +63,34 @@ Upgrade path (if accuracy is low): `BAAI/bge-small-en-v1.5` via `fastembed`.
 
 ## 5. Alerts
 
-### Telegram (primary, required for L3)
-- [ ] Message **@BotFather** → `/newbot` → copy token into `TELEGRAM_BOT_TOKEN`.
-- [ ] Create a group "UstadAI Supervisors", add the bot, send any message.
-- [ ] `GET https://api.telegram.org/bot<TOKEN>/getUpdates` → copy `chat.id` (negative for groups) into `TELEGRAM_CHAT_ID`.
-- [ ] Send: `POST /bot<TOKEN>/sendMessage` `{chat_id, text, parse_mode:"HTML", disable_web_page_preview:true}`.
-- Limits: roughly 1 msg/s per chat, ~20 msgs/min per group (verify). We send only on 🔴 transitions with a 6 h cooldown, so we stay far below.
-- Message template:
+Telegram was dropped: it has access problems in Pakistan, so the supervisor might not get the message. The PDF allows "Telegram / WhatsApp / email".
+
+### Email via Resend (primary, required for L3)
+- [ ] Sign up at **resend.com** (free) with the email address where you want alerts.
+- [ ] Dashboard → **API Keys** → *Create API key* → put it in `.env` as `RESEND_API_KEY`.
+- [ ] Put that same signup email in `ALERT_EMAIL_TO`. On the free tier with no own domain, Resend only delivers to your own address, from `onboarding@resend.dev`. That's fine for the demo `[Assumption: verify current free-tier rules]`.
+- [ ] Send: `POST https://api.resend.com/emails`, header `Authorization: Bearer <RESEND_API_KEY>`, body `{from:"UstadAI <onboarding@resend.dev>", to:[ALERT_EMAIL_TO], subject, html}`.
+- [ ] Turn on Gmail app notifications on your phone so the alert pops up during the demo.
+- Why not Gmail SMTP: Hugging Face Spaces blocks outbound SMTP ports `[Assumption: verify]`; Resend is plain HTTPS.
+
+### WhatsApp via CallMeBot (optional, adds "WhatsApp" wow factor)
+- [ ] CallMeBot is a free service that sends WhatsApp messages **to your own number**. Follow the current activation steps on callmebot.com (WhatsApp section): you send an activation message to their number from WhatsApp, and they reply with your API key.
+- [ ] `.env`: `CALLMEBOT_PHONE=92300xxxxxxx` (international format, no +), `CALLMEBOT_API_KEY=…`.
+- [ ] Send: `GET https://api.callmebot.com/whatsapp.php?phone=<PHONE>&text=<urlencoded text>&apikey=<KEY>`.
+- [ ] Unofficial and rate-limited, so it's never the only channel. If it fails, log it and carry on.
+- Official WhatsApp Business API (Meta/Twilio) is out of scope: it needs business verification.
+
+### Message template (email subject = first line)
 ```text
-🔴 <b>M-017 CRITICAL</b>, risk 86% (next 24 h)
+🔴 M-017 CRITICAL, risk 86% (next 24 h)
 Likely: Bearings (comp4)
 Why: vibration +42% vs prev 24 h; 3× E4 errors
 Work order: WO-0013 → Imran (P1)
 Open: {PUBLIC_BASE_URL}/machines/17
 ```
 
-### Email (optional)
-- **Resend** HTTP API (`POST https://api.resend.com/emails`, Bearer `RESEND_API_KEY`). Free tier sends from `onboarding@resend.dev` to your own verified address.
-- **Why not Gmail SMTP:** Hugging Face Spaces blocks outbound SMTP ports `[Assumption: verify; if Render is used, SMTP may work]`.
-
-### WhatsApp
-Out of scope (needs Meta Business verification or Twilio sandbox with join codes). Mention as roadmap in pitch.
-
 ### Fallback
-If no channel configured or a send fails → store alert with `channel="log"` and `delivered=false`; UI bell still shows it.
+If no channel is configured or a send fails, store the alert with `channel="log"` and `delivered=false`. The UI bell still shows it, so the demo never depends on an outside service.
 
 ## 6. Data sources
 
@@ -114,7 +118,7 @@ Manual selection checklist:
 
 ## 8. Webhooks
 
-None required. Telegram is **push-only** (we call `sendMessage`). Optional stretch: Telegram webhook `/api/telegram/webhook` so a supervisor can reply `/ack WO-0013` → mark in progress (only if L3 done early).
+None required. Both alert channels are push-only (we call their APIs; nothing calls us).
 
 ## 9. API keys & limits register (fill on build day)
 
@@ -122,8 +126,8 @@ None required. Telegram is **push-only** (we call `sendMessage`). Optional stret
 |---|---|---|---|---|
 | `GROQ_API_KEY` | `.env`, HF secret | | RPM ___ / TPM ___ / RPD ___ | [ ] |
 | `GEMINI_API_KEY` | `.env`, HF secret | | RPM ___ / RPD ___ | [ ] |
-| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | `.env`, HF secret | | — | [ ] |
-| `RESEND_API_KEY` (opt) | `.env`, HF secret | | ___ /day | [ ] |
+| `RESEND_API_KEY`, `ALERT_EMAIL_TO` | `.env`, HF secret | | ___ /day | [ ] |
+| `CALLMEBOT_PHONE`, `CALLMEBOT_API_KEY` (opt) | `.env`, HF secret | | — | [ ] |
 | `HF_TOKEN` | GitHub Actions secret | | — | [ ] |
 | `KAGGLE_KEY` (opt) | local `.env` only | | — | [ ] |
 
