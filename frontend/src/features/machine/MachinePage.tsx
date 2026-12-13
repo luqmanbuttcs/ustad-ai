@@ -132,8 +132,8 @@ export function MachinePage() {
           <b className="font-display text-ink">{d.display_name}</b> <span className={cn('kpi', meta.text)}>{pct(d.risk)}</span>
           <span className="text-muted"> · {d.component_name ?? meta.label}</span>
         </p>
-        <Link to={`/assistant?machine=${d.id}`} viewTransition className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg bg-brand px-3 text-sm font-semibold text-white">
-          <Sparkles size={16} aria-hidden /> Ask Ustad
+        <Link to={`/assistant?machine=${d.id}`} viewTransition aria-label="Ask Ustad about this machine" className="btn-brand inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-white">
+          <Sparkles size={16} aria-hidden /> <span className="hidden min-[340px]:inline">Ask Ustad</span>
         </Link>
       </div>
       <section className={cn('rise flex flex-wrap items-center gap-4 rounded-xl border bg-white p-4 sm:p-5', d.status === 'red' ? 'border-line border-l-4 border-l-crit' : 'border-line')}>
@@ -142,7 +142,7 @@ export function MachinePage() {
             <ArrowLeft size={16} aria-hidden /> Back to Dashboard
           </Link>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-display text-3xl font-bold text-ink">{d.display_name}</h1>
+            <h1 className="font-display text-[26px] font-bold tracking-tight text-ink sm:text-3xl">{d.display_name}</h1>
             <StatusBadge status={d.status} size="lg" />
             <span className="text-sm text-muted">
               {d.model} · Age {d.age} years · {d.line} line
@@ -163,7 +163,7 @@ export function MachinePage() {
         </div>
         <div className="flex w-full flex-col gap-3 sm:w-auto sm:items-end">
           <p className="text-xs font-medium text-muted">Scored at {fmtTime(d.updated_at)}</p>
-          <Link to={`/assistant?machine=${d.id}`} viewTransition className="hidden min-h-11 items-center sm:inline-flex gap-2 rounded-lg bg-brand px-4 font-semibold text-white hover:bg-brand-dark">
+          <Link to={`/assistant?machine=${d.id}`} viewTransition className="btn-brand hidden min-h-11 items-center gap-2 rounded-xl px-4 font-semibold text-white sm:inline-flex">
             <Sparkles size={18} aria-hidden /> Ask Ustad about this machine
           </Link>
         </div>

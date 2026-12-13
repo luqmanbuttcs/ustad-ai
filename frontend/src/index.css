@@ -49,7 +49,16 @@
   --shadow-pop: 0 8px 24px -4px rgb(16 35 31 / 0.12);
 }
 
-html { background: var(--color-paper); color: var(--color-ink); }
+html { background: var(--color-paper); color: var(--color-ink); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* Never let one wide element widen the phone's layout viewport (that is what made the app look cut off). */
+html, body { overflow-x: clip; }
+body {
+  background:
+    radial-gradient(1200px 420px at 85% -120px, rgb(15 118 110 / 0.10), transparent 70%),
+    radial-gradient(900px 360px at -10% -80px, rgb(242 169 59 / 0.08), transparent 70%),
+    var(--color-paper);
+  background-attachment: fixed;
+}
 body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -0.01em; }
 .tabular, .kpi { font-variant-numeric: tabular-nums; }
@@ -93,3 +102,11 @@ html { -webkit-tap-highlight-color: transparent; }
 @keyframes vt-out { to { opacity: 0; } }
 @keyframes vt-in { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }
+
+/* Depth: tight + soft shadow pair (refactoring-ui), and a branded primary button. */
+.lift { box-shadow: 0 1px 2px rgb(16 35 31 / 0.05), 0 4px 14px -6px rgb(16 35 31 / 0.10); }
+.btn-brand {
+  background: linear-gradient(180deg, #13867D 0%, var(--color-brand) 55%, #0C6A63 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 1px 2px rgb(11 95 88 / 0.35), 0 6px 16px -6px rgb(15 118 110 / 0.55);
+}
+.btn-brand:hover { background: linear-gradient(180deg, #0F7A72 0%, var(--color-brand-dark) 100%); }

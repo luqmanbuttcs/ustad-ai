@@ -8,8 +8,8 @@ import { ROLE_HOME, useApp, type Role } from '../store'
 import { cn, fmtTime } from '../lib/utils'
 
 const NAV: { to: string; label: string; short: string; icon: typeof LayoutDashboard; roles: Role[] }[] = [
-  { to: '/', label: 'Dashboard', short: 'Dashboard', icon: LayoutDashboard, roles: ['supervisor', 'manager', 'technician'] },
-  { to: '/assistant', label: 'Assistant', short: 'Assistant', icon: Sparkles, roles: ['technician', 'supervisor'] },
+  { to: '/', label: 'Dashboard', short: 'Home', icon: LayoutDashboard, roles: ['supervisor', 'manager', 'technician'] },
+  { to: '/assistant', label: 'Assistant', short: 'Ustad', icon: Sparkles, roles: ['technician', 'supervisor'] },
   { to: '/work-orders', label: 'Work Orders', short: 'Orders', icon: ClipboardList, roles: ['technician', 'supervisor', 'manager'] },
   { to: '/reports', label: 'Reports', short: 'Reports', icon: BarChart3, roles: ['manager', 'supervisor'] },
   { to: '/live-test', label: 'Live Test', short: 'Live', icon: Radio, roles: ['supervisor'] },
@@ -46,11 +46,11 @@ function SimClock({ mobile = false }: { mobile?: boolean }) {
     onError: (e: Error) => toast.error(e.message),
   })
   return (
-    <div className={cn('items-center gap-1 rounded-full border border-line bg-surface-subtle p-1 text-xs', mobile ? 'flex w-full justify-between sm:hidden' : 'hidden sm:flex')}>
-      <span className="flex items-center gap-1.5 px-2 font-semibold text-ink tabular" title="Simulated plant time: replaying the Azure predictive-maintenance dataset (2015). Use +1h/+6h/+24h to move time forward.">
-        <Clock3 size={16} className="text-brand" aria-hidden />
-        <span className="flex flex-col leading-tight">
-          <span className="text-[10px] font-bold tracking-wider text-muted uppercase">Simulated time</span>
+    <div className={cn('items-center gap-1 rounded-full border border-line bg-surface-subtle p-1 text-xs', mobile ? 'flex w-full min-w-0 sm:hidden' : 'hidden sm:flex')}>
+      <span className={cn('flex min-w-0 items-center gap-1.5 px-2 font-semibold text-ink tabular', mobile && 'flex-1 overflow-hidden px-1.5 max-[339px]:text-[11px]')} title="Simulated plant time: replaying the Azure predictive-maintenance dataset (2015). Use +1h/+6h/+24h to move time forward.">
+        <Clock3 size={16} className={cn('shrink-0 text-brand', mobile && 'max-[339px]:hidden')} aria-hidden />
+        <span className="flex min-w-0 flex-col overflow-hidden leading-tight whitespace-nowrap">
+          <span className={cn('truncate text-[10px] font-bold tracking-wider text-muted uppercase', mobile && 'hidden min-[340px]:block')}>Simulated time</span>
           {sim.data ? (mobile ? new Date(sim.data.sim_now).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : fmtTime(sim.data.sim_now)) : '…'}
         </span>
       </span>
@@ -60,7 +60,7 @@ function SimClock({ mobile = false }: { mobile?: boolean }) {
           type="button"
           disabled={adv.isPending}
           onClick={() => adv.mutate(h)}
-          className={cn('rounded-full bg-white font-semibold text-ink shadow-sm hover:bg-brand-soft active:scale-95 disabled:opacity-50', mobile ? 'min-h-10 px-3.5 text-sm' : 'min-h-8 px-2.5')}
+          className={cn('rounded-full bg-white font-semibold text-ink shadow-sm hover:bg-brand-soft active:scale-95 disabled:opacity-50', mobile ? 'min-h-9 shrink-0 px-2 text-[13px] min-[340px]:px-2.5 min-[360px]:px-3.5' : 'min-h-8 px-2.5')}
           aria-label={`Advance simulated clock by ${h} hours`}
         >
           +{h}h
@@ -83,12 +83,12 @@ export function AppShell() {
   return (
     <div className="min-h-dvh pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">
       <header className="sticky top-0 z-20 border-b border-line bg-paper/95 pt-[env(safe-area-inset-top)] backdrop-blur">
-        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 md:px-6">
+        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2 min-[360px]:px-4 md:px-6 md:py-2.5">
           <NavLink to={ROLE_HOME[role]} viewTransition className="flex items-center gap-2.5" aria-label="UstadAI home">
-            <span className="grid size-10 place-items-center rounded-xl bg-brand text-white">
-              <Wrench size={20} aria-hidden />
+            <span className="btn-brand grid size-9 place-items-center rounded-xl text-white md:size-10">
+              <Wrench size={19} aria-hidden />
             </span>
-            <span className="font-display text-lg font-bold text-ink">UstadAI</span>
+            <span className="font-display text-lg font-bold tracking-tight text-ink">Ustad<span className="text-brand">AI</span></span>
             <span className="urdu hidden text-sm text-brand sm:inline" lang="ur">استاد</span>
           </NavLink>
           <nav aria-label="Main" className="hidden gap-1 lg:flex">
@@ -106,7 +106,7 @@ export function AppShell() {
               </NavLink>
             ))}
           </nav>
-          <div className="ml-auto flex flex-wrap items-center gap-2">
+          <div className="ml-auto flex min-w-0 flex-wrap items-center gap-2">
             <SimClock />
             <label className="flex items-center gap-1.5 text-xs text-muted">
               <span className="sr-only">Role</span>
@@ -117,7 +117,7 @@ export function AppShell() {
                   setRole(r)
                   navigate(ROLE_HOME[r])
                 }}
-                className="min-h-10 rounded-xl border border-line bg-white px-3 text-sm font-semibold text-ink"
+                className="min-h-9 max-w-36 rounded-xl border border-line bg-white px-2.5 text-sm font-semibold text-ink md:min-h-10 md:px-3"
               >
                 <option value="technician">Technician</option>
                 <option value="supervisor">Supervisor</option>
@@ -128,7 +128,7 @@ export function AppShell() {
           {loc.pathname !== '/assistant' && <SimClock mobile />}
         </div>
       </header>
-      <main className="mx-auto max-w-[1400px] px-4 py-6 md:px-6">
+      <main className="mx-auto max-w-[1400px] px-3 py-4 min-[360px]:px-4 sm:py-6 md:px-6">
         <div className="page"><Outlet /></div>
       </main>
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 flex justify-around border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
@@ -139,13 +139,15 @@ export function AppShell() {
             end={n.to === '/'}
             viewTransition
             className={({ isActive }) =>
-              cn('relative flex min-h-15 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold', isActive ? 'bg-brand-soft/60 text-brand-dark' : 'text-muted')
+              cn('relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-semibold', isActive ? 'text-brand-dark' : 'text-muted')
             }
           >
             {({ isActive }) => (
               <>
-                {isActive && <span className="absolute inset-x-5 top-0 h-0.5 rounded-full bg-brand" aria-hidden />}
-                <n.icon size={20} aria-hidden /> {n.short}
+                <span className={cn('grid h-7 w-12 place-items-center rounded-full transition-colors', isActive && 'bg-brand-soft')}>
+                  <n.icon size={19} aria-hidden />
+                </span>
+                <span className="max-w-full truncate px-0.5">{n.short}</span>
               </>
             )}
           </NavLink>

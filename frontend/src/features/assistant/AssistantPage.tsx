@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import { useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { AlertTriangle, BookOpen, ClipboardPlus, History, Lightbulb, Loader2, Mic, Send, ShieldAlert, Square, Volume2, Camera, ScanEye, MessageSquarePlus } from 'lucide-react'
+import { AlertTriangle, BookOpen, ClipboardPlus, History, Lightbulb, Loader2, Mic, Send, ShieldAlert, Square, Volume2, Camera, ScanEye, MessageSquarePlus, Sparkles } from 'lucide-react'
 import { createWorkOrder, diagnosePhoto, listMachines, sendChat } from '../../api'
 import { shrinkPhoto } from '../../lib/image'
 import { useVoice } from '../../lib/useVoice'
@@ -296,8 +296,8 @@ export function AssistantPage() {
   }
 
   return (
-    <div className="mx-auto flex h-[calc(100dvh-11.5rem)] max-w-5xl flex-col gap-3 sm:h-[calc(100dvh-10rem)] lg:h-[calc(100dvh-8.5rem)]">
-      <div className="flex items-center gap-2 rounded-xl border border-line bg-white px-3 py-2 sm:flex-wrap md:gap-3 md:px-5 md:py-3">
+    <div className="mx-auto flex h-[calc(100dvh-9rem-env(safe-area-inset-bottom))] max-w-5xl flex-col gap-3 sm:h-[calc(100dvh-10.5rem)] lg:h-[calc(100dvh-8.5rem)]">
+      <div className="lift flex items-center gap-2 rounded-2xl border border-line/80 bg-white px-3 py-2 sm:flex-wrap md:gap-3 md:px-5 md:py-3">
         <div className="mr-1 md:mr-2">
           <h1 className="whitespace-nowrap font-display text-base font-bold text-ink sm:text-lg md:text-2xl">
             Ask Ustad <span className="urdu text-base font-normal text-brand" lang="ur">استاد</span>
@@ -327,33 +327,40 @@ export function AssistantPage() {
         )}
       </div>
 
-      <div className="flex-1 overflow-y-auto" aria-live="polite">
+      <div className="flex-1 overflow-y-auto overscroll-contain" aria-live="polite">
         {msgs.length === 0 && (
-          <div className="flex flex-col gap-3 rounded-xl border border-line bg-white p-5">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <p className="text-sm text-muted">Describe the fault, tap a quick prompt, speak, or send a photo of the part or nameplate.</p>
-              <p className="urdu text-lg text-brand" lang="ur" dir="rtl">
-                اپنا مسئلہ لکھیں
-              </p>
+          <div className="rise flex min-h-full flex-col justify-end gap-4 pb-2 sm:justify-start">
+            <div className="flex items-start gap-3">
+              <span className="btn-brand grid size-10 shrink-0 place-items-center rounded-2xl text-white">
+                <Sparkles size={20} aria-hidden />
+              </span>
+              <div className="lift min-w-0 rounded-2xl rounded-tl-md border border-line/80 bg-white px-4 py-3">
+                <p className="urdu text-lg leading-relaxed text-ink" lang="ur" dir="rtl">السلام علیکم! میں استاد ہوں۔</p>
+                <p className="mt-1 text-sm text-ink">Tell me what the machine is doing. Type, speak in Urdu, or send a photo of the part.</p>
+                <p className="mt-1 text-xs text-muted">I answer from the manuals, with page numbers, and from your team's past fixes.</p>
+              </div>
             </div>
-            <div className="flex flex-wrap gap-2">
-              {CHIPS.map((c) => (
-                <button key={c} type="button" onClick={() => send(c)} dir="auto" className={cn('min-h-10 rounded-full border border-line bg-surface-subtle px-4 text-[13px] font-semibold text-ink hover:border-brand hover:bg-brand-soft', isUrduScript(c) && 'urdu text-sm font-normal')}>
-                  {c}
-                </button>
-              ))}
+            <div>
+              <p className="mb-2 px-1 text-[11px] font-bold tracking-wider text-muted uppercase">Try one</p>
+              <div className="no-scrollbar -mx-3 flex gap-2 overflow-x-auto px-3 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+                {CHIPS.map((c) => (
+                  <button key={c} type="button" onClick={() => send(c)} dir="auto" className={cn('min-h-10 shrink-0 rounded-full border border-line bg-white px-4 text-[13px] font-semibold whitespace-nowrap text-ink shadow-sm hover:border-brand hover:bg-brand-soft active:scale-[0.98]', isUrduScript(c) && 'urdu text-sm font-normal')}>
+                    {c}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         )}
         <div className="flex flex-col gap-4 pt-1">
           {msgs.map((m, i) =>
             m.role === 'user' ? (
-              <div key={i} className="ml-auto flex max-w-[85%] flex-col gap-2 rounded-2xl rounded-br-md bg-brand px-4 py-3 text-[15px] text-white md:max-w-[60%]">
+              <div key={i} className="btn-brand ml-auto flex max-w-[85%] flex-col gap-2 rounded-2xl rounded-br-md px-4 py-3 text-[15px] text-white md:max-w-[60%]">
                 {m.image && <img src={m.image} alt="Photo sent to Ustad" className="max-h-56 rounded-xl border border-white/20 object-cover" />}
                 {m.text && <Bubble text={m.text} mine />}
               </div>
             ) : m.role === 'bot' ? (
-              <div key={i} className="flex max-w-[96%] flex-col gap-3 rounded-2xl rounded-bl-md border border-line bg-white p-4 text-[15px] md:max-w-[70%] md:p-5">
+              <div key={i} className="lift flex max-w-[96%] flex-col gap-3 rounded-2xl rounded-bl-md border border-line/80 bg-white p-4 text-[15px] md:max-w-[70%] md:p-5">
                 {m.vision && <VisionCard v={m.vision} />}
                 <BotAnswer r={m.res} onCite={setCite} autoplay={m.autoplay} />
               </div>
@@ -373,7 +380,7 @@ export function AssistantPage() {
         </div>
       </div>
 
-      <form onSubmit={onSubmit} className="flex flex-wrap items-end gap-2 rounded-2xl sm:flex-nowrap border border-line bg-white p-2 shadow-[0_8px_24px_-4px_rgb(16_35_31/0.12)]">
+      <form onSubmit={onSubmit} className="flex flex-wrap items-end gap-2 rounded-3xl sm:flex-nowrap border border-line bg-white p-2 shadow-[0_8px_24px_-4px_rgb(16_35_31/0.12)]">
         <label className="basis-full sm:flex-1 sm:basis-0">
           <span className="sr-only">Your question</span>
           <textarea
@@ -383,7 +390,7 @@ export function AssistantPage() {
             rows={1}
             maxLength={1000}
             dir="auto"
-            placeholder={voice.state === 'recording' ? 'Listening… tap ■ when done / bolain…' : 'Type or tap the mic… / likhein ya bolain…'}
+            placeholder={voice.state === 'recording' ? 'Listening… tap ■ when done' : 'Likhein ya bolain…'}
             className={cn('max-h-40 min-h-12 w-full resize-none rounded-xl border border-line bg-paper px-3 py-3 text-[15px] focus:bg-white', isUrduScript(text) && 'urdu')}
           />
         </label>
@@ -410,7 +417,7 @@ export function AssistantPage() {
           </Button>
         )}
         <Button type="submit" disabled={!text.trim() || busy} className="ml-auto min-h-12 rounded-xl px-5 sm:ml-0 sm:px-4" aria-label="Send">
-          <Send size={18} aria-hidden /> <span className="sm:hidden">Send</span>
+          <Send size={18} aria-hidden /> <span className="hidden min-[340px]:inline sm:hidden">Send</span>
         </Button>
         </div>
       </form>

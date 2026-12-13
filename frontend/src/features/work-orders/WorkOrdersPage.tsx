@@ -329,10 +329,10 @@ export function WorkOrdersPage() {
       <PageHeader title="Work orders" subtitle="Assign technicians, track active repairs, and capture floor know-how" />
       {kpis.data && (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Kpi label="Open P1 (urgent)" value={kpis.data.p1_open} tone={kpis.data.p1_open ? 'crit' : undefined} hint={`${kpis.data.auto_created} auto-raised from critical alerts`} badge={<span className="inline-flex items-center gap-1 rounded-full bg-crit-bg px-2 py-0.5 text-xs font-bold text-crit-text"><AlertCircle size={14} aria-hidden /> P1</span>} />
+          <Kpi label="Urgent (P1)" value={kpis.data.p1_open} tone={kpis.data.p1_open ? 'crit' : undefined} hint={`${kpis.data.auto_created} auto-raised from critical alerts`} badge={<span className="inline-flex items-center gap-1 rounded-full bg-crit-bg px-2 py-0.5 text-xs font-bold text-crit-text"><AlertCircle size={14} aria-hidden /> P1</span>} />
           <Kpi label="Active" value={kpis.data.open + kpis.data.in_progress} hint={`${kpis.data.open} open · ${kpis.data.in_progress} in progress`} icon={<Users size={20} aria-hidden />} />
           <Kpi label="Closed" value={kpis.data.done} hint={kpis.data.mean_hours_to_close != null ? `${kpis.data.mean_hours_to_close} h average to close` : 'None closed yet'} icon={<CircleCheck size={20} aria-hidden />} />
-          <Kpi label="Est. downtime cost avoided" value={`PKR ${(kpis.data.pkr_saved_est / 1_000_000).toFixed(1)}M`} hint="8 h stop avoided per AI-raised order" icon={<PiggyBank size={20} aria-hidden />} />
+          <Kpi label="Downtime cost saved" value={`PKR ${(kpis.data.pkr_saved_est / 1_000_000).toFixed(1)}M`} hint="8 h stop avoided per AI-raised order" icon={<PiggyBank size={20} aria-hidden />} />
         </div>
       )}
       <div className="grid gap-5 lg:grid-cols-[1fr_380px] [&>*]:min-w-0">

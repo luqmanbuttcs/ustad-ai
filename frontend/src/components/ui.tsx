@@ -20,7 +20,7 @@ export function StatusBadge({ status, size = 'sm', label }: { status: Status; si
 
 export function Card({ children, className, title, action }: { children: ReactNode; className?: string; title?: ReactNode; action?: ReactNode }) {
   return (
-    <section className={cn('rise min-w-0 rounded-xl border border-line bg-white p-4 sm:p-5', className)}>
+    <section className={cn('rise lift min-w-0 rounded-2xl border border-line/80 bg-white p-4 sm:p-5', className)}>
       {(title || action) && (
         <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-line pb-3">
           {title && <h2 className="font-display text-lg font-semibold text-ink">{title}</h2>}
@@ -73,12 +73,12 @@ export function Kpi({
 }) {
   const color = { crit: 'text-crit', warn: 'text-warn', ok: 'text-ok', brand: 'text-brand' }[tone ?? 'brand']
   return (
-    <div className="rise flex h-full flex-col gap-1.5 rounded-xl border border-line bg-white p-3 sm:gap-2 sm:p-4">
+    <div className="rise lift flex h-full min-w-0 flex-col gap-1.5 rounded-2xl border border-line/80 bg-white p-3 sm:gap-2 sm:p-4">
       <div className="flex items-start justify-between gap-2">
-        <p className="text-[13px] leading-tight font-medium text-muted sm:text-sm">{label}</p>
+        <p className="min-w-0 text-[13px] leading-tight font-medium text-muted sm:text-sm">{label}</p>
         <span className={cn(compact && 'hidden sm:inline-flex')}>{badge ?? (icon && <span className="text-brand">{icon}</span>)}</span>
       </div>
-      <p className={cn('kpi text-2xl leading-none whitespace-nowrap sm:text-3xl', tone ? color : 'text-ink')}>
+      <p className={cn('kpi text-[clamp(1.125rem,6.2vw,1.375rem)] leading-none whitespace-nowrap sm:text-3xl', tone ? color : 'text-ink')}>
         {prefix}{typeof value === 'number' ? <CountUp value={value} /> : value}{suffix}
       </p>
       {hint && <p className={cn('text-xs text-muted sm:text-[13px]', compact && 'hidden sm:block')}>{hint}</p>}
@@ -90,8 +90,8 @@ export function PageHeader({ title, subtitle, action }: { title: ReactNode; subt
   return (
     <div className="rise flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 style={{ textWrap: 'balance' }} className="font-display text-2xl font-bold text-ink md:text-[28px]">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
+        <h1 style={{ textWrap: 'balance' }} className="font-display text-[22px] leading-tight font-bold tracking-tight text-ink sm:text-2xl md:text-[30px]">{title}</h1>
+        {subtitle && <p className="mt-1 text-[13px] text-muted sm:text-sm">{subtitle}</p>}
       </div>
       {action}
     </div>
@@ -115,8 +115,8 @@ export function Button({
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        'inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-semibold transition-colors duration-100 disabled:cursor-not-allowed disabled:opacity-50',
-        variant === 'primary' && 'bg-brand text-white hover:bg-brand-dark',
+        'inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl px-4 text-sm font-semibold transition duration-150 disabled:cursor-not-allowed disabled:opacity-50',
+        variant === 'primary' && 'btn-brand text-white active:scale-[0.98]',
         variant === 'secondary' && 'border border-line bg-white text-ink hover:bg-paper',
         variant === 'ghost' && 'text-muted hover:bg-surface-subtle',
         className,
