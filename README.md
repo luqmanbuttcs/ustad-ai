@@ -7,7 +7,7 @@
 
 > The live server may take up to a minute to wake if nobody has used it recently.
 
-![UstadAI dashboard: M-003 caught 24 hours before it fails, work order raised and alert sent](docs/screenshots/dashboard.jpg)
+![UstadAI welcome page: your factory's AI maintenance engineer](docs/screenshots/welcome.jpg)
 
 **Jump to:** [Screenshots](#screenshots) · [What it does](#what-ustadai-does) · [Accuracy](#accuracy) · [Architecture](#architecture) · [Project structure](#project-structure) · [Run it locally](#run-it-locally) · [Demo script](#demo-script-for-judges) · [Team](#team)
 
@@ -35,8 +35,8 @@ When a machine breaks in a Pakistani factory, the line stops and everyone waits 
 
 | | |
 |---|---|
-| ![Welcome page with the 3-step guided demo](docs/screenshots/welcome.jpg) | ![Ask Ustad answering an Urdu question with manual pages and a team fix](docs/screenshots/assistant-urdu.jpg) |
-| **Welcome page.** Every visit starts here, with a 3-step guided demo, light and dark themes, and the builder's links. | **Ask Ustad in Urdu.** Safety step first, numbered repair steps, a past fix from the team, and the manual pages it used. |
+| ![Dashboard: M-003 caught 24 hours before it fails, work order raised and alert sent](docs/screenshots/dashboard.jpg) | ![Ask Ustad answering an Urdu question with manual pages and a team fix](docs/screenshots/assistant-urdu.jpg) |
+| **Dashboard.** 100 machines scored every hour. After +24h, M-003 turns 🔴 a day before it fails, the work order is raised and the alert goes out. | **Ask Ustad in Urdu.** Safety step first, numbered repair steps, a past fix from the team, and the manual pages it used. |
 | ![Machine page for M-003 with reasons and risk trend](docs/screenshots/machine.jpg) | ![Work orders raised automatically, with alerts](docs/screenshots/work-orders.jpg) |
 | **Machine page.** Risk, the likely part, the reasons in plain words, the 7-day risk trend and the repair history. | **Work orders.** Raised automatically when a machine turns 🔴, assigned by skill and shift. Closing one records the fix. |
 | ![Live Test scoring a judge's sensor row](docs/screenshots/live-test.jpg) | ![Reports: precision, recall, F1 and the confusion matrix](docs/screenshots/reports.jpg) |
@@ -157,8 +157,11 @@ Or run everything in one container: `docker build -t ustadai . && docker run -p 
 - all-MiniLM-L6-v2 (sentence-transformers, Apache-2.0), int8 ONNX.
 
 ## Team
-<img src="frontend/public/luqman.jpg" alt="Muhammad Luqman Butt" width="96" height="96" align="left" style="border-radius:50%;margin-right:12px">
-
-**Muhammad Luqman Butt** (solo): ML model, backend, RAG assistant, voice and vision, frontend, deployment.
-- LinkedIn: https://www.linkedin.com/in/muhammad-luqman-butt/
-- GitHub: https://github.com/luqmanbuttcs
+<p align="center">
+  <img src="docs/screenshots/luqman-round.png" alt="Muhammad Luqman Butt" width="130">
+</p>
+<p align="center">
+  <b>Muhammad Luqman Butt</b> (solo)<br>
+  ML model · backend · RAG assistant · voice and vision · frontend · deployment<br><br>
+  <a href="https://www.linkedin.com/in/muhammad-luqman-butt/">LinkedIn</a> · <a href="https://github.com/luqmanbuttcs">GitHub</a>
+</p>
