@@ -50,14 +50,14 @@ function RolePicker({ role, onChange }: { role: Role; onChange: (r: Role) => voi
 }
 
 /** Light / Dark segmented switch: both options visible, the active one raised. */
-function ThemeToggle() {
+export function ThemeToggle({ onDark = false, labels = false }: { onDark?: boolean; labels?: boolean }) {
   const { theme, setTheme } = useApp()
   const opts = [
     { key: 'light' as const, label: 'Light', icon: Sun },
     { key: 'dark' as const, label: 'Dark', icon: Moon },
   ]
   return (
-    <div role="radiogroup" aria-label="Theme" className="flex shrink-0 items-center gap-0.5 rounded-full border border-line bg-surface-subtle p-0.5">
+    <div role="radiogroup" aria-label="Theme" className={cn('flex shrink-0 items-center gap-0.5 rounded-full border p-0.5', onDark ? 'border-white/15 bg-white/5' : 'border-line bg-surface-subtle')}>
       {opts.map((o) => {
         const on = theme === o.key
         return (
@@ -70,11 +70,13 @@ function ThemeToggle() {
             onClick={() => setTheme(o.key)}
             className={cn(
               'flex min-h-8 items-center gap-1.5 rounded-full px-2 text-[13px] font-semibold transition-all duration-200 md:min-h-9 md:px-2.5',
-              on ? 'bg-card text-ink shadow-sm' : 'text-muted hover:text-ink',
+              onDark
+                ? on ? 'bg-white text-[#10231F] shadow-sm' : 'text-white/70 hover:text-white'
+                : on ? 'bg-card text-ink shadow-sm' : 'text-muted hover:text-ink',
             )}
           >
             <o.icon size={15} aria-hidden className={cn(on && (o.key === 'dark' ? 'text-brand-dark' : 'text-[#C27A00]'))} />
-            <span className="hidden 2xl:inline">{o.label}</span>
+            <span className={labels ? 'hidden min-[360px]:inline' : 'hidden 2xl:inline'}>{o.label}</span>
           </button>
         )
       })}
@@ -141,7 +143,7 @@ function SimClock({ mobile = false }: { mobile?: boolean }) {
 }
 
 export function AppShell() {
-  const { role, setRole, theme, seenIntro } = useApp()
+  const { role, setRole, seenIntro } = useApp()
   const navigate = useNavigate()
   const loc = useLocation()
   const items = NAV.filter((n) => n.roles.includes(role))
@@ -149,11 +151,6 @@ export function AppShell() {
   useEffect(() => {
     document.title = 'UstadAI'
   }, [loc.pathname])
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0A1513' : '#F5F3EC')
-  }, [theme])
 
   if (!seenIntro && loc.pathname === '/') return <Navigate to="/welcome" replace />
 

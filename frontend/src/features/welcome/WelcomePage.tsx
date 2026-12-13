@@ -3,10 +3,31 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
   Activity, ArrowRight, BellRing, BookOpenText, BrainCircuit, Camera, ClipboardCheck, Cpu, Factory,
-  Lightbulb, Mic, Play, Smartphone, Sparkles, UserRound, Wrench,
+  Lightbulb, Mic, Play, Smartphone, Sparkles, Wrench,
 } from 'lucide-react'
 import { getModelReport } from '../../api'
 import { useApp } from '../../store'
+import { ThemeToggle } from '../../components/AppShell'
+
+const LINKEDIN = 'https://www.linkedin.com/in/muhammad-luqman-butt/'
+const GITHUB = 'https://github.com/luqmanbuttcs'
+const REPO = 'https://github.com/luqmanbuttcs/ustad-ai'
+
+// Brand marks (lucide ships no brand icons).
+function LinkedInIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z" />
+    </svg>
+  )
+}
+function GitHubIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57v-2.23c-3.34.73-4.04-1.41-4.04-1.41-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22v3.29c0 .32.22.7.82.58A12 12 0 0 0 12 .3" />
+    </svg>
+  )
+}
 
 const FEATURES = [
   { icon: Activity, title: 'Failure warning 24 h early', text: 'An XGBoost model plus sensor guardrails scores every machine every hour and says which part is likely to fail, and why.' },
@@ -65,9 +86,12 @@ export function WelcomePage() {
             <span className="btn-brand grid size-9 place-items-center rounded-xl"><Wrench size={19} aria-hidden /></span>
             <span className="font-display text-lg font-bold tracking-tight">Ustad<span className="text-[#5EEAD4]">AI</span></span>
           </span>
-          <button type="button" onClick={skip} className="min-h-10 rounded-full px-4 text-sm font-semibold text-white/75 hover:bg-white/10 hover:text-white">
-            Skip intro
-          </button>
+          <div className="flex min-w-0 items-center gap-1 sm:gap-2">
+            <ThemeToggle onDark labels />
+            <button type="button" onClick={skip} className="min-h-10 shrink-0 rounded-full px-3 text-sm font-semibold whitespace-nowrap text-white/75 hover:bg-white/10 hover:text-white sm:px-4">
+              Skip<span className="hidden min-[420px]:inline"> intro</span>
+            </button>
+          </div>
         </div>
 
         <div className="relative mx-auto grid max-w-6xl gap-10 px-4 pt-10 pb-14 md:grid-cols-[1.15fr_1fr] md:items-center md:px-6 md:pt-16 md:pb-24">
@@ -93,9 +117,22 @@ export function WelcomePage() {
                 Open the dashboard <ArrowRight size={18} aria-hidden />
               </button>
             </div>
-            <p className="flex items-center gap-2 text-xs text-white/50">
-              <Smartphone size={14} aria-hidden /> Works on a phone. Add it to your home screen like an app.
-            </p>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-white/55">
+              <span>
+                Built by <span className="font-semibold text-white/85">Muhammad Luqman Butt</span>
+              </span>
+              <span className="flex items-center gap-1">
+                <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" aria-label="Luqman Butt on LinkedIn (opens in a new tab)" className="grid size-9 place-items-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white">
+                  <LinkedInIcon size={16} />
+                </a>
+                <a href={GITHUB} target="_blank" rel="noopener noreferrer" aria-label="Luqman Butt on GitHub (opens in a new tab)" className="grid size-9 place-items-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white">
+                  <GitHubIcon size={16} />
+                </a>
+              </span>
+              <span className="flex items-center gap-1.5">
+                <Smartphone size={14} aria-hidden /> Works on a phone
+              </span>
+            </div>
           </div>
 
           {/* Product moment: what a supervisor sees when a machine turns critical */}
@@ -214,9 +251,29 @@ export function WelcomePage() {
             </div>
           </div>
         </div>
-        <p className="mt-6 flex items-center justify-center gap-2 text-center text-xs text-muted">
-          <UserRound size={14} aria-hidden /> Built solo by Luqman Butt in 24 hours for Infinity Hack &rsquo;26.
-        </p>
+        <div className="lift mt-6 flex flex-col gap-4 rounded-2xl border border-line/80 bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="btn-brand grid size-12 shrink-0 place-items-center rounded-full font-display text-lg font-bold text-white" aria-hidden>
+              LB
+            </span>
+            <div className="min-w-0">
+              <p className="text-[11px] font-bold tracking-wider text-brand uppercase">Built by</p>
+              <p className="font-display text-lg font-semibold text-ink">Muhammad Luqman Butt</p>
+              <p className="text-[13px] text-muted">Solo, in 24 hours, for Infinity Hack &rsquo;26</p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#0A66C2] px-4 text-sm font-semibold text-white hover:brightness-110">
+              <LinkedInIcon /> LinkedIn
+            </a>
+            <a href={GITHUB} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-ink px-4 text-sm font-semibold text-paper hover:opacity-90">
+              <GitHubIcon /> GitHub
+            </a>
+            <a href={REPO} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-4 text-sm font-semibold text-ink hover:bg-surface-subtle">
+              <GitHubIcon size={16} />Source code
+            </a>
+          </div>
+        </div>
       </section>
     </div>
   )

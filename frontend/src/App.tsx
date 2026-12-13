@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createBrowserRouter, Link, RouterProvider, useRouteError } from 'react-router-dom'
 import { Toaster } from 'sonner'
@@ -55,6 +56,11 @@ const router = createBrowserRouter([
 
 export default function App() {
   const theme = useApp((s) => s.theme)
+  // Applied here, not in AppShell, so the intro page (outside the shell) follows the theme too.
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0A1513' : '#F5F3EC')
+  }, [theme])
   return (
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
