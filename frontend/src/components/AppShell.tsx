@@ -1,8 +1,8 @@
-import { useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { AlertCircle, BarChart3, BriefcaseBusiness, ChevronsUpDown, ClipboardCheck, ClipboardList, Clock3, HardHat, Info, LayoutDashboard, Moon, Radio, Sparkles, Sun, Wrench } from 'lucide-react'
+import { AlertCircle, BarChart3, BriefcaseBusiness, ChevronDown, Check, ClipboardCheck, ClipboardList, Clock3, HardHat, Info, LayoutDashboard, Moon, Radio, Sparkles, Sun, Wrench } from 'lucide-react'
 import { advanceSim, getSim } from '../api'
 import { ROLE_HOME, useApp, type Role } from '../store'
 import { cn, fmtTime } from '../lib/utils'
@@ -17,36 +17,110 @@ const NAV: { to: string; label: string; short: string; icon: typeof LayoutDashbo
   { to: '/live-test', label: 'Live Test', short: 'Live', icon: Radio, roles: ['supervisor'] },
 ]
 
-const ROLES: { key: Role; label: string; icon: typeof HardHat; tint: string }[] = [
-  { key: 'technician', label: 'Technician', icon: HardHat, tint: 'bg-accent/25 text-[#7A4A00]' },
-  { key: 'supervisor', label: 'Supervisor', icon: ClipboardCheck, tint: 'bg-brand-soft text-brand-dark' },
-  { key: 'manager', label: 'Manager', icon: BriefcaseBusiness, tint: 'bg-ink/10 text-ink' },
+const ROLES: { key: Role; label: string; hint: string; icon: typeof HardHat; tint: string }[] = [
+  { key: 'technician', label: 'Technician', hint: 'Ask Ustad and my work orders', icon: HardHat, tint: 'bg-accent/25 text-[#7A4A00] dark:text-accent' },
+  { key: 'supervisor', label: 'Supervisor', hint: 'Whole plant, every tool', icon: ClipboardCheck, tint: 'bg-brand-soft text-brand-dark' },
+  { key: 'manager', label: 'Manager', hint: 'Reports, costs and orders', icon: BriefcaseBusiness, tint: 'bg-ink/10 text-ink' },
 ]
 
-/** Role switcher: a pill with an icon, over a transparent native select (keyboard, screen readers and phone pickers keep working). */
+/** Role switcher: a pill that opens our own menu (the native select's list can't be styled). Arrow keys, Home/End, Escape and outside clicks work. */
 function RolePicker({ role, onChange }: { role: Role; onChange: (r: Role) => void }) {
   const cur = ROLES.find((r) => r.key === role) ?? ROLES[1]
+  const [open, setOpen] = useState(false)
+  const wrap = useRef<HTMLDivElement>(null)
+  const btn = useRef<HTMLButtonElement>(null)
+  const items = useRef<(HTMLButtonElement | null)[]>([])
+
+  useEffect(() => {
+    if (!open) return
+    items.current[ROLES.findIndex((r) => r.key === role)]?.focus()
+    const away = (e: PointerEvent) => !wrap.current?.contains(e.target as Node) && setOpen(false)
+    document.addEventListener('pointerdown', away)
+    return () => document.removeEventListener('pointerdown', away)
+  }, [open, role])
+
+  const close = (refocus = true) => {
+    setOpen(false)
+    if (refocus) btn.current?.focus()
+  }
+  const onMenuKey = (e: React.KeyboardEvent) => {
+    const i = items.current.findIndex((el) => el === document.activeElement)
+    const go = (n: number) => items.current[(n + ROLES.length) % ROLES.length]?.focus()
+    if (e.key === 'ArrowDown') go(i + 1)
+    else if (e.key === 'ArrowUp') go(i - 1)
+    else if (e.key === 'Home') go(0)
+    else if (e.key === 'End') go(ROLES.length - 1)
+    else if (e.key === 'Escape' || e.key === 'Tab') return e.key === 'Escape' ? close() : setOpen(false)
+    else return
+    e.preventDefault()
+  }
+
   return (
-    <label className="group relative flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-card py-1 pr-2 pl-1 shadow-sm transition hover:border-brand/40 focus-within:ring-2 focus-within:ring-brand md:min-h-10 md:pr-2.5">
-      <span className={cn('grid size-7 place-items-center rounded-full', cur.tint)} aria-hidden>
-        <cur.icon size={15} />
-      </span>
-      <span className="flex flex-col leading-none">
-        <span className="hidden text-[9px] font-bold tracking-wider text-muted uppercase 2xl:block">Viewing as</span>
-        <span className="text-[13px] font-semibold text-ink max-[419px]:sr-only">{cur.label}</span>
-      </span>
-      <ChevronsUpDown size={14} className="text-muted group-hover:text-ink" aria-hidden />
-      <select
-        value={role}
-        onChange={(e) => onChange(e.target.value as Role)}
-        aria-label="Viewing as role"
-        className="absolute inset-0 cursor-pointer appearance-none opacity-0"
+    <div ref={wrap} className="relative">
+      <button
+        ref={btn}
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={`Viewing as ${cur.label}. Change role`}
+        onClick={() => setOpen((o) => !o)}
+        onKeyDown={(e) => e.key === 'ArrowDown' && (e.preventDefault(), setOpen(true))}
+        className={cn(
+          'group flex min-h-9 items-center gap-1.5 rounded-full border bg-card py-1 pr-2 pl-1 shadow-sm transition md:min-h-10 md:pr-2.5',
+          open ? 'border-brand/50 ring-4 ring-brand/10' : 'border-line hover:border-brand/40',
+        )}
       >
-        {ROLES.map((r) => (
-          <option key={r.key} value={r.key}>{r.label}</option>
-        ))}
-      </select>
-    </label>
+        <span className={cn('grid size-7 place-items-center rounded-full', cur.tint)} aria-hidden>
+          <cur.icon size={15} />
+        </span>
+        <span className="flex flex-col items-start leading-none">
+          <span className="hidden text-[9px] font-bold tracking-wider text-muted uppercase 2xl:block">Viewing as</span>
+          <span className="text-[13px] font-semibold text-ink max-[419px]:sr-only">{cur.label}</span>
+        </span>
+        <ChevronDown size={14} className={cn('text-muted transition-transform duration-200 group-hover:text-ink', open && 'rotate-180')} aria-hidden />
+      </button>
+      {open && (
+        <div
+          role="menu"
+          aria-label="Viewing as"
+          onKeyDown={onMenuKey}
+          className="menu-in absolute top-[calc(100%+8px)] right-0 z-40 w-[min(17rem,calc(100vw-1.5rem))] origin-top-right rounded-2xl border border-line bg-card p-1.5 shadow-[0_1px_2px_rgb(16_35_31/0.06),0_18px_40px_-12px_rgb(16_35_31/0.28)]"
+        >
+          <p className="px-2.5 pt-1.5 pb-1 text-[10px] font-bold tracking-wider text-muted uppercase">Viewing as</p>
+          {ROLES.map((r, i) => {
+            const on = r.key === role
+            return (
+              <button
+                key={r.key}
+                ref={(el) => {
+                  items.current[i] = el
+                }}
+                type="button"
+                role="menuitemradio"
+                aria-checked={on}
+                onClick={() => {
+                  close()
+                  if (!on) onChange(r.key)
+                }}
+                className={cn(
+                  'flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left outline-none transition-colors focus-visible:bg-surface-subtle',
+                  on ? 'bg-brand-soft/60' : 'hover:bg-surface-subtle',
+                )}
+              >
+                <span className={cn('grid size-8 shrink-0 place-items-center rounded-full', r.tint)} aria-hidden>
+                  <r.icon size={16} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold text-ink">{r.label}</span>
+                  <span className="block text-xs leading-snug text-muted">{r.hint}</span>
+                </span>
+                {on && <Check size={16} className="shrink-0 text-brand" aria-hidden />}
+              </button>
+            )
+          })}
+        </div>
+      )}
+    </div>
   )
 }
 

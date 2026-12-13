@@ -85,11 +85,13 @@ dialog::backdrop { background: rgb(16 35 31 / 0.45); overflow: hidden; overscrol
 @keyframes beacon { 0% { transform: scale(1); opacity: .6; } 100% { transform: scale(2.6); opacity: 0; } }
 .rise { animation: rise 600ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 45ms); }
 .grow { transform-origin: left center; animation: grow 900ms var(--ease-quart) both; animation-delay: calc(200ms + var(--i, 0) * 45ms); }
+@keyframes menu-in { from { opacity: 0; transform: translateY(-4px) scale(0.97); } to { opacity: 1; transform: none; } }
+.menu-in { animation: menu-in 160ms var(--ease-out) both; }
 .drop-in { animation: drop-in 700ms var(--ease-out) both, alarm 1.6s ease-in-out 700ms 3; }
 .beacon { animation: beacon 1.4s var(--ease-out) infinite; }
 ::selection { background: var(--color-accent); color: var(--color-ink); }
 @media (prefers-reduced-motion: reduce) {
-  .pulse-once, .rise, .grow, .drop-in, .beacon { animation: none; }
+  .pulse-once, .rise, .grow, .drop-in, .beacon, .menu-in { animation: none; }
 }
 
 /* Phones: 16px form text so iOS Safari doesn't zoom on focus. Unlayered, so it beats utilities. */
