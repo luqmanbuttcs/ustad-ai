@@ -48,7 +48,7 @@ class Retriever:
             sims = self.vectors @ get_embedder().embed([query])[0]
             if where:
                 sims = np.where([c["kind"] == kind for c in self.chunks], sims, -1.0)
-            idx = np.argsort(-sims)[:10]
+            idx = np.argsort(-sims)[:20]
             vec_ids = [self.chunks[i]["id"] for i in idx if sims[i] > -1.0]
             vec_sims = [float(sims[i]) for i in idx if sims[i] > -1.0]
         except Exception as exc:  # embedder missing/offline: keyword search still answers
@@ -57,7 +57,7 @@ class Retriever:
 
         toks = tokenize(query)
         scores = self.bm25.get_scores(toks) if toks else []
-        order = sorted(range(len(self.chunks)), key=lambda i: -scores[i])[:10] if toks else []
+        order = sorted(range(len(self.chunks)), key=lambda i: -scores[i])[:20] if toks else []
         bm_ids = [
             self.chunks[i]["id"] for i in order if scores[i] > 0 and (not where or self.chunks[i]["kind"] == kind)
         ]
@@ -67,7 +67,15 @@ class Retriever:
             fused[cid] = fused.get(cid, 0) + 1 / (RRF_K + rank + 1)
         for rank, cid in enumerate(bm_ids):
             fused[cid] = fused.get(cid, 0) + 1 / (RRF_K + rank + 1)
-        top = sorted(fused, key=lambda c: -fused[c])[:k]
+        # One hit per page: several chunks of the same page would waste the k slots.
+        top, seen_pages = [], set()
+        for cid in sorted(fused, key=lambda c: -fused[c]):
+            key = (self.by_id[cid]["manual"], self.by_id[cid]["page"])
+            if key not in seen_pages:
+                seen_pages.add(key)
+                top.append(cid)
+            if len(top) == k:
+                break
 
         best_sim = max(vec_sims) if vec_sims else 0.0
         found = best_sim >= MIN_VECTOR_SIM or bool(bm_ids and scores[order[0]] > 3.0)

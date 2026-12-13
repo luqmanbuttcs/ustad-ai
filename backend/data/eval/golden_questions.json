@@ -1,0 +1,17 @@
+[
+  {"q": "How often should I regrease the pump bearings?", "manual": "Grundfos", "pages": [42, 43]},
+  {"q": "Water is leaking from the shaft seal of the pump", "manual": "Grundfos", "pages": [38, 39, 40]},
+  {"q": "The pump is noisy and vibrates, what could be the cause?", "manual": "Grundfos", "pages": [47, 28]},
+  {"q": "Motor protection breaker keeps tripping on the pump", "manual": "Grundfos", "pages": [47]},
+  {"q": "What is the minimum inlet pressure to avoid cavitation?", "manual": "Grundfos", "pages": [50]},
+  {"q": "How do I vent the pump at startup?", "manual": "Grundfos", "pages": [38]},
+  {"q": "Lubrication interval for motor ball bearings", "manual": "WEG", "pages": [66, 67, 68, 69, 70, 71]},
+  {"q": "How do I measure the winding insulation resistance?", "manual": "WEG", "pages": [26, 27, 28]},
+  {"q": "The motor is overheating, what should I check?", "manual": "WEG", "pages": [79, 57]},
+  {"q": "What are the acceptable vibration limits for the motor?", "manual": "WEG", "pages": [60]},
+  {"q": "Motor makes noise and vibrates during operation", "manual": "WEG", "pages": [79, 60]},
+  {"q": "How should the motor be stored before installation?", "manual": "WEG", "pages": [23, 24, 25]},
+  {"q": "How do I align the coupling between motor and pump?", "manual": "WEG", "pages": [35, 36, 37]},
+  {"q": "Checks to do before starting the motor for the first time", "manual": "WEG", "pages": [57, 58]},
+  {"q": "Motor does not start", "manual": "WEG", "pages": [79, 80]}
+]
