@@ -91,13 +91,14 @@ Or run everything in one container: `docker build -t ustadai . && docker run -p 
 **Tests:** `cd backend && python -m pytest` runs 37 tests: model, API, telemetry cleaning, assistant, work orders, alerts, team know-how, spoken replies and photo diagnosis.
 
 ## Demo script (for judges)
-1. **Dashboard:** machines sorted worst first. Open a 🔴 machine to see the risk trend, the reasons and the normal ranges.
-2. Click **+24h** on the simulated clock. M-003 turns 🔴, a work order is created and assigned, and the email alert goes out.
-3. **Assistant:** pick the machine and ask, or tap the mic and say, *"motor bohat garam ho rahi hai"*. You get safety steps in Roman Urdu with manual page chips. Click a chip to read the page.
-4. **Live Test:** paste your own sensor rows. Extreme values turn the machine 🔴 immediately, with the reason.
-5. **Assistant, camera button:** send a photo of a motor, pump, leak or nameplate. Ustad says what it sees and gives cited steps.
-6. **Work Orders:** close an order with "what fixed it", then open **Team know-how**: the fix is now searchable and quoted in the next answer.
-7. **Reports:** precision, recall and F1 against the baseline.
+1. **Welcome page:** the first visit opens an intro with a 3-step guided demo (Start the 3-step demo). The ⓘ button or the footer's "About & demo" link brings it back.
+2. **Dashboard:** machines sorted worst first. Open a 🔴 machine to see the risk trend, the reasons and the normal ranges.
+3. Click **+24h** on the simulated clock. M-003 turns 🔴, a work order is created and assigned, and the email alert goes out.
+4. **Assistant:** pick the machine and ask, or tap the mic and say, *"motor bohat garam ho rahi hai"*. You get safety steps in Roman Urdu with manual page chips. Click a chip to read the page.
+5. **Live Test:** paste your own sensor rows. Extreme values turn the machine 🔴 immediately, with the reason.
+6. **Assistant, camera button:** send a photo of a motor, pump, leak or nameplate. Ustad says what it sees and gives cited steps.
+7. **Work Orders:** close an order with "what fixed it", then open **Team know-how**: the fix is now searchable and quoted in the next answer.
+8. **Reports:** precision, recall and F1 against the baseline.
 
 ## Data & credits
 - Microsoft Azure Predictive Maintenance dataset (Kaggle: `arnabbiswas1/microsoft-azure-predictive-maintenance`). The sim clock replays Dec 2015.
@@ -106,4 +107,6 @@ Or run everything in one container: `docker build -t ustadai . && docker run -p 
 - all-MiniLM-L6-v2 (sentence-transformers, Apache-2.0), int8 ONNX.
 
 ## Team
-Luqman Butt (solo)
+**Muhammad Luqman Butt** (solo): ML model, backend, RAG assistant, voice and vision, frontend, deployment.
+- LinkedIn: https://www.linkedin.com/in/muhammad-luqman-butt/
+- GitHub: https://github.com/luqmanbuttcs

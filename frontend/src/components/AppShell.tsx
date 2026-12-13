@@ -7,6 +7,7 @@ import { advanceSim, getSim } from '../api'
 import { ROLE_HOME, useApp, type Role } from '../store'
 import { cn, fmtTime } from '../lib/utils'
 import { TourCard } from './TourCard'
+import { GITHUB, GitHubIcon, LINKEDIN, LinkedInIcon } from './BrandIcons'
 
 const NAV: { to: string; label: string; short: string; icon: typeof LayoutDashboard; roles: Role[] }[] = [
   { to: '/', label: 'Dashboard', short: 'Home', icon: LayoutDashboard, roles: ['supervisor', 'manager', 'technician'] },
@@ -202,6 +203,22 @@ export function AppShell() {
       <main className="mx-auto max-w-[1400px] px-3 py-4 min-[360px]:px-4 sm:py-6 md:px-6">
         <div className="page"><Outlet /></div>
       </main>
+      {loc.pathname !== '/assistant' && (
+        <footer className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t border-line px-4 pt-4 pb-6 text-xs text-muted md:justify-between md:px-6">
+          <NavLink to="/welcome" viewTransition className="inline-flex min-h-10 items-center gap-1.5 font-semibold text-brand hover:underline">
+            <Info size={14} aria-hidden /> About UstadAI &amp; guided demo
+          </NavLink>
+          <span className="flex items-center gap-1">
+            Built by <span className="font-semibold text-ink">Muhammad Luqman Butt</span>
+            <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" aria-label="Luqman Butt on LinkedIn (opens in a new tab)" className="ml-1 grid size-9 place-items-center rounded-lg hover:bg-surface-subtle hover:text-[#0A66C2]">
+              <LinkedInIcon size={16} />
+            </a>
+            <a href={GITHUB} target="_blank" rel="noopener noreferrer" aria-label="Luqman Butt on GitHub (opens in a new tab)" className="grid size-9 place-items-center rounded-lg hover:bg-surface-subtle hover:text-ink">
+              <GitHubIcon size={16} />
+            </a>
+          </span>
+        </footer>
+      )}
       <TourCard />
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 flex justify-around border-t border-line bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
         {items.map((n) => (
