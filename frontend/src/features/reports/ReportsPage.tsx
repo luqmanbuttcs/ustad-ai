@@ -52,7 +52,7 @@ export function ReportsPage() {
         subtitle={`Out-of-time validation: trained ${period(r.train_period)}, thresholds tuned ${period(r.val_period)}, tested on unseen ${period(r.test_period)}.`}
         action={
           <span className="inline-flex items-center gap-1.5 rounded-full bg-ok-bg px-3 py-1.5 text-xs font-semibold text-ok-text">
-            <BadgeCheck size={16} aria-hidden /> Manual search: right page first 13/15 (87%)
+            <BadgeCheck size={16} aria-hidden /> Manual search: right page first 25/30 (83%), in top 4 28/30 (93%)
           </span>
         }
       />

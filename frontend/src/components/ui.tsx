@@ -33,19 +33,22 @@ export function Card({ children, className, title, action }: { children: ReactNo
 }
 
 // Counts a number up from its last value with an expo-out ease; instant when reduced motion is on.
+// k is clamped to 0..1: a frame timestamp can be older than performance.now(), and a negative k
+// made the ease overshoot to huge or negative numbers. An interrupted count starts from where it is.
 function useCountUp(target: number, ms = 800) {
   const reduce = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const [v, setV] = useState(0)
-  const from = useRef(0)
+  const shown = useRef(0)
   useEffect(() => {
     if (reduce) return
-    const start = performance.now(), a = from.current
+    const start = performance.now(), a = shown.current
     let raf = 0
     const tick = (t: number) => {
-      const k = Math.min(1, (t - start) / ms)
-      setV(a + (target - a) * (1 - Math.pow(2, -10 * k)))
+      const k = Math.max(0, Math.min(1, (t - start) / ms))
+      const next = k >= 1 ? target : a + (target - a) * (1 - Math.pow(2, -10 * k))
+      shown.current = next
+      setV(next)
       if (k < 1) raf = requestAnimationFrame(tick)
-      else from.current = target
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)

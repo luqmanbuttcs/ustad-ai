@@ -89,6 +89,8 @@ def answer(db: Session, message: str, machine_id: int | None = None, language: s
         kind = guess_manual_kind(message, str(plan.get("english_query") or ""))
     hits, found = search_manual(str(plan.get("english_query") or message), kind=kind)
     history = search_history(db, get_now(db), mid, comp) if (mid or comp) else {"refs": [], "fleet": None, "fixes": []}
+    if kind == "compressor":  # team notes are about motor/pump parts; on another machine they don't fit a compressor question
+        history["fixes"] = [f for f in history["fixes"] if f.get("machine_id") == mid]
 
     suggested = None
     if mid:

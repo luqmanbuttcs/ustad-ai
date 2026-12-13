@@ -20,10 +20,11 @@ export function TourCard() {
   ]
   const current = steps.find((s) => !tour.done.includes(s.key))
   const n = tour.done.length
-  // On a phone the Assistant's composer sits at the bottom, so the guide moves up under the header there.
+  // The Assistant's composer sits at the bottom: on a phone the guide moves up under the header,
+  // on wider screens it floats just above the composer so Send, mic and photo stay reachable.
   const top = loc.pathname === '/assistant'
   const place = top
-    ? 'top-[calc(4.5rem+env(safe-area-inset-top))] sm:top-auto sm:bottom-5'
+    ? 'top-[calc(4.5rem+env(safe-area-inset-top))] sm:top-auto sm:bottom-[7.5rem]'
     : 'bottom-[calc(4.5rem+env(safe-area-inset-bottom))] lg:bottom-5'
 
   if (tour.minimized)
