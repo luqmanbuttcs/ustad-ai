@@ -237,7 +237,7 @@ export function WelcomePage() {
         </div>
         <div className="lift mt-6 flex flex-col gap-4 rounded-2xl border border-line/80 bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3">
-            <BuilderPhoto size={72} className="ring-4 ring-brand-soft ring-offset-0" />
+            <BuilderPhoto size={72} />
             <div className="min-w-0">
               <p className="text-[11px] font-bold tracking-wider text-brand uppercase">Built by</p>
               <p className="font-display text-lg font-semibold text-ink">Muhammad Luqman Butt</p>

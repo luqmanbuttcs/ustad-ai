@@ -24,7 +24,7 @@ export function GitHubIcon({ size = 18 }: { size?: number }) {
 export function BuilderPhoto({ size = 24, className = '' }: { size?: number; className?: string }) {
   return (
     <img
-      src={size < 48 ? '/luqman-face.jpg' : '/luqman.jpg'}
+      src="/luqman.jpg"
       alt="Muhammad Luqman Butt"
       width={size}
       height={size}
