@@ -20,11 +20,11 @@ export function StatusBadge({ status, size = 'sm', label }: { status: Status; si
 
 export function Card({ children, className, title, action }: { children: ReactNode; className?: string; title?: ReactNode; action?: ReactNode }) {
   return (
-    <section className={cn('rise rounded-xl border border-line bg-white p-5', className)}>
+    <section className={cn('rise min-w-0 rounded-xl border border-line bg-white p-4 sm:p-5', className)}>
       {(title || action) && (
-        <div className="mb-4 flex items-center justify-between gap-2 border-b border-line pb-3">
+        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-line pb-3">
           {title && <h2 className="font-display text-lg font-semibold text-ink">{title}</h2>}
-          {action && <div className="text-xs font-semibold text-muted">{action}</div>}
+          {action && <div className="min-w-0 text-xs font-semibold text-muted">{action}</div>}
         </div>
       )}
       {children}
@@ -59,7 +59,7 @@ function CountUp({ value }: { value: number }) {
 }
 
 export function Kpi({
-  label, value, hint, tone, badge, icon, prefix, suffix,
+  label, value, hint, tone, badge, icon, prefix, suffix, compact,
 }: {
   label: string
   value: ReactNode
@@ -69,18 +69,19 @@ export function Kpi({
   icon?: ReactNode
   prefix?: string
   suffix?: string
+  compact?: boolean
 }) {
   const color = { crit: 'text-crit', warn: 'text-warn', ok: 'text-ok', brand: 'text-brand' }[tone ?? 'brand']
   return (
-    <div className="rise flex h-full flex-col gap-2 rounded-xl border border-line bg-white p-4">
+    <div className="rise flex h-full flex-col gap-1.5 rounded-xl border border-line bg-white p-3 sm:gap-2 sm:p-4">
       <div className="flex items-start justify-between gap-2">
-        <p className="text-sm font-medium text-muted">{label}</p>
-        {badge ?? (icon && <span className="text-brand">{icon}</span>)}
+        <p className="text-[13px] leading-tight font-medium text-muted sm:text-sm">{label}</p>
+        <span className={cn(compact && 'hidden sm:inline-flex')}>{badge ?? (icon && <span className="text-brand">{icon}</span>)}</span>
       </div>
-      <p className={cn('kpi text-3xl leading-none', tone ? color : 'text-ink')}>
+      <p className={cn('kpi text-2xl leading-none whitespace-nowrap sm:text-3xl', tone ? color : 'text-ink')}>
         {prefix}{typeof value === 'number' ? <CountUp value={value} /> : value}{suffix}
       </p>
-      {hint && <p className="text-[13px] text-muted">{hint}</p>}
+      {hint && <p className={cn('text-xs text-muted sm:text-[13px]', compact && 'hidden sm:block')}>{hint}</p>}
     </div>
   )
 }
@@ -153,7 +154,7 @@ export function EmptyState({ children }: { children: ReactNode }) {
 /** Segmented tabs (pill group). */
 export function Tabs<T extends string>({ tabs, value, onChange, label }: { tabs: { key: T; label: ReactNode }[]; value: T; onChange: (k: T) => void; label: string }) {
   return (
-    <div role="tablist" aria-label={label} className="flex gap-1 self-start rounded-xl border border-line bg-surface-subtle p-1">
+    <div role="tablist" aria-label={label} className="no-scrollbar flex max-w-full gap-1 self-start overflow-x-auto rounded-xl border border-line bg-surface-subtle p-1">
       {tabs.map((t) => (
         <button
           key={t.key}
@@ -161,7 +162,7 @@ export function Tabs<T extends string>({ tabs, value, onChange, label }: { tabs:
           type="button"
           aria-selected={value === t.key}
           onClick={() => onChange(t.key)}
-          className={cn('flex min-h-9 items-center gap-1.5 rounded-lg px-4 text-sm font-semibold transition-colors', value === t.key ? 'bg-white text-ink shadow-sm' : 'text-muted hover:text-ink')}
+          className={cn('flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-semibold transition-colors sm:px-4', value === t.key ? 'bg-white text-ink shadow-sm' : 'text-muted hover:text-ink')}
         >
           {t.label}
         </button>

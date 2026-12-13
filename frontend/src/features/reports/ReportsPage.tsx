@@ -30,6 +30,14 @@ function Cell({ n, label, tone }: { n: number; label: string; tone: string }) {
   )
 }
 
+// "2015-01-03..2015-08-31" -> "Jan–Aug 2015"; spans across years keep both years.
+function period(p: string) {
+  const [a, b] = p.split('..').map((d) => new Date(d))
+  if (!a || !b || isNaN(+a) || isNaN(+b)) return p
+  const m = (d: Date) => d.toLocaleString('en-GB', { month: 'short' })
+  return a.getFullYear() === b.getFullYear() ? `${m(a)}–${m(b)} ${b.getFullYear()}` : `${m(a)} ${a.getFullYear()}–${m(b)} ${b.getFullYear()}`
+}
+
 export function ReportsPage() {
   const q = useQuery({ queryKey: ['report', 'model'], queryFn: getModelReport, staleTime: Infinity })
   if (q.isError) return <ErrorState error={q.error} onRetry={() => q.refetch()} />
@@ -41,7 +49,7 @@ export function ReportsPage() {
     <div className="flex flex-col gap-5">
       <PageHeader
         title="Model accuracy"
-        subtitle={`Out-of-time validation: trained on ${r.train_period}, thresholds tuned on ${r.val_period}, tested on unseen ${r.test_period}.`}
+        subtitle={`Out-of-time validation: trained ${period(r.train_period)}, thresholds tuned ${period(r.val_period)}, tested on unseen ${period(r.test_period)}.`}
         action={
           <span className="inline-flex items-center gap-1.5 rounded-full bg-ok-bg px-3 py-1.5 text-xs font-semibold text-ok-text">
             <BadgeCheck size={16} aria-hidden /> Manual search: right page first 13/15 (87%)
@@ -54,7 +62,7 @@ export function ReportsPage() {
         <Kpi label="Recall" value={r.binary.recall.toFixed(2)} tone="ok" hint="Missed failures are rare" />
         <Kpi label="Failures caught" value={`${r.events.caught} / ${r.events.failures}`} hint={`${r.events.avg_lead_hours} h early on average`} />
       </div>
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid gap-5 lg:grid-cols-2 [&>*]:min-w-0">
         <Card title="Compared with" action="F1 score on the held-out test set">
           <div className="flex flex-col gap-5">
             <Bar label="UstadAI (model + sensor guardrails)" value={r.binary.f1} tone="bg-brand" detail={`Precision ${r.binary.precision.toFixed(3)} · Recall ${r.binary.recall.toFixed(3)}`} />
@@ -64,7 +72,7 @@ export function ReportsPage() {
           </div>
         </Card>
         <Card title="Confusion matrix (test set, machine-hours)" action={`${(tn + fp + fn + tp).toLocaleString()} machine-hours`}>
-          <div className="grid grid-cols-[110px_1fr_1fr] gap-2">
+          <div className="grid grid-cols-[72px_minmax(0,1fr)_minmax(0,1fr)] sm:grid-cols-[110px_minmax(0,1fr)_minmax(0,1fr)] gap-2">
             <span />
             <span className={head}>Predicted failure</span>
             <span className={head}>Predicted OK</span>

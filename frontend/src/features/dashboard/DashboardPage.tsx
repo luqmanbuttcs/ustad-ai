@@ -2,10 +2,10 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { AlertCircle, AlertTriangle, BellRing, CheckCircle2, ChevronDown, ClipboardList, Mail, PiggyBank, Search, Sparkles, X } from 'lucide-react'
-import { getWoKpis, listAlerts, listMachines } from '../../api'
-import type { MachineSummary, Status } from '../../api/types'
-import { Card, EmptyState, ErrorState, Kpi, PageHeader, Skeleton, StatusBadge } from '../../components/ui'
-import { cn, fmtTime, pct, STATUS_META } from '../../lib/utils'
+import { getSim, getTelemetry, getWoKpis, listAlerts, listMachines } from '../../api'
+import type { MachineSummary, Status, TelemetryPoint } from '../../api/types'
+import { Card, EmptyState, ErrorState, Kpi, Skeleton, StatusBadge } from '../../components/ui'
+import { cn, fmtTime, pct, SENSOR_LABELS, STATUS_META } from '../../lib/utils'
 import { useApp } from '../../store'
 
 const LINES = ['All lines', 'Spinning', 'Weaving', 'Dyeing', 'Utilities']
@@ -16,13 +16,117 @@ const FILTERS: { key: Status | 'all'; label: string; icon?: typeof AlertCircle; 
   { key: 'green', label: 'Healthy', icon: CheckCircle2, color: 'text-ok' },
 ]
 
+type SensorKey = 'volt' | 'rotate' | 'pressure' | 'vibration'
+const SENSOR_KEYS: SensorKey[] = ['volt', 'rotate', 'pressure', 'vibration']
+const STROKE = { red: '#C2362B', yellow: '#9A5B00', green: '#2E7D32' } as const
+
+/** 48 h trace of the sensor behind the top reason, drawn as a plain SVG path (cheap for a dozen cards). */
+function Sparkline({ m }: { m: MachineSummary }) {
+  const key = (SENSOR_KEYS.find((k) => m.reasons.some((r) => r.feature.includes(k))) ?? 'vibration') as SensorKey
+  const tel = useQuery({ queryKey: ['telemetry', m.id], queryFn: () => getTelemetry(m.id, 48), staleTime: 60_000 })
+  const pts = (tel.data ?? []) as TelemetryPoint[]
+  if (pts.length < 2) return <div className="h-10" aria-hidden />
+  const vals = pts.map((p) => p[key])
+  const lo = Math.min(...vals), hi = Math.max(...vals), span = hi - lo || 1
+  const W = 200, H = 40
+  const xy = vals.map((v, i) => [(i / (vals.length - 1)) * W, H - 3 - ((v - lo) / span) * (H - 6)] as const)
+  const d = xy.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ')
+  const last = xy[xy.length - 1]
+  const label = SENSOR_LABELS[key]?.label ?? key
+  return (
+    <div className="flex items-center gap-2" title={`${label}, last 48 h`}>
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="h-10 min-w-0 flex-1 overflow-visible" role="img" aria-label={`${label} trend, last 48 hours`}>
+        <defs>
+          <linearGradient id={`sg-${m.id}`} x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stopColor={STROKE[m.status]} stopOpacity="0.18" />
+            <stop offset="1" stopColor={STROKE[m.status]} stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <path d={`${d} L${W} ${H} L0 ${H} Z`} fill={`url(#sg-${m.id})`} />
+        <path d={d} fill="none" stroke={STROKE[m.status]} strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+        <circle cx={last[0]} cy={last[1]} r="3" fill={STROKE[m.status]} />
+      </svg>
+      <span className="w-16 shrink-0 text-right text-[11px] leading-tight font-medium text-muted">{label}<br />48 h</span>
+    </div>
+  )
+}
+
+/** Dark control-room hero: a plant gauge and one tick per machine. */
+function PlantHero({ machines, counts }: { machines: MachineSummary[]; counts: Record<Status, number> }) {
+  const sim = useQuery({ queryKey: ['sim'], queryFn: getSim })
+  const total = machines.length || 100
+  const healthyPct = Math.round((counts.green / total) * 100)
+  // semicircle gauge, segments in status order
+  const R = 80, C = Math.PI * R
+  const seg = [
+    { n: counts.green, c: '#4CAF7A' },
+    { n: counts.yellow, c: '#F2A93B' },
+    { n: counts.red, c: '#E5533D' },
+  ]
+  let off = 0
+  const sorted = [...machines].sort((a, b) => a.id - b.id)
+  return (
+    <section className="rise relative overflow-hidden rounded-2xl bg-ink text-white">
+      <div className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] [background-size:28px_28px]" aria-hidden />
+      <div className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-brand/40 blur-3xl" aria-hidden />
+      <div className="relative grid gap-5 p-5 md:grid-cols-[1fr_auto] md:items-center md:p-7">
+        <div className="flex flex-col gap-3">
+          <p className="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] text-white/60 uppercase">
+            <span className="relative flex size-2"><span className="beacon absolute inset-0 rounded-full bg-[#4CAF7A]" /><span className="relative size-2 rounded-full bg-[#4CAF7A]" /></span>
+            Live · simulated {sim.data ? fmtTime(sim.data.sim_now) : ''}
+          </p>
+          <h1 className="font-display text-3xl leading-[1.05] font-bold tracking-tight md:text-[44px]" style={{ textWrap: 'balance' }}>
+            Plant health
+          </h1>
+          <p className="max-w-xl text-sm text-white/70">
+            {total} machines across 4 lines, risk of failure in the next 24 hours.<span className="hidden sm:inline"> Replaying the Azure predictive-maintenance dataset (2015).</span>
+          </p>
+          <div className="mt-1 grid grid-cols-[repeat(25,minmax(0,1fr))] gap-[3px] md:grid-cols-[repeat(50,minmax(0,1fr))]" role="img" aria-label={`${counts.red} critical, ${counts.yellow} watch, ${counts.green} healthy`}>
+            {sorted.map((m) => (
+              <Link
+                key={m.id}
+                to={`/machines/${m.id}`}
+                viewTransition
+                title={`${m.display_name} · ${pct(m.risk)}`}
+                className={cn(
+                  'block h-5 rounded-[2px] transition-transform hover:scale-y-125 md:h-8',
+                  m.status === 'red' ? 'bg-[#E5533D] shadow-[0_0_10px_#E5533D]' : m.status === 'yellow' ? 'bg-[#F2A93B]' : 'bg-white/20',
+                )}
+                aria-label={`${m.display_name}, ${STATUS_META[m.status].label}`}
+              />
+            ))}
+          </div>
+        </div>
+        <div className="relative mx-auto w-44 md:w-60">
+          <svg viewBox="0 0 200 110" className="w-full" aria-hidden>
+            <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="rgb(255 255 255 / .12)" strokeWidth="16" strokeLinecap="round" />
+            {seg.map((g, i) => {
+              const len = (g.n / total) * C
+              const el = len > 0 && (
+                <path key={i} d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke={g.c} strokeWidth="16" strokeDasharray={`${len} ${C}`} strokeDashoffset={-off} />
+              )
+              off += len
+              return el
+            })}
+          </svg>
+          <div className="absolute inset-x-0 bottom-0 text-center">
+            <p className="kpi text-3xl md:text-5xl">{healthyPct}%</p>
+            <p className="text-xs text-white/60">machines healthy</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 function MachineCard({ m, pulse, i }: { m: MachineSummary; pulse: boolean; i: number }) {
   const meta = STATUS_META[m.status]
   return (
     <Link
       to={`/machines/${m.id}`}
+      viewTransition
       className={cn(
-        'rise flex flex-col gap-3 rounded-xl border bg-white p-4 transition duration-300 ease-[var(--ease-out)] hover:-translate-y-0.5 hover:shadow-[0_8px_24px_-4px_rgb(16_35_31/0.12)]',
+        'rise flex flex-col gap-2.5 rounded-xl border bg-white p-3.5 sm:gap-3 sm:p-4 transition duration-300 ease-[var(--ease-out)] hover:-translate-y-0.5 hover:shadow-[0_8px_24px_-4px_rgb(16_35_31/0.12)]',
         meta.ring,
         pulse && m.status === 'red' && 'pulse-once',
       )}
@@ -39,9 +143,9 @@ function MachineCard({ m, pulse, i }: { m: MachineSummary; pulse: boolean; i: nu
         <StatusBadge status={m.status} />
       </div>
       <div>
-        <p className="text-xs font-medium text-muted">24h failure risk</p>
+        <p className="hidden text-xs font-medium text-muted sm:block">24h failure risk</p>
         <div className="flex items-center gap-3">
-          <span className={cn('kpi text-3xl', meta.text)}>{pct(m.risk)}</span>
+          <span className={cn('kpi text-2xl sm:text-3xl', meta.text)}>{pct(m.risk)}</span>
           <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-subtle" aria-hidden>
             <span className={cn('grow block h-full rounded-full', meta.bar)} style={{ width: `${Math.max(3, Math.round(m.risk * 100))}%`, '--i': Math.min(i, 12) } as React.CSSProperties} />
           </span>
@@ -49,8 +153,9 @@ function MachineCard({ m, pulse, i }: { m: MachineSummary; pulse: boolean; i: nu
       </div>
       <div className="border-t border-line pt-2.5">
         <p className="text-[13px] font-semibold text-ink">{m.component_name ?? 'All subsystems nominal'}</p>
-        {m.top_reason && m.status !== 'green' && <p className="mt-0.5 line-clamp-2 text-[13px] text-muted">{m.top_reason}</p>}
+        {m.top_reason && m.status !== 'green' && <p className="mt-0.5 line-clamp-1 text-[13px] text-muted sm:line-clamp-2">{m.top_reason}</p>}
       </div>
+      {m.status !== 'green' && <Sparkline m={m} />}
       {m.open_work_order && (
         <span className="inline-flex items-center gap-1.5 self-start rounded-lg bg-surface-subtle px-2 py-1 font-mono text-xs font-semibold text-ink">
           <ClipboardList size={14} aria-hidden /> {m.open_work_order} open
@@ -269,19 +374,19 @@ export function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader title="Plant health" subtitle={`${q.data?.length ?? 100} machines, risk of failure in the next 24 hours · replaying the Azure predictive-maintenance dataset (2015)`} />
+      <PlantHero machines={q.data ?? []} counts={counts} />
 
       <IncidentBanner machines={q.data ?? []} />
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+      <div className="grid grid-cols-6 gap-2 sm:gap-3 xl:grid-cols-5 [&>*]:col-span-2 xl:[&>*]:col-span-1 [&>*:nth-child(n+4)]:col-span-3 xl:[&>*:nth-child(n+4)]:col-span-1">
         <button type="button" onClick={() => setStatus(status === 'red' ? 'all' : 'red')} aria-pressed={status === 'red'} className={cn('rounded-xl text-left', status === 'red' && 'ring-2 ring-crit')}>
-          <Kpi label="Critical" value={n(counts.red)} tone="crit" hint="High failure risk" badge={<StatusBadge status="red" label="Action" />} />
+          <Kpi compact label="Critical" value={n(counts.red)} tone="crit" hint="High failure risk" badge={<StatusBadge status="red" label="Action" />} />
         </button>
         <button type="button" onClick={() => setStatus(status === 'yellow' ? 'all' : 'yellow')} aria-pressed={status === 'yellow'} className={cn('rounded-xl text-left', status === 'yellow' && 'ring-2 ring-warn')}>
-          <Kpi label="Watch" value={n(counts.yellow)} tone="warn" hint="Early drift detected" badge={<StatusBadge status="yellow" label="Monitor" />} />
+          <Kpi compact label="Watch" value={n(counts.yellow)} tone="warn" hint="Early drift detected" badge={<StatusBadge status="yellow" label="Monitor" />} />
         </button>
         <button type="button" onClick={() => setStatus(status === 'green' ? 'all' : 'green')} aria-pressed={status === 'green'} className={cn('rounded-xl text-left', status === 'green' && 'ring-2 ring-ok')}>
-          <Kpi label="Healthy" value={n(counts.green)} tone="ok" hint="Operating within baseline" badge={<StatusBadge status="green" label="Normal" />} />
+          <Kpi compact label="Healthy" value={n(counts.green)} tone="ok" hint="Operating within baseline" badge={<StatusBadge status="green" label="Normal" />} />
         </button>
         <Kpi label="Open urgent work orders" value={kpis.data?.p1_open ?? '…'} hint={`${kpis.data?.auto_created ?? 0} raised automatically`} icon={<ClipboardList size={20} aria-hidden />} />
         <Kpi
@@ -292,13 +397,14 @@ export function DashboardPage() {
         />
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-white p-3">
+      <div className="flex flex-col gap-2 rounded-xl border border-line bg-white p-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:p-3">
         <label className="relative min-w-52 flex-1 md:max-w-64">
           <span className="sr-only">Search machine</span>
           <Search size={18} className="absolute top-1/2 left-3 -translate-y-1/2 text-outline" aria-hidden />
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search machine" className="min-h-10 w-full rounded-lg border border-line bg-white pr-3 pl-10 text-sm" />
         </label>
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by status">
+        <div className="no-scrollbar relative -mx-2.5 flex items-center gap-1.5 overflow-x-auto px-2.5 sm:contents">
+        <div className="flex shrink-0 gap-1.5 sm:flex-wrap" role="group" aria-label="Filter by status">
           {FILTERS.map((f) => (
             <button
               key={f.key}
@@ -306,7 +412,7 @@ export function DashboardPage() {
               aria-pressed={status === f.key}
               onClick={() => setStatus(f.key)}
               className={cn(
-                'inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium',
+                'inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-sm font-medium',
                 status === f.key ? 'border-brand bg-brand-soft text-brand-dark' : 'border-line bg-white text-ink hover:bg-paper',
               )}
             >
@@ -314,7 +420,7 @@ export function DashboardPage() {
             </button>
           ))}
         </div>
-        <label>
+        <label className="shrink-0">
           <span className="sr-only">Production line</span>
           <select value={line} onChange={(e) => setLine(e.target.value)} className="min-h-10 rounded-lg border border-line bg-white px-3 text-sm">
             {LINES.map((l) => (
@@ -322,11 +428,12 @@ export function DashboardPage() {
             ))}
           </select>
         </label>
-        <label className="flex min-h-10 items-center gap-2 px-1 text-sm text-ink">
+        <label className="flex min-h-10 shrink-0 items-center gap-2 px-1 text-sm whitespace-nowrap text-ink">
           <input type="checkbox" checked={withWo} onChange={(e) => setWithWo(e.target.checked)} className="size-4 accent-brand" />
-          Machines with open work orders
+          <span className="sm:hidden">Open work orders</span><span className="hidden sm:inline">Machines with open work orders</span>
         </label>
-        <span className="ml-auto text-[13px] text-muted">Sorted by risk, worst first</span>
+        </div>
+        <span className="ml-auto hidden text-[13px] text-muted sm:inline">Sorted by risk, worst first</span>
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[1fr_330px]">
@@ -350,7 +457,7 @@ export function DashboardPage() {
             {healthy.length > 0 && <HealthyGroup healthy={healthy} open={!!search || line !== 'All lines' || withWo} />}
           </div>
         )}
-        <aside className="flex flex-col gap-4">
+        <aside className="order-first flex flex-col gap-4 xl:order-none">
           <NeedsAttention machines={q.data ?? []} />
           <LatestAlerts />
         </aside>

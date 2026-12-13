@@ -80,3 +80,16 @@ dialog::backdrop { background: rgb(16 35 31 / 0.45); overflow: hidden; overscrol
 @media (prefers-reduced-motion: reduce) {
   .pulse-once, .rise, .grow, .drop-in, .beacon { animation: none; }
 }
+
+/* Phones: 16px form text so iOS Safari doesn't zoom on focus. Unlayered, so it beats utilities. */
+@media (max-width: 640px) { input, select, textarea { font-size: 16px; } }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+html { -webkit-tap-highlight-color: transparent; }
+
+/* Route changes: a short cross-fade with a small lift (View Transitions; browsers without it just swap). */
+::view-transition-old(root) { animation: 160ms var(--ease-out) both vt-out; }
+::view-transition-new(root) { animation: 320ms var(--ease-out) both vt-in; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }

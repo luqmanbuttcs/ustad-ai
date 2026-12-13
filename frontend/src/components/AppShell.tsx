@@ -15,7 +15,7 @@ const NAV: { to: string; label: string; short: string; icon: typeof LayoutDashbo
   { to: '/live-test', label: 'Live Test', short: 'Live', icon: Radio, roles: ['supervisor'] },
 ]
 
-function SimClock() {
+function SimClock({ mobile = false }: { mobile?: boolean }) {
   const qc = useQueryClient()
   const setJustChanged = useApp((s) => s.setJustChanged)
   const setIncident = useApp((s) => s.setIncident)
@@ -46,12 +46,12 @@ function SimClock() {
     onError: (e: Error) => toast.error(e.message),
   })
   return (
-    <div className="hidden items-center gap-1 rounded-full border border-line bg-surface-subtle p-1 text-xs sm:flex">
+    <div className={cn('items-center gap-1 rounded-full border border-line bg-surface-subtle p-1 text-xs', mobile ? 'flex w-full justify-between sm:hidden' : 'hidden sm:flex')}>
       <span className="flex items-center gap-1.5 px-2 font-semibold text-ink tabular" title="Simulated plant time: replaying the Azure predictive-maintenance dataset (2015). Use +1h/+6h/+24h to move time forward.">
         <Clock3 size={16} className="text-brand" aria-hidden />
         <span className="flex flex-col leading-tight">
           <span className="text-[10px] font-bold tracking-wider text-muted uppercase">Simulated time</span>
-          {sim.data ? fmtTime(sim.data.sim_now) : '…'}
+          {sim.data ? (mobile ? new Date(sim.data.sim_now).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : fmtTime(sim.data.sim_now)) : '…'}
         </span>
       </span>
       {[1, 6, 24].map((h) => (
@@ -60,7 +60,7 @@ function SimClock() {
           type="button"
           disabled={adv.isPending}
           onClick={() => adv.mutate(h)}
-          className="min-h-8 rounded-full bg-white px-2.5 font-semibold text-ink shadow-sm hover:bg-brand-soft disabled:opacity-50"
+          className={cn('rounded-full bg-white font-semibold text-ink shadow-sm hover:bg-brand-soft active:scale-95 disabled:opacity-50', mobile ? 'min-h-10 px-3.5 text-sm' : 'min-h-8 px-2.5')}
           aria-label={`Advance simulated clock by ${h} hours`}
         >
           +{h}h
@@ -81,10 +81,10 @@ export function AppShell() {
   }, [loc.pathname])
 
   return (
-    <div className="min-h-dvh pb-20 lg:pb-0">
-      <header className="sticky top-0 z-20 border-b border-line bg-paper/95 backdrop-blur">
+    <div className="min-h-dvh pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">
+      <header className="sticky top-0 z-20 border-b border-line bg-paper/95 pt-[env(safe-area-inset-top)] backdrop-blur">
         <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 md:px-6">
-          <NavLink to={ROLE_HOME[role]} className="flex items-center gap-2.5" aria-label="UstadAI home">
+          <NavLink to={ROLE_HOME[role]} viewTransition className="flex items-center gap-2.5" aria-label="UstadAI home">
             <span className="grid size-10 place-items-center rounded-xl bg-brand text-white">
               <Wrench size={20} aria-hidden />
             </span>
@@ -97,6 +97,7 @@ export function AppShell() {
                 key={n.to}
                 to={n.to}
                 end={n.to === '/'}
+                viewTransition
                 className={({ isActive }) =>
                   cn('flex min-h-10 items-center gap-2 rounded-xl px-3.5 text-sm font-semibold transition-colors', isActive ? 'bg-brand-soft text-brand-dark' : 'text-muted hover:bg-surface-subtle hover:text-ink')
                 }
@@ -124,22 +125,29 @@ export function AppShell() {
               </select>
             </label>
           </div>
+          {loc.pathname !== '/assistant' && <SimClock mobile />}
         </div>
       </header>
       <main className="mx-auto max-w-[1400px] px-4 py-6 md:px-6">
-        <Outlet />
+        <div className="page"><Outlet /></div>
       </main>
-      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 flex justify-around border-t border-line bg-white lg:hidden">
+      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 flex justify-around border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
         {items.map((n) => (
           <NavLink
             key={n.to}
             to={n.to}
             end={n.to === '/'}
+            viewTransition
             className={({ isActive }) =>
-              cn('flex min-h-15 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold', isActive ? 'bg-brand-soft/60 text-brand-dark' : 'text-muted')
+              cn('relative flex min-h-15 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold', isActive ? 'bg-brand-soft/60 text-brand-dark' : 'text-muted')
             }
           >
-            <n.icon size={20} aria-hidden /> {n.short}
+            {({ isActive }) => (
+              <>
+                {isActive && <span className="absolute inset-x-5 top-0 h-0.5 rounded-full bg-brand" aria-hidden />}
+                <n.icon size={20} aria-hidden /> {n.short}
+              </>
+            )}
           </NavLink>
         ))}
       </nav>

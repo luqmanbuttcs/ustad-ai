@@ -124,10 +124,21 @@ export function MachinePage() {
   const fixes = (know.data ?? []).filter((f) => f.machine_id === d.id || (d.likely_component && f.component === d.likely_component)).slice(0, 3)
 
   return (
-    <div className="flex flex-col gap-5">
-      <section className={cn('flex flex-wrap items-center gap-4 rounded-xl border bg-white p-5', d.status === 'red' ? 'border-line border-l-4 border-l-crit' : 'border-line')}>
+    <div className="flex flex-col gap-4 pb-16 sm:gap-5 sm:pb-0">
+      {/* Phones: a sticky action bar above the bottom nav keeps risk and Ask Ustad in reach while scrolling. */}
+      <div className="fixed inset-x-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-10 flex items-center gap-3 border-t border-line bg-white/95 px-4 py-2 backdrop-blur sm:hidden">
+        <span className={cn('size-2.5 shrink-0 rounded-full', meta.bar)} aria-hidden />
+        <p className="min-w-0 flex-1 truncate text-sm">
+          <b className="font-display text-ink">{d.display_name}</b> <span className={cn('kpi', meta.text)}>{pct(d.risk)}</span>
+          <span className="text-muted"> · {d.component_name ?? meta.label}</span>
+        </p>
+        <Link to={`/assistant?machine=${d.id}`} viewTransition className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg bg-brand px-3 text-sm font-semibold text-white">
+          <Sparkles size={16} aria-hidden /> Ask Ustad
+        </Link>
+      </div>
+      <section className={cn('rise flex flex-wrap items-center gap-4 rounded-xl border bg-white p-4 sm:p-5', d.status === 'red' ? 'border-line border-l-4 border-l-crit' : 'border-line')}>
         <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <Link to="/" className="inline-flex items-center gap-1.5 self-start text-sm font-semibold text-brand hover:underline">
+          <Link to="/" viewTransition className="inline-flex min-h-10 items-center gap-1.5 self-start text-sm font-semibold text-brand hover:underline">
             <ArrowLeft size={16} aria-hidden /> Back to Dashboard
           </Link>
           <div className="flex flex-wrap items-center gap-3">
@@ -139,7 +150,7 @@ export function MachinePage() {
           </div>
           <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
             <p className="flex items-baseline gap-2">
-              <span className={cn('kpi text-4xl', meta.text)}>{pct(d.risk)}</span>
+              <span className={cn('kpi text-4xl sm:text-5xl', meta.text)}>{pct(d.risk)}</span>
               <span className="text-base text-ink">failure risk within 24 h</span>
             </p>
             {d.component_name && (
@@ -150,9 +161,9 @@ export function MachinePage() {
           </div>
           {d.low_history && <p className="text-xs text-warn-text">Less than 24 h of data for this machine, so the score is less certain.</p>}
         </div>
-        <div className="flex flex-col items-end gap-3">
+        <div className="flex w-full flex-col gap-3 sm:w-auto sm:items-end">
           <p className="text-xs font-medium text-muted">Scored at {fmtTime(d.updated_at)}</p>
-          <Link to={`/assistant?machine=${d.id}`} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand px-4 font-semibold text-white hover:bg-brand-dark">
+          <Link to={`/assistant?machine=${d.id}`} viewTransition className="hidden min-h-11 items-center sm:inline-flex gap-2 rounded-lg bg-brand px-4 font-semibold text-white hover:bg-brand-dark">
             <Sparkles size={18} aria-hidden /> Ask Ustad about this machine
           </Link>
         </div>

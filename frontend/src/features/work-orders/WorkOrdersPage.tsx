@@ -185,7 +185,7 @@ function WorkOrderRow({ wo }: { wo: WorkOrder }) {
   })
   return (
     <li className={cn('rounded-xl border border-line bg-white', wo.priority === 'P1' && wo.status !== 'done' && 'border-l-4 border-l-crit')}>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-5 pt-4">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 pt-4 sm:px-5">
         <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold', PRIORITY_STYLE[wo.priority])}>
           {wo.priority === 'P1' && <AlertCircle size={14} aria-hidden />} {wo.priority}
         </span>
@@ -203,17 +203,17 @@ function WorkOrderRow({ wo }: { wo: WorkOrder }) {
           {STATUS_LABEL[wo.status]}
         </span>
       </div>
-      <p className="px-5 pt-2 pb-3 text-sm text-ink">{wo.problem}</p>
-      <div className="mx-5 flex flex-col gap-3 border-t border-line py-3 text-sm md:flex-row md:items-center">
+      <p className="px-4 pt-2 pb-3 text-sm text-ink sm:px-5">{wo.problem}</p>
+      <div className="mx-4 sm:mx-5 flex flex-col gap-3 border-t border-line py-3 text-sm md:flex-row md:items-center">
         <span className="flex-1" />
-        <div className="flex flex-wrap items-center gap-2">
-          <label className="flex items-center gap-2 text-xs font-medium text-muted">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <label className="flex w-full min-w-0 items-center gap-2 text-xs font-medium text-muted sm:w-auto">
             Assigned
             <select
               value={wo.assignee_id ?? ''}
               disabled={wo.status === 'done' || upd.isPending}
               onChange={(e) => upd.mutate({ assignee_id: Number(e.target.value) })}
-              className="min-h-10 rounded-lg border border-line bg-white px-3 text-sm text-ink"
+              className="min-h-10 min-w-0 flex-1 rounded-lg border border-line bg-white px-3 text-sm text-ink"
             >
               {wo.assignee_id == null && <option value="">Unassigned</option>}
               {techs.data?.map((t) => (
@@ -335,7 +335,7 @@ export function WorkOrdersPage() {
           <Kpi label="Est. downtime cost avoided" value={`PKR ${(kpis.data.pkr_saved_est / 1_000_000).toFixed(1)}M`} hint="8 h stop avoided per AI-raised order" icon={<PiggyBank size={20} aria-hidden />} />
         </div>
       )}
-      <div className="grid gap-5 lg:grid-cols-[1fr_380px]">
+      <div className="grid gap-5 lg:grid-cols-[1fr_380px] [&>*]:min-w-0">
         <section className="flex flex-col gap-4" aria-label="Work order list">
           <Tabs label="Work order view" value={tab} onChange={setTab} tabs={TABS.map((t) => ({ key: t.key, label: t.key === 'active' && wos.data ? `${t.label} (${wos.data.filter((w) => w.status !== 'done').length})` : t.label }))} />
           {know && <KnowHow />}

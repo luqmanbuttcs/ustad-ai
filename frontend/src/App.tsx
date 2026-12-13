@@ -35,7 +35,17 @@ const router = createBrowserRouter([
       { path: '/work-orders', element: <WorkOrdersPage /> },
       { path: '/reports', element: <ReportsPage /> },
       { path: '/live-test', element: <LiveTestPage /> },
-      { path: '*', element: <p>Page not found. <Link to="/" className="text-brand underline">Go to dashboard</Link></p> },
+      {
+        path: '*',
+        element: (
+          <div className="mx-auto mt-12 flex max-w-md flex-col items-center gap-3 text-center">
+            <p className="kpi text-7xl text-brand">404</p>
+            <h1 className="font-display text-2xl font-bold text-ink">This page is off the floor plan</h1>
+            <p className="text-sm text-muted">The link may be old. Head back to the plant dashboard.</p>
+            <Link to="/" className="inline-flex min-h-11 items-center rounded-xl bg-brand px-5 font-semibold text-white hover:bg-brand-dark">Go to dashboard</Link>
+          </div>
+        ),
+      },
     ],
   },
 ])
