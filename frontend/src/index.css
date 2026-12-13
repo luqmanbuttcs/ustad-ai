@@ -1,28 +1,67 @@
 @import "tailwindcss";
 
+/* UstadAI design system (Google Stitch "Industrial Control Room"): warm paper canvas, white cards,
+   ink text, teal actions, amber accents, status always icon + label. */
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Inter", ui-sans-serif, sans-serif;
   --font-urdu: "Noto Nastaliq Urdu", serif;
+
+  --color-ink: #10231f;
+  --color-paper: #f5f3ec;
+  --color-surface-subtle: #edeae0;
+  --color-line: #e1ddd1;
+  --color-muted: #4f625d;
+  --color-outline: #677a76;
+  --color-accent: #f2a93b;
+
   --color-brand: #0f766e;
-  --color-brand-dark: #115e59;
-  --color-ok: #16a34a;
-  --color-ok-bg: #dcfce7;
-  --color-warn: #ca8a04;
-  --color-warn-text: #854d0e;
-  --color-warn-bg: #fef9c3;
-  --color-crit: #dc2626;
-  --color-crit-bg: #fee2e2;
+  --color-brand-dark: #0b5f58;
+  --color-brand-soft: #cde7e2;
+
+  --color-ok: #2e7d32;
+  --color-ok-bg: #e8f5e9;
+  --color-ok-text: #1b5e20;
+  --color-warn: #b26a00;
+  --color-warn-bg: #fff4e0;
+  --color-warn-text: #693c00;
+  --color-crit: #c2362b;
+  --color-crit-bg: #fdecea;
+  --color-crit-text: #900e0c;
+
+  /* existing slate/teal utilities inherit the warm palette */
+  --color-slate-50: #f7f5ef;
+  --color-slate-100: #edeae0;
+  --color-slate-200: #e1ddd1;
+  --color-slate-300: #cfcabb;
+  --color-slate-400: #8f9a96;
+  --color-slate-500: #677a76;
+  --color-slate-600: #4f625d;
+  --color-slate-700: #2f433e;
+  --color-slate-800: #1c302b;
+  --color-slate-900: #10231f;
+  --color-teal-50: #e6f2f0;
+  --color-teal-100: #cde7e2;
+  --color-teal-200: #a9d6ce;
+
+  --radius-xl: 16px;
+  --radius-lg: 12px;
+  --shadow-pop: 0 8px 24px -4px rgb(16 35 31 / 0.12);
 }
 
-html { background: #f8fafc; color: #0f172a; }
-body { font-family: var(--font-sans); }
-.tabular { font-variant-numeric: tabular-nums; }
+html { background: var(--color-paper); color: var(--color-ink); }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -0.01em; }
+.tabular, .kpi { font-variant-numeric: tabular-nums; }
+.kpi { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.02em; }
 .urdu { font-family: var(--font-urdu); font-size: 1.125em; line-height: 2.1; }
 
-/* native <dialog>: stop page scroll behind the modal */
-dialog:modal { overscroll-behavior: contain; }
-dialog::backdrop { background: rgb(15 23 42 / 0.5); overflow: hidden; overscroll-behavior: contain; }
+:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
 
-@keyframes pulse-once { 0% { box-shadow: 0 0 0 0 rgb(220 38 38 / .6); } 100% { box-shadow: 0 0 0 12px rgb(220 38 38 / 0); } }
+/* native <dialog>: stop page scroll behind the modal */
+dialog:modal { overscroll-behavior: contain; box-shadow: var(--shadow-pop); }
+dialog::backdrop { background: rgb(16 35 31 / 0.45); overflow: hidden; overscroll-behavior: contain; }
+
+@keyframes pulse-once { 0% { box-shadow: 0 0 0 0 rgb(194 54 43 / .55); } 100% { box-shadow: 0 0 0 12px rgb(194 54 43 / 0); } }
 .pulse-once { animation: pulse-once 1.2s ease-out 2; }
 @media (prefers-reduced-motion: reduce) { .pulse-once { animation: none; } }

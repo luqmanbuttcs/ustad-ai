@@ -1,0 +1,501 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ask Ustad — UstadAI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ink': '#10231F',
+        'on-ink': '#F5F3EC',
+        'paper': '#F5F3EC',
+        'on-paper': '#10231F',
+        'surface': '#FFFFFF',
+        'on-surface': '#10231F',
+        'on-surface-muted': '#4F625D',
+        'surface-subtle': '#EDEAE0',
+        'border': '#E1DDD1',
+        'outline': '#677A76',
+        'primary': '#0F766E',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#0B5F58',
+        'primary-soft': '#CDE7E2',
+        'on-primary-soft': '#10231F',
+        'accent': '#F2A93B',
+        'on-accent': '#10231F',
+        'healthy': '#2E7D32',
+        'on-healthy': '#FFFFFF',
+        'healthy-bg': '#E8F5E9',
+        'on-healthy-bg': '#1B5E20',
+        'watch': '#B26A00',
+        'watch-bg': '#FFF4E0',
+        'on-watch-bg': '#693C00',
+        'critical': '#C2362B',
+        'on-critical': '#FFFFFF',
+        'critical-bg': '#FDECEA',
+        'on-critical-bg': '#900E0C',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        '3xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'kpi': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'urdu': ['"Noto Nastaliq Urdu"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'kpi-value': ['32px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'urdu-lg': ['18px', { lineHeight: '1.9', fontWeight: '400' }],
+        'urdu-md': ['15px', { lineHeight: '1.9', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Noto+Nastaliq+Urdu:wght@400;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-paper text-on-paper font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-paper text-on-paper" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top App Bar (shared shell) -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-border">
+      <div class="max-w-[1440px] mx-auto px-md lg:px-lg min-h-[64px] py-sm flex flex-wrap items-center justify-between gap-md">
+        <div class="flex items-center gap-lg">
+          <a href="../plant-health/PlantHealthDashboard.html" class="inline-flex items-center gap-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-md">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-primary text-on-primary">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">build</span>
+            </span>
+            <span class="flex items-baseline gap-sm">
+              <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">UstadAI</span>
+              <span data-design-text-token="urdu-md" lang="ur" dir="rtl" class="font-urdu text-urdu-md text-primary">استاد</span>
+            </span>
+          </a>
+
+          <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-xs">
+            <a href="../plant-health/PlantHealthDashboard.html" class="inline-flex items-center gap-xs min-h-[40px] px-md py-sm rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Dashboard</span>
+            </a>
+            <a href="#assistant" aria-current="page" class="inline-flex items-center gap-xs min-h-[40px] px-md py-sm rounded-md bg-primary-soft text-on-primary-soft transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">auto_awesome</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Assistant</span>
+            </a>
+            <a href="#work-orders" class="inline-flex items-center gap-xs min-h-[40px] px-md py-sm rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">assignment</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Work Orders</span>
+            </a>
+            <a href="#reports" class="inline-flex items-center gap-xs min-h-[40px] px-md py-sm rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bar_chart</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Reports</span>
+            </a>
+            <a href="#live-test" class="inline-flex items-center gap-xs min-h-[40px] px-md py-sm rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">sensors</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Live Test</span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-sm">
+          <div class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-surface-subtle border border-border">
+            <span class="material-symbols-outlined text-[18px] text-primary pl-xs" aria-hidden="true">schedule</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums pr-xs">01 Dec 2015, 06:00</span>
+            <div class="inline-flex items-center gap-xs border-l border-border pl-xs">
+              <button type="button" class="inline-flex items-center justify-center min-h-[32px] px-sm rounded-full bg-surface text-on-surface border border-border hover:bg-primary-soft transition-colors duration-state-change">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">+1h</span>
+              </button>
+              <button type="button" class="inline-flex items-center justify-center min-h-[32px] px-sm rounded-full bg-surface text-on-surface border border-border hover:bg-primary-soft transition-colors duration-state-change">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">+6h</span>
+              </button>
+              <button type="button" class="inline-flex items-center justify-center min-h-[32px] px-sm rounded-full bg-surface text-on-surface border border-border hover:bg-primary-soft transition-colors duration-state-change">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">+24h</span>
+              </button>
+            </div>
+          </div>
+
+          <label data-component-id="select-native-role" data-component-type="select" data-component-variant="native" class="inline-flex items-center">
+            <span class="sr-only">Active role</span>
+            <select aria-label="Switch user role" class="min-h-[40px] pl-md pr-xl py-xs rounded-md bg-surface text-on-surface border border-border font-label text-label-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25">
+              <option value="technician" selected data-design-text-token="label-md">Technician</option>
+              <option value="supervisor" data-design-text-token="label-md">Supervisor</option>
+              <option value="manager" data-design-text-token="label-md">Manager</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Chat Workspace -->
+    <main class="flex-1 w-full max-w-[1440px] mx-auto px-md lg:px-lg py-lg flex flex-col gap-md">
+
+      <!-- Ask Ustad Subheader -->
+      <section class="bg-surface border border-border rounded-lg p-md flex flex-wrap items-center justify-between gap-md">
+        <div class="flex flex-wrap items-center gap-md">
+          <div>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Ask Ustad</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Urdu, Roman Urdu, or English · Voice, text, or nameplate photo</p>
+          </div>
+
+          <!-- Machine Picker + Status Badge -->
+          <div class="flex items-center gap-sm pl-md border-l border-border">
+            <label data-component-id="select-native-machine" data-component-type="select" data-component-variant="native" class="inline-flex items-center">
+              <span class="sr-only">Select machine</span>
+              <select aria-label="Select machine" class="min-h-[40px] pl-md pr-xl py-xs rounded-md bg-paper text-on-surface border border-border font-label text-label-md tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25">
+                <option value="M-055" selected data-design-text-token="label-md">M-055 · Spinning</option>
+                <option value="M-018" data-design-text-token="label-md">M-018 · Weaving</option>
+                <option value="M-082" data-design-text-token="label-md">M-082 · Dyeing</option>
+              </select>
+            </label>
+
+            <span data-component-id="badge-critical" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-critical-bg text-on-critical-bg border border-critical/20">
+              <span class="material-symbols-outlined text-[16px] text-critical" aria-hidden="true">error</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Critical</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Status / Mode Triggers -->
+        <div class="flex items-center gap-sm">
+          <button id="toggle-thinking-btn" type="button" class="inline-flex items-center gap-xs min-h-[40px] px-md py-xs rounded-md bg-surface text-on-surface border border-border hover:bg-surface-subtle transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">hourglass_top</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Preview thinking</span>
+          </button>
+          <button id="toggle-empty-btn" type="button" class="inline-flex items-center gap-xs min-h-[40px] px-md py-xs rounded-md bg-surface text-on-surface border border-border hover:bg-surface-subtle transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">add_comment</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">New chat</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Empty State + Suggestion Chips (visible at top as quick-start or full empty state) -->
+      <section id="empty-state-card" class="bg-surface border border-border rounded-lg p-lg flex flex-col gap-md">
+        <div class="flex flex-wrap items-center justify-between gap-md">
+          <div>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Describe the fault, tap a quick prompt, or snap a motor nameplate photo.</p>
+          </div>
+          <p data-design-text-token="urdu-lg" lang="ur" dir="rtl" class="font-urdu text-urdu-lg text-primary">اپنا مسئلہ لکھیں</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-sm" role="group" aria-label="Suggested fault prompts">
+          <button type="button" data-prompt="Motor bohat garam ho rahi hai" class="prompt-chip inline-flex items-center min-h-[40px] px-md py-xs rounded-full bg-paper text-on-surface border border-border hover:bg-primary-soft hover:border-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Motor bohat garam ho rahi hai</span>
+          </button>
+          <button type="button" data-prompt="Pump se pani leak ho raha hai" class="prompt-chip inline-flex items-center min-h-[40px] px-md py-xs rounded-full bg-paper text-on-surface border border-border hover:bg-primary-soft hover:border-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Pump se pani leak ho raha hai</span>
+          </button>
+          <button type="button" data-prompt="Vibration zyada hai, bearing ki awaaz" class="prompt-chip inline-flex items-center min-h-[40px] px-md py-xs rounded-full bg-paper text-on-surface border border-border hover:bg-primary-soft hover:border-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Vibration zyada hai, bearing ki awaaz</span>
+          </button>
+          <button type="button" data-prompt="موٹر سے آواز آ رہی ہے" lang="ur" dir="rtl" class="prompt-chip inline-flex items-center min-h-[40px] px-md py-xs rounded-full bg-paper text-on-surface border border-border hover:bg-primary-soft hover:border-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span data-design-text-token="urdu-md" class="font-urdu text-urdu-md">موٹر سے آواز آ رہی ہے</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Conversation Thread -->
+      <section id="chat-thread" aria-label="Diagnostic conversation" class="flex flex-col gap-lg">
+
+        <!-- 1. User Message Bubble (Teal + Photo Thumbnail) -->
+        <div class="flex justify-end">
+          <article class="max-w-xl bg-primary text-on-primary rounded-lg p-md flex flex-col gap-sm shadow-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCMnpKxaaXm-U_WA2yIrNfznn7JggjpFGNL0Hk7vE5oq4hNhHVEHcG5eUiDOtlosCWDaifedErL6kl-TRSzilCuZ3DTumo3JQMKkd-x9uk3W_i7r3TJjqm5sDgWRvsWf-mKmu4P7MrjaIEi-PQiFOp_q-qA4uPzZdmErlKJql_zDoCzloafHc_k0i7XosYDbJbvqqLOE6buX9crdaZUHx8B0mxmGhAi4LwGIbrsMEofSY24dw_vot29zma3rHuqs42W" alt="Photo of M-055 WEG motor housing and nameplate" class="w-56 h-40 object-cover rounded-md border border-on-primary/20">
+            <p data-design-text-token="body-md" class="font-body text-body-md">Motor bohat garam ho rahi hai, fan cowl par lint bhi jama hai. Nameplate photo bhej raha hoon.</p>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-primary tabular-nums self-end">05:54 · Technician</span>
+          </article>
+        </div>
+
+        <!-- 2. Ustad Answer Card (Light, exact 10-part order) -->
+        <div class="flex justify-start">
+          <article class="w-full max-w-3xl bg-surface border border-border rounded-lg p-lg flex flex-col gap-md">
+
+            <!-- (1) What Ustad sees (Photo analysis) -->
+            <section class="p-md rounded-md bg-paper/70 border border-border flex flex-col gap-sm">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="inline-flex items-center gap-xs text-primary">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">What Ustad sees</span>
+                </span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">Confidence: 94%</span>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">3-phase induction motor (drive end) with heavy cotton lint obstructing the cooling fan cowl and heat-discolored terminal box gasket.</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-critical font-medium">Visible issues: Blocked air intake grille; scorch marks near Phase B lug.</p>
+
+              <!-- Nameplate Table -->
+              <div class="overflow-x-auto rounded-sm border border-border bg-surface">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-paper/60 border-b border-border">
+                      <th scope="col" class="px-sm py-xs"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Brand</span></th>
+                      <th scope="col" class="px-sm py-xs"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Power</span></th>
+                      <th scope="col" class="px-sm py-xs"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Voltage</span></th>
+                      <th scope="col" class="px-sm py-xs"><span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Speed</span></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="px-sm py-xs"><span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface font-medium">WEG</span></td>
+                      <td class="px-sm py-xs"><span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface tabular-nums">7.5 kW</span></td>
+                      <td class="px-sm py-xs"><span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface tabular-nums">400 V</span></td>
+                      <td class="px-sm py-xs"><span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface tabular-nums">1460 rpm</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <!-- (2) Red Safety Banner -->
+            <div role="alert" class="flex items-center gap-sm px-md py-sm rounded-md bg-critical-bg text-on-critical-bg border border-critical/25">
+              <span class="material-symbols-outlined text-[20px] text-critical shrink-0" aria-hidden="true">shield</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Kaam se pehle LOTO lagayein</span>
+            </div>
+
+            <!-- (3) 1-2 Sentence Answer -->
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface text-pretty">M-055 is overheating because cotton lint is blocking airflow over the WEG W22 cooling fins while Phase B voltage is running 13% high. Clear the cowl and inspect the Phase B terminal lug before restarting.</p>
+
+            <!-- (4) "Sunein / Listen" Speaker Button -->
+            <div>
+              <button type="button" class="inline-flex items-center gap-xs min-h-[40px] px-md py-xs rounded-md bg-surface text-on-surface border border-border hover:bg-surface-subtle transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">volume_up</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">Sunein / Listen</span>
+              </button>
+            </div>
+
+            <!-- (5) Numbered Repair Steps -->
+            <ol class="list-decimal pl-lg flex flex-col gap-xs text-body-md text-on-surface">
+              <li><span data-design-text-token="body-md" class="font-body text-body-md">Isolate the 400 V feeder breaker and apply personal LOTO lock and tag.</span></li>
+              <li><span data-design-text-token="body-md" class="font-body text-body-md">Remove the fan cowl, vacuum lint from cooling fins, and verify fan blade clearance.</span></li>
+              <li><span data-design-text-token="body-md" class="font-body text-body-md">Open terminal box, check Phase B lug torque (18 Nm), and test winding insulation (&gt;100 MΩ).</span></li>
+            </ol>
+
+            <!-- (6) Grey History Note -->
+            <div class="flex items-start gap-sm px-md py-sm rounded-md bg-surface-subtle text-on-surface">
+              <span class="material-symbols-outlined text-[18px] text-on-surface-muted mt-0.5 shrink-0" aria-hidden="true">history</span>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Naveed ne 30 Nov ko M-040 par yahi masla fan cowl saaf kar ke theek kiya tha</p>
+            </div>
+
+            <!-- (7) Collapsible Teal "Team know-how (1)" Box -->
+            <details class="rounded-md bg-primary-soft/50 border border-primary/30 p-md">
+              <summary class="cursor-pointer font-label text-label-lg text-on-primary-soft flex items-center justify-between">
+                <span>Team know-how (1)</span>
+                <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">expand_more</span>
+              </summary>
+              <div class="pt-sm mt-sm border-t border-primary/20 flex flex-col gap-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Tariq Mahmood · 04 Nov 2015</span>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Re-crimped loose Phase B terminal lug on M-055 and verified megger reading &gt;200 MΩ.</p>
+              </div>
+            </details>
+
+            <!-- (8) Manual Page Chips -->
+            <div class="flex flex-wrap items-center gap-sm">
+              <button id="open-manual-btn" type="button" class="inline-flex items-center gap-xs min-h-[40px] px-md py-xs rounded-full bg-paper text-primary border border-border hover:bg-primary-soft transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">menu_book</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">WEG W22 motor manual · p.54</span>
+              </button>
+            </div>
+
+            <!-- (9) Create P1 Work Order Button + (10) Tiny Footer -->
+            <div class="flex flex-wrap items-center justify-between gap-md pt-sm border-t border-border">
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-sm min-h-[40px] px-md py-sm rounded-md bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_task</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Create P1 work order for M-055</span>
+              </button>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">answered by groq · 3.4 s</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- 3. Full Urdu Script RTL Exchange -->
+        <div class="flex justify-end">
+          <article lang="ur" dir="rtl" class="max-w-xl bg-primary text-on-primary rounded-lg p-md flex flex-col gap-xs shadow-sm">
+            <p data-design-text-token="urdu-md" class="font-urdu text-urdu-md">موٹر سے آواز آ رہی ہے، کیا بیئرنگ بدلنا پڑے گا؟</p>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-primary tabular-nums self-start">05:57</span>
+          </article>
+        </div>
+
+        <div class="flex justify-start">
+          <article lang="ur" dir="rtl" class="w-full max-w-3xl bg-surface border border-border rounded-lg p-lg flex flex-col gap-md">
+            <div role="alert" class="flex items-center gap-sm px-md py-sm rounded-md bg-critical-bg text-on-critical-bg border border-critical/25">
+              <span class="material-symbols-outlined text-[20px] text-critical shrink-0" aria-hidden="true">shield</span>
+              <span data-design-text-token="urdu-md" class="font-urdu text-urdu-md">کام سے پہلے لاک آؤٹ ٹیگ آؤٹ (LOTO) لگائیں</span>
+            </div>
+
+            <p data-design-text-token="urdu-lg" class="font-urdu text-urdu-lg text-on-surface">جی ہاں، وائبریشن ریڈنگ نارمل سے زیادہ ہے۔ پہلے فین کاؤل صاف کریں اور بیئرنگ کی گریس چیک کریں؛ اگر آواز برقرار رہے تو ڈرائیو اینڈ بیئرنگ تبدیل کریں۔</p>
+
+            <div>
+              <button type="button" class="inline-flex items-center gap-xs min-h-[40px] px-md py-xs rounded-md bg-surface text-on-surface border border-border hover:bg-surface-subtle transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">volume_up</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">سنیں / Listen</span>
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between pt-sm border-t border-border" dir="ltr">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">answered by groq · 2.1 s</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- Thinking / Photo Processing Status Pill (interactive preview) -->
+        <div id="status-preview-bar" class="flex flex-wrap items-center gap-sm">
+          <div class="inline-flex items-center gap-sm px-md py-sm rounded-full bg-surface border border-border text-on-surface-muted">
+            <span class="material-symbols-outlined text-[18px] text-primary animate-spin" aria-hidden="true">progress_activity</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Ustad soch raha hai…</span>
+          </div>
+          <div class="inline-flex items-center gap-sm px-md py-sm rounded-full bg-surface border border-border text-on-surface-muted">
+            <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">photo_camera</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Ustad photo dekh raha hai…</span>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Bottom Composer -->
+      <section aria-label="Message composer" class="sticky bottom-sm z-20 bg-surface border border-border rounded-lg p-sm shadow-md flex items-end gap-sm">
+        <button id="camera-btn" type="button" aria-label="Attach motor photo" class="inline-flex items-center justify-center w-11 h-11 rounded-md bg-paper text-on-surface border border-border hover:bg-surface-subtle transition-colors duration-state-change shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">photo_camera</span>
+        </button>
+
+        <textarea id="composer-input" rows="1" aria-label="Describe machine problem" placeholder="Type or tap the mic… / likhein ya bolain…" class="flex-1 min-h-[44px] max-h-36 px-md py-sm rounded-md bg-paper text-on-surface placeholder:text-on-surface-muted border border-border font-body text-body-md resize-none focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25"></textarea>
+
+        <button id="mic-btn" type="button" aria-pressed="false" aria-label="Voice input" class="inline-flex items-center justify-center gap-xs min-w-[44px] h-11 px-md rounded-md bg-surface text-on-surface border border-border hover:bg-surface-subtle transition-colors duration-state-change shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-[22px] text-primary" aria-hidden="true">mic</span>
+          <span id="mic-label" data-design-text-token="label-md" class="font-label text-label-md hidden">Listening…</span>
+        </button>
+
+        <button id="send-btn" type="button" aria-label="Send message" class="inline-flex items-center justify-center gap-xs min-w-[44px] h-11 px-md rounded-md bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">send</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg hidden sm:inline">Send</span>
+        </button>
+      </section>
+
+    </main>
+
+    <!-- Manual Page Excerpt Dialog -->
+    <dialog id="manual-dialog" aria-labelledby="manual-dialog-title" class="w-full max-w-lg p-0 bg-surface text-on-surface border border-border rounded-lg shadow-xl overflow-hidden backdrop:bg-ink/50">
+      <header class="flex items-center justify-between gap-md p-lg border-b border-border">
+        <h2 id="manual-dialog-title" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">WEG W22 motor manual, page 54</h2>
+        <button id="close-manual-x" type="button" aria-label="Close dialog" class="inline-flex items-center justify-center w-10 h-10 rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <div class="p-lg max-h-72 overflow-y-auto flex flex-col gap-sm">
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface"><strong>Section 7.4 — Thermal &amp; Cooling Inspection:</strong> Keep cooling fan cowl intake grille free of lint, dust, and fibrous debris. Minimum 50 mm clearance is required behind the fan cover for rated TEFC airflow.</p>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface"><strong>Terminal Box &amp; Voltage Limits:</strong> Continuous phase voltage above +10% of nameplate rating (440 V on 400 V winding, or 187 V on 170 V tap) accelerates stator insulation aging. Torque M6 terminal lugs to 18 Nm after LOTO verification.</p>
+      </div>
+      <footer class="flex justify-end p-md bg-paper/60 border-t border-border">
+        <button id="close-manual-btn" type="button" class="inline-flex items-center justify-center min-h-[40px] px-md py-sm rounded-md bg-primary text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Close</span>
+        </button>
+      </footer>
+    </dialog>
+
+  </div>
+
+  <script>
+    (function () {
+      var input = document.getElementById('composer-input');
+      var micBtn = document.getElementById('mic-btn');
+      var micLabel = document.getElementById('mic-label');
+      var manualDialog = document.getElementById('manual-dialog');
+      var openManualBtn = document.getElementById('open-manual-btn');
+      var closeManualBtn = document.getElementById('close-manual-btn');
+      var closeManualX = document.getElementById('close-manual-x');
+      var chatThread = document.getElementById('chat-thread');
+      var toggleEmptyBtn = document.getElementById('toggle-empty-btn');
+
+      document.querySelectorAll('.prompt-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          input.value = chip.getAttribute('data-prompt') || '';
+          input.focus();
+        });
+      });
+
+      micBtn.addEventListener('click', function () {
+        var active = micBtn.getAttribute('aria-pressed') === 'true';
+        var next = !active;
+        micBtn.setAttribute('aria-pressed', next ? 'true' : 'false');
+        if (next) {
+          micBtn.classList.add('bg-critical', 'text-on-critical', 'border-critical', 'animate-pulse');
+          micBtn.classList.remove('bg-surface', 'text-on-surface', 'border-border');
+          micBtn.querySelector('.material-symbols-outlined').classList.remove('text-primary');
+          micLabel.classList.remove('hidden');
+        } else {
+          micBtn.classList.remove('bg-critical', 'text-on-critical', 'border-critical', 'animate-pulse');
+          micBtn.classList.add('bg-surface', 'text-on-surface', 'border-border');
+          micBtn.querySelector('.material-symbols-outlined').classList.add('text-primary');
+          micLabel.classList.add('hidden');
+        }
+      });
+
+      openManualBtn.addEventListener('click', function () { manualDialog.showModal(); });
+      closeManualBtn.addEventListener('click', function () { manualDialog.close(); });
+      closeManualX.addEventListener('click', function () { manualDialog.close(); });
+
+      toggleEmptyBtn.addEventListener('click', function () {
+        chatThread.hidden = !chatThread.hidden;
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,843 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plant Health — UstadAI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ink': '#10231F',
+        'on-ink': '#F5F3EC',
+        'paper': '#F5F3EC',
+        'on-paper': '#10231F',
+        'surface': '#FFFFFF',
+        'on-surface': '#10231F',
+        'on-surface-muted': '#4F625D',
+        'surface-subtle': '#EDEAE0',
+        'border': '#E1DDD1',
+        'outline': '#677A76',
+        'primary': '#0F766E',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#0B5F58',
+        'primary-soft': '#CDE7E2',
+        'on-primary-soft': '#10231F',
+        'accent': '#F2A93B',
+        'on-accent': '#10231F',
+        'healthy': '#2E7D32',
+        'on-healthy': '#FFFFFF',
+        'healthy-bg': '#E8F5E9',
+        'on-healthy-bg': '#1B5E20',
+        'watch': '#B26A00',
+        'watch-bg': '#FFF4E0',
+        'on-watch-bg': '#693C00',
+        'critical': '#C2362B',
+        'on-critical': '#FFFFFF',
+        'critical-bg': '#FDECEA',
+        'on-critical-bg': '#900E0C',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        '3xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'kpi': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'urdu': ['"Noto Nastaliq Urdu"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'kpi-value': ['32px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'urdu-lg': ['18px', { lineHeight: '1.9', fontWeight: '400' }],
+        'urdu-md': ['15px', { lineHeight: '1.9', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Noto+Nastaliq+Urdu:wght@400;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-paper text-on-paper font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-paper text-on-paper" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-border">
+      <div class="max-w-[1440px] mx-auto px-md lg:px-lg min-h-[64px] py-sm flex flex-wrap items-center justify-between gap-md">
+
+        <!-- Left: Brand + Desktop Nav -->
+        <div class="flex items-center gap-lg">
+          <!-- Brand Logo -->
+          <a href="#dashboard" class="inline-flex items-center gap-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-md">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-primary text-on-primary">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">build</span>
+            </span>
+            <span class="flex items-baseline gap-sm">
+              <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">UstadAI</span>
+              <span data-design-text-token="urdu-md" lang="ur" dir="rtl" class="font-urdu text-urdu-md text-primary">استاد</span>
+            </span>
+          </a>
+
+          <!-- Desktop Navigation Tabs -->
+          <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-xs">
+            <a href="#dashboard" aria-current="page" class="inline-flex items-center gap-xs min-h-[40px] px-md py-sm rounded-md bg-primary-soft text-on-primary-soft transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">dashboard</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Dashboard</span>
+            </a>
+            <a href="#assistant" class="inline-flex items-center gap-xs min-h-[40px] px-md py-sm rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Assistant</span>
+            </a>
+            <a href="#work-orders" class="inline-flex items-center gap-xs min-h-[40px] px-md py-sm rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">assignment</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Work Orders</span>
+            </a>
+            <a href="#reports" class="inline-flex items-center gap-xs min-h-[40px] px-md py-sm rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bar_chart</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Reports</span>
+            </a>
+            <a href="#live-test" class="inline-flex items-center gap-xs min-h-[40px] px-md py-sm rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">sensors</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Live Test</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- Right: Simulated Plant Clock + Role Switcher -->
+        <div class="flex flex-wrap items-center gap-sm">
+          <!-- Simulated Plant Clock Pill -->
+          <div class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-surface-subtle border border-border">
+            <span class="material-symbols-outlined text-[18px] text-primary pl-xs" aria-hidden="true">schedule</span>
+            <span id="plant-clock-display" data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums pr-xs">01 Dec 2015, 06:00</span>
+            <div class="inline-flex items-center gap-xs border-l border-border pl-xs">
+              <button type="button" data-clock-step="1" class="inline-flex items-center justify-center min-h-[32px] px-sm rounded-full bg-surface text-on-surface border border-border hover:bg-primary-soft transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">+1h</span>
+              </button>
+              <button type="button" data-clock-step="6" class="inline-flex items-center justify-center min-h-[32px] px-sm rounded-full bg-surface text-on-surface border border-border hover:bg-primary-soft transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">+6h</span>
+              </button>
+              <button type="button" data-clock-step="24" class="inline-flex items-center justify-center min-h-[32px] px-sm rounded-full bg-surface text-on-surface border border-border hover:bg-primary-soft transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">+24h</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Role Switcher -->
+          <label data-component-id="select-native-role" data-component-type="select" data-component-variant="native" class="inline-flex items-center">
+            <span class="sr-only">Active role</span>
+            <select aria-label="Switch user role" class="min-h-[40px] pl-md pr-xl py-xs rounded-md bg-surface text-on-surface border border-border font-label text-label-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25">
+              <option value="technician" data-design-text-token="label-md">Technician</option>
+              <option value="supervisor" selected data-design-text-token="label-md">Supervisor</option>
+              <option value="manager" data-design-text-token="label-md">Manager</option>
+            </select>
+          </label>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 w-full max-w-[1440px] mx-auto px-md lg:px-lg py-lg pb-24 md:pb-lg flex flex-col gap-lg">
+
+      <!-- Page Header -->
+      <section class="flex flex-wrap items-end justify-between gap-md">
+        <div>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface text-balance">Plant health</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted tabular-nums mt-xs">100 machines, next 24 hours</p>
+        </div>
+        <div class="inline-flex items-center gap-xs text-on-surface-muted">
+          <span class="w-2.5 h-2.5 rounded-full bg-healthy" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Telemetry synced · 12s ago</span>
+        </div>
+      </section>
+
+      <!-- KPI Row (5 tiles) -->
+      <section aria-label="Plant health summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-md items-stretch">
+        <!-- Critical KPI -->
+        <article data-component-id="card-kpi-critical" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface border border-border rounded-lg p-md flex flex-col justify-between gap-sm">
+          <div class="flex items-center justify-between gap-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Critical</span>
+            <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-critical-bg text-on-critical-bg">
+              <span class="material-symbols-outlined text-[14px] text-critical" aria-hidden="true">error</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Action</span>
+            </span>
+          </div>
+          <span data-design-text-token="kpi-value" class="font-kpi text-kpi-value text-critical tabular-nums">3</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">High failure risk (&gt;75%)</span>
+        </article>
+
+        <!-- Watch KPI -->
+        <article data-component-id="card-kpi-watch" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface border border-border rounded-lg p-md flex flex-col justify-between gap-sm">
+          <div class="flex items-center justify-between gap-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Watch</span>
+            <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-watch-bg text-on-watch-bg">
+              <span class="material-symbols-outlined text-[14px] text-watch" aria-hidden="true">warning</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Monitor</span>
+            </span>
+          </div>
+          <span data-design-text-token="kpi-value" class="font-kpi text-kpi-value text-watch tabular-nums">7</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Early drift detected</span>
+        </article>
+
+        <!-- Healthy KPI -->
+        <article data-component-id="card-kpi-healthy" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface border border-border rounded-lg p-md flex flex-col justify-between gap-sm">
+          <div class="flex items-center justify-between gap-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Healthy</span>
+            <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-healthy-bg text-on-healthy-bg">
+              <span class="material-symbols-outlined text-[14px] text-healthy" aria-hidden="true">check_circle</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Normal</span>
+            </span>
+          </div>
+          <span data-design-text-token="kpi-value" class="font-kpi text-kpi-value text-healthy tabular-nums">90</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Operating within baseline</span>
+        </article>
+
+        <!-- Open Urgent Work Orders -->
+        <article data-component-id="card-kpi-work-orders" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface border border-border rounded-lg p-md flex flex-col justify-between gap-sm">
+          <div class="flex items-center justify-between gap-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Open urgent work orders</span>
+            <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">assignment_late</span>
+          </div>
+          <span data-design-text-token="kpi-value" class="font-kpi text-kpi-value text-on-surface tabular-nums">3</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Assigned to Shift A</span>
+        </article>
+
+        <!-- Est. Downtime Cost Avoided -->
+        <article data-component-id="card-kpi-savings" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface border border-border rounded-lg p-md flex flex-col justify-between gap-sm">
+          <div class="flex items-center justify-between gap-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Est. downtime cost avoided</span>
+            <span class="material-symbols-outlined text-[18px] text-healthy" aria-hidden="true">savings</span>
+          </div>
+          <span data-design-text-token="kpi-value" class="font-kpi text-kpi-value text-on-surface tabular-nums">PKR 12.0M</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Last 30 days · 4 catches</span>
+        </article>
+      </section>
+
+      <!-- Filter Bar -->
+      <section aria-label="Machine filters" class="bg-surface border border-border rounded-lg p-md flex flex-wrap items-center justify-between gap-md">
+        <div class="flex flex-wrap items-center gap-sm flex-1">
+          <!-- Search Input -->
+          <div data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" class="relative w-full sm:w-64">
+            <span class="material-symbols-outlined text-[20px] text-on-surface-muted absolute left-md top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+            <input id="machine-search" type="search" aria-label="Search machine" placeholder="Search machine" class="w-full min-h-[40px] pl-10 pr-md py-sm rounded-md bg-surface text-on-surface placeholder:text-on-surface-muted border border-border font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25">
+          </div>
+
+          <!-- Status Filter Chips -->
+          <div class="flex flex-wrap items-center gap-xs" role="group" aria-label="Filter by status">
+            <button type="button" data-status-filter="all" aria-pressed="true" class="status-chip inline-flex items-center gap-xs min-h-[40px] px-md py-xs rounded-full bg-primary-soft text-on-primary-soft border border-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span data-design-text-token="label-md" class="font-label text-label-md">All</span>
+            </button>
+            <button type="button" data-status-filter="critical" aria-pressed="false" class="status-chip inline-flex items-center gap-xs min-h-[40px] px-md py-xs rounded-full bg-surface text-on-surface border border-border hover:bg-surface-subtle transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span class="material-symbols-outlined text-[16px] text-critical" aria-hidden="true">error</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Critical</span>
+            </button>
+            <button type="button" data-status-filter="watch" aria-pressed="false" class="status-chip inline-flex items-center gap-xs min-h-[40px] px-md py-xs rounded-full bg-surface text-on-surface border border-border hover:bg-surface-subtle transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span class="material-symbols-outlined text-[16px] text-watch" aria-hidden="true">warning</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Watch</span>
+            </button>
+            <button type="button" data-status-filter="healthy" aria-pressed="false" class="status-chip inline-flex items-center gap-xs min-h-[40px] px-md py-xs rounded-full bg-surface text-on-surface border border-border hover:bg-surface-subtle transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span class="material-symbols-outlined text-[16px] text-healthy" aria-hidden="true">check_circle</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Healthy</span>
+            </button>
+          </div>
+
+          <!-- Production Line Filter -->
+          <label data-component-id="select-native-line" data-component-type="select" data-component-variant="native" class="inline-flex items-center">
+            <span class="sr-only">Production line</span>
+            <select id="line-filter" aria-label="Filter by production line" class="min-h-[40px] pl-md pr-xl py-sm rounded-md bg-surface text-on-surface border border-border font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25">
+              <option value="all" data-design-text-token="body-md">All lines</option>
+              <option value="Spinning" data-design-text-token="body-md">Spinning</option>
+              <option value="Weaving" data-design-text-token="body-md">Weaving</option>
+              <option value="Dyeing" data-design-text-token="body-md">Dyeing</option>
+              <option value="Utilities" data-design-text-token="body-md">Utilities</option>
+            </select>
+          </label>
+
+          <!-- Toggle: Machines with open work orders -->
+          <label class="inline-flex items-center gap-sm min-h-[40px] px-sm cursor-pointer select-none">
+            <input id="wo-toggle" type="checkbox" class="w-5 h-5 rounded-sm border-border text-primary focus:ring-primary focus:ring-offset-0">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Machines with open work orders</span>
+          </label>
+        </div>
+
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Sorted by risk, worst first</span>
+      </section>
+
+      <!-- Main Two-Column Content: Machine Grid + Right Rail -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-lg items-start">
+
+        <!-- Machine Grid (4 per row on desktop) -->
+        <section aria-label="Monitored machines" class="xl:col-span-9">
+          <div id="machine-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-md items-stretch">
+
+            <!-- 1. M-055 (Critical) -->
+            <article data-machine="M-055" data-status="critical" data-line="Spinning" data-wo="true" class="machine-card h-full bg-surface border border-border border-l-4 border-l-critical rounded-lg p-md flex flex-col justify-between gap-sm">
+              <div class="flex flex-col gap-sm">
+                <div class="flex items-start justify-between gap-xs">
+                  <div>
+                    <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface tabular-nums">M-055</h2>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">model3 · Spinning</p>
+                  </div>
+                  <span data-component-id="badge-critical" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-critical-bg text-on-critical-bg shrink-0">
+                    <span class="material-symbols-outlined text-[14px] text-critical" aria-hidden="true">error</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Critical</span>
+                  </span>
+                </div>
+
+                <div class="flex items-end justify-between gap-sm pt-xs">
+                  <div>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted block">24h failure risk</span>
+                    <span data-design-text-token="kpi-value" class="font-kpi text-kpi-value text-critical tabular-nums">89%</span>
+                  </div>
+                  <svg class="w-20 h-8 text-critical shrink-0" viewBox="0 0 80 32" fill="none" aria-label="24h risk sparkline">
+                    <polyline points="2,26 16,24 30,20 44,15 58,9 78,4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+                  </svg>
+                </div>
+
+                <div class="pt-xs border-t border-border">
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Motor winding / electrical supply</p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted mt-xs text-pretty">Voltage 24 h average 193.7, 13% above normal</p>
+                </div>
+              </div>
+
+              <div class="pt-xs">
+                <span class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-border">
+                  <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">assignment</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">WO-0009 open</span>
+                </span>
+              </div>
+            </article>
+
+            <!-- 2. M-018 (Critical) -->
+            <article data-machine="M-018" data-status="critical" data-line="Weaving" data-wo="true" class="machine-card h-full bg-surface border border-border border-l-4 border-l-critical rounded-lg p-md flex flex-col justify-between gap-sm">
+              <div class="flex flex-col gap-sm">
+                <div class="flex items-start justify-between gap-xs">
+                  <div>
+                    <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface tabular-nums">M-018</h2>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">model2 · Weaving</p>
+                  </div>
+                  <span data-component-id="badge-critical" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-critical-bg text-on-critical-bg shrink-0">
+                    <span class="material-symbols-outlined text-[14px] text-critical" aria-hidden="true">error</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Critical</span>
+                  </span>
+                </div>
+
+                <div class="flex items-end justify-between gap-sm pt-xs">
+                  <div>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted block">24h failure risk</span>
+                    <span data-design-text-token="kpi-value" class="font-kpi text-kpi-value text-critical tabular-nums">84%</span>
+                  </div>
+                  <svg class="w-20 h-8 text-critical shrink-0" viewBox="0 0 80 32" fill="none" aria-label="24h risk sparkline">
+                    <polyline points="2,24 16,22 30,19 44,16 58,10 78,6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+                  </svg>
+                </div>
+
+                <div class="pt-xs border-t border-border">
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Drive-end bearing assembly</p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted mt-xs text-pretty">Vibration 6 h peak 7.9 mm/s, 42% above limit</p>
+                </div>
+              </div>
+
+              <div class="pt-xs">
+                <span class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-border">
+                  <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">assignment</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">WO-0011 open</span>
+                </span>
+              </div>
+            </article>
+
+            <!-- 3. M-082 (Critical) -->
+            <article data-machine="M-082" data-status="critical" data-line="Dyeing" data-wo="true" class="machine-card h-full bg-surface border border-border border-l-4 border-l-critical rounded-lg p-md flex flex-col justify-between gap-sm">
+              <div class="flex flex-col gap-sm">
+                <div class="flex items-start justify-between gap-xs">
+                  <div>
+                    <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface tabular-nums">M-082</h2>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">model4 · Dyeing</p>
+                  </div>
+                  <span data-component-id="badge-critical" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-critical-bg text-on-critical-bg shrink-0">
+                    <span class="material-symbols-outlined text-[14px] text-critical" aria-hidden="true">error</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Critical</span>
+                  </span>
+                </div>
+
+                <div class="flex items-end justify-between gap-sm pt-xs">
+                  <div>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted block">24h failure risk</span>
+                    <span data-design-text-token="kpi-value" class="font-kpi text-kpi-value text-critical tabular-nums">78%</span>
+                  </div>
+                  <svg class="w-20 h-8 text-critical shrink-0" viewBox="0 0 80 32" fill="none" aria-label="24h risk sparkline">
+                    <polyline points="2,25 16,25 30,21 44,17 58,13 78,7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+                  </svg>
+                </div>
+
+                <div class="pt-xs border-t border-border">
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Steam circulation pump seal</p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted mt-xs text-pretty">Pressure dropped 18% over last 12 hours</p>
+                </div>
+              </div>
+
+              <div class="pt-xs">
+                <span class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-surface-subtle text-on-surface border border-border">
+                  <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">assignment</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">WO-0014 open</span>
+                </span>
+              </div>
+            </article>
+
+            <!-- 4. M-031 (Watch) -->
+            <article data-machine="M-031" data-status="watch" data-line="Spinning" data-wo="false" class="machine-card h-full bg-surface border border-border rounded-lg p-md flex flex-col justify-between gap-sm">
+              <div class="flex flex-col gap-sm">
+                <div class="flex items-start justify-between gap-xs">
+                  <div>
+                    <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface tabular-nums">M-031</h2>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">model1 · Spinning</p>
+                  </div>
+                  <span data-component-id="badge-watch" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-watch-bg text-on-watch-bg shrink-0">
+                    <span class="material-symbols-outlined text-[14px] text-watch" aria-hidden="true">warning</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Watch</span>
+                  </span>
+                </div>
+
+                <div class="flex items-end justify-between gap-sm pt-xs">
+                  <div>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted block">24h failure risk</span>
+                    <span data-design-text-token="kpi-value" class="font-kpi text-kpi-value text-watch tabular-nums">58%</span>
+                  </div>
+                  <svg class="w-20 h-8 text-watch shrink-0" viewBox="0 0 80 32" fill="none" aria-label="24h risk sparkline">
+                    <polyline points="2,24 16,22 30,21 44,18 58,15 78,13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+                  </svg>
+                </div>
+
+                <div class="pt-xs border-t border-border">
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Spindle gearbox lubrication</p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted mt-xs text-pretty">Oil temp 74.2 °C, 8% above shift average</p>
+                </div>
+              </div>
+              <div class="pt-xs"></div>
+            </article>
+
+            <!-- 5. M-064 (Watch) -->
+            <article data-machine="M-064" data-status="watch" data-line="Utilities" data-wo="false" class="machine-card h-full bg-surface border border-border rounded-lg p-md flex flex-col justify-between gap-sm">
+              <div class="flex flex-col gap-sm">
+                <div class="flex items-start justify-between gap-xs">
+                  <div>
+                    <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface tabular-nums">M-064</h2>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">model3 · Utilities</p>
+                  </div>
+                  <span data-component-id="badge-watch" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-watch-bg text-on-watch-bg shrink-0">
+                    <span class="material-symbols-outlined text-[14px] text-watch" aria-hidden="true">warning</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Watch</span>
+                  </span>
+                </div>
+
+                <div class="flex items-end justify-between gap-sm pt-xs">
+                  <div>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted block">24h failure risk</span>
+                    <span data-design-text-token="kpi-value" class="font-kpi text-kpi-value text-watch tabular-nums">51%</span>
+                  </div>
+                  <svg class="w-20 h-8 text-watch shrink-0" viewBox="0 0 80 32" fill="none" aria-label="24h risk sparkline">
+                    <polyline points="2,22 16,21 30,20 44,19 58,16 78,14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+                  </svg>
+                </div>
+
+                <div class="pt-xs border-t border-border">
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Air compressor intake valve</p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted mt-xs text-pretty">Cycle duty 91% over last 8 hours</p>
+                </div>
+              </div>
+              <div class="pt-xs"></div>
+            </article>
+
+            <!-- 6. M-012 (Watch) -->
+            <article data-machine="M-012" data-status="watch" data-line="Weaving" data-wo="false" class="machine-card h-full bg-surface border border-border rounded-lg p-md flex flex-col justify-between gap-sm">
+              <div class="flex flex-col gap-sm">
+                <div class="flex items-start justify-between gap-xs">
+                  <div>
+                    <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface tabular-nums">M-012</h2>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">model2 · Weaving</p>
+                  </div>
+                  <span data-component-id="badge-watch" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-watch-bg text-on-watch-bg shrink-0">
+                    <span class="material-symbols-outlined text-[14px] text-watch" aria-hidden="true">warning</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Watch</span>
+                  </span>
+                </div>
+
+                <div class="flex items-end justify-between gap-sm pt-xs">
+                  <div>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted block">24h failure risk</span>
+                    <span data-design-text-token="kpi-value" class="font-kpi text-kpi-value text-watch tabular-nums">46%</span>
+                  </div>
+                  <svg class="w-20 h-8 text-watch shrink-0" viewBox="0 0 80 32" fill="none" aria-label="24h risk sparkline">
+                    <polyline points="2,24 16,23 30,22 44,20 58,18 78,16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+                  </svg>
+                </div>
+
+                <div class="pt-xs border-t border-border">
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Warp tension servo drive</p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted mt-xs text-pretty">Current draw spikes 11% on beam start</p>
+                </div>
+              </div>
+              <div class="pt-xs"></div>
+            </article>
+
+            <!-- 7. M-077 (Watch) -->
+            <article data-machine="M-077" data-status="watch" data-line="Dyeing" data-wo="false" class="machine-card h-full bg-surface border border-border rounded-lg p-md flex flex-col justify-between gap-sm">
+              <div class="flex flex-col gap-sm">
+                <div class="flex items-start justify-between gap-xs">
+                  <div>
+                    <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface tabular-nums">M-077</h2>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">model4 · Dyeing</p>
+                  </div>
+                  <span data-component-id="badge-watch" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-watch-bg text-on-watch-bg shrink-0">
+                    <span class="material-symbols-outlined text-[14px] text-watch" aria-hidden="true">warning</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Watch</span>
+                  </span>
+                </div>
+
+                <div class="flex items-end justify-between gap-sm pt-xs">
+                  <div>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted block">24h failure risk</span>
+                    <span data-design-text-token="kpi-value" class="font-kpi text-kpi-value text-watch tabular-nums">41%</span>
+                  </div>
+                  <svg class="w-20 h-8 text-watch shrink-0" viewBox="0 0 80 32" fill="none" aria-label="24h risk sparkline">
+                    <polyline points="2,25 16,24 30,22 44,21 58,19 78,17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+                  </svg>
+                </div>
+
+                <div class="pt-xs border-t border-border">
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Heat exchanger manifold</p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted mt-xs text-pretty">Outlet delta-T narrowed by 3.1 °C</p>
+                </div>
+              </div>
+              <div class="pt-xs"></div>
+            </article>
+
+            <!-- 8. M-003 (Healthy) -->
+            <article data-machine="M-003" data-status="healthy" data-line="Spinning" data-wo="false" class="machine-card h-full bg-surface border border-border rounded-lg p-md flex flex-col justify-between gap-sm">
+              <div class="flex flex-col gap-sm">
+                <div class="flex items-start justify-between gap-xs">
+                  <div>
+                    <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface tabular-nums">M-003</h2>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">model1 · Spinning</p>
+                  </div>
+                  <span data-component-id="badge-healthy" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-healthy-bg text-on-healthy-bg shrink-0">
+                    <span class="material-symbols-outlined text-[14px] text-healthy" aria-hidden="true">check_circle</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Healthy</span>
+                  </span>
+                </div>
+
+                <div class="flex items-end justify-between gap-sm pt-xs">
+                  <div>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted block">24h failure risk</span>
+                    <span data-design-text-token="kpi-value" class="font-kpi text-kpi-value text-healthy tabular-nums">9%</span>
+                  </div>
+                  <svg class="w-20 h-8 text-primary shrink-0" viewBox="0 0 80 32" fill="none" aria-label="24h risk sparkline">
+                    <polyline points="2,24 16,25 30,24 44,23 58,24 78,24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+                  </svg>
+                </div>
+
+                <div class="pt-xs border-t border-border">
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface">All subsystems nominal</p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted mt-xs text-pretty">Steady 1,450 RPM, temp 54.1 °C</p>
+                </div>
+              </div>
+              <div class="pt-xs"></div>
+            </article>
+
+          </div>
+
+          <!-- Empty State (hidden unless filters match 0 machines) -->
+          <div id="empty-filter-state" hidden class="bg-surface border border-border rounded-lg p-xl flex flex-col items-center text-center gap-md">
+            <div class="w-12 h-12 rounded-full bg-primary-soft flex items-center justify-center text-primary">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">filter_alt_off</span>
+            </div>
+            <div>
+              <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">No machines match current filters</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted mt-xs">Try clearing the search query or switching back to all production lines.</p>
+            </div>
+            <button id="reset-filters-btn" type="button" class="inline-flex items-center justify-center min-h-[40px] px-md py-sm rounded-md bg-surface text-on-surface border border-border hover:bg-surface-subtle transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Reset filters</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Right Column: Needs attention now + Latest alerts -->
+        <aside aria-label="Priority attention and alerts" class="xl:col-span-3 flex flex-col gap-md">
+
+          <!-- Needs attention now -->
+          <section class="bg-surface border border-border rounded-lg p-md flex flex-col gap-md">
+            <header class="flex items-center justify-between gap-sm pb-sm border-b border-border">
+              <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Needs attention now</h2>
+              <span class="inline-flex items-center justify-center min-w-[24px] h-6 px-sm rounded-full bg-critical-bg text-on-critical-bg tabular-nums">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">3</span>
+              </span>
+            </header>
+
+            <ul class="flex flex-col gap-sm">
+              <li class="p-sm rounded-md bg-paper/60 border border-border flex items-center justify-between gap-sm">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-xs">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">M-055</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-critical tabular-nums">89%</span>
+                  </div>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Spinning · Motor winding</p>
+                </div>
+                <button type="button" class="inline-flex items-center justify-center gap-xs min-h-[40px] px-sm py-xs rounded-md bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_awesome</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Ask Ustad</span>
+                </button>
+              </li>
+
+              <li class="p-sm rounded-md bg-paper/60 border border-border flex items-center justify-between gap-sm">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-xs">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">M-018</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-critical tabular-nums">84%</span>
+                  </div>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Weaving · Drive bearing</p>
+                </div>
+                <button type="button" class="inline-flex items-center justify-center gap-xs min-h-[40px] px-sm py-xs rounded-md bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_awesome</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Ask Ustad</span>
+                </button>
+              </li>
+
+              <li class="p-sm rounded-md bg-paper/60 border border-border flex items-center justify-between gap-sm">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-xs">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">M-082</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-critical tabular-nums">78%</span>
+                  </div>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Dyeing · Pump seal</p>
+                </div>
+                <button type="button" class="inline-flex items-center justify-center gap-xs min-h-[40px] px-sm py-xs rounded-md bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_awesome</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Ask Ustad</span>
+                </button>
+              </li>
+            </ul>
+          </section>
+
+          <!-- Latest alerts -->
+          <section class="bg-surface border border-border rounded-lg p-md flex flex-col gap-md">
+            <header class="flex items-center justify-between gap-sm pb-sm border-b border-border">
+              <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Latest alerts</h2>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">Last 2h</span>
+            </header>
+
+            <ul class="flex flex-col divide-y divide-border">
+              <li class="py-sm first:pt-0 flex items-start gap-sm">
+                <span class="material-symbols-outlined text-[18px] text-critical mt-0.5 shrink-0" aria-hidden="true">error</span>
+                <div>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface"><strong class="font-semibold">M-055</strong> voltage crossed 193.7 V</p>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">05:48 · Spinning</span>
+                </div>
+              </li>
+              <li class="py-sm flex items-start gap-sm">
+                <span class="material-symbols-outlined text-[18px] text-critical mt-0.5 shrink-0" aria-hidden="true">error</span>
+                <div>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface"><strong class="font-semibold">M-018</strong> bearing vibration 7.9 mm/s</p>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">05:22 · Weaving</span>
+                </div>
+              </li>
+              <li class="py-sm flex items-start gap-sm">
+                <span class="material-symbols-outlined text-[18px] text-watch mt-0.5 shrink-0" aria-hidden="true">warning</span>
+                <div>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface"><strong class="font-semibold">M-031</strong> oil temp reached 74.2 °C</p>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">04:50 · Spinning</span>
+                </div>
+              </li>
+              <li class="py-sm last:pb-0 flex items-start gap-sm">
+                <span class="material-symbols-outlined text-[18px] text-healthy mt-0.5 shrink-0" aria-hidden="true">check_circle</span>
+                <div>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface"><strong class="font-semibold">WO-0006</strong> closed on M-044</p>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">04:15 · Utilities</span>
+                </div>
+              </li>
+            </ul>
+          </section>
+
+        </aside>
+      </div>
+
+    </main>
+
+    <!-- Mobile Bottom Tab Bar (390px phone shell) -->
+    <nav aria-label="Mobile navigation" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-surface border-t border-border">
+      <div class="grid grid-cols-5">
+        <a href="#dashboard" aria-current="page" class="flex flex-col items-center justify-center gap-xs py-sm text-primary bg-primary-soft/50">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Dashboard</span>
+        </a>
+        <a href="#assistant" class="flex flex-col items-center justify-center gap-xs py-sm text-on-surface-muted">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">auto_awesome</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Assistant</span>
+        </a>
+        <a href="#work-orders" class="flex flex-col items-center justify-center gap-xs py-sm text-on-surface-muted">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">assignment</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Orders</span>
+        </a>
+        <a href="#reports" class="flex flex-col items-center justify-center gap-xs py-sm text-on-surface-muted">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bar_chart</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Reports</span>
+        </a>
+        <a href="#live-test" class="flex flex-col items-center justify-center gap-xs py-sm text-on-surface-muted">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">sensors</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Live</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      // Simulated plant clock stepping
+      var clockEl = document.getElementById('plant-clock-display');
+      var baseDate = new Date(Date.UTC(2015, 11, 1, 6, 0, 0));
+      var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+      function renderClock() {
+        var d = String(baseDate.getUTCDate()).padStart(2, '0');
+        var m = months[baseDate.getUTCMonth()];
+        var y = baseDate.getUTCFullYear();
+        var hh = String(baseDate.getUTCHours()).padStart(2, '0');
+        var mm = String(baseDate.getUTCMinutes()).padStart(2, '0');
+        clockEl.textContent = d + ' ' + m + ' ' + y + ', ' + hh + ':' + mm;
+      }
+
+      document.querySelectorAll('[data-clock-step]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var hrs = parseInt(btn.getAttribute('data-clock-step'), 10);
+          baseDate = new Date(baseDate.getTime() + hrs * 3600000);
+          renderClock();
+        });
+      });
+
+      // Interactive machine filtering
+      var searchInput = document.getElementById('machine-search');
+      var lineSelect = document.getElementById('line-filter');
+      var woToggle = document.getElementById('wo-toggle');
+      var chips = document.querySelectorAll('.status-chip');
+      var cards = document.querySelectorAll('.machine-card');
+      var emptyState = document.getElementById('empty-filter-state');
+      var resetBtn = document.getElementById('reset-filters-btn');
+      var activeStatus = 'all';
+
+      function applyFilters() {
+        var q = (searchInput.value || '').trim().toLowerCase();
+        var line = lineSelect.value;
+        var woOnly = woToggle.checked;
+        var visibleCount = 0;
+
+        cards.forEach(function (card) {
+          var id = (card.getAttribute('data-machine') || '').toLowerCase();
+          var text = card.textContent.toLowerCase();
+          var status = card.getAttribute('data-status');
+          var cardLine = card.getAttribute('data-line');
+          var hasWo = card.getAttribute('data-wo') === 'true';
+
+          var matchSearch = !q || id.indexOf(q) !== -1 || text.indexOf(q) !== -1;
+          var matchStatus = activeStatus === 'all' || status === activeStatus;
+          var matchLine = line === 'all' || cardLine === line;
+          var matchWo = !woOnly || hasWo;
+
+          var show = matchSearch && matchStatus && matchLine && matchWo;
+          card.hidden = !show;
+          if (show) visibleCount++;
+        });
+
+        emptyState.hidden = visibleCount > 0;
+      }
+
+      chips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          activeStatus = chip.getAttribute('data-status-filter');
+          chips.forEach(function (c) {
+            var isSelected = c === chip;
+            c.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+            if (isSelected) {
+              c.classList.add('bg-primary-soft', 'text-on-primary-soft', 'border-primary');
+              c.classList.remove('bg-surface', 'text-on-surface', 'border-border');
+            } else {
+              c.classList.remove('bg-primary-soft', 'text-on-primary-soft', 'border-primary');
+              c.classList.add('bg-surface', 'text-on-surface', 'border-border');
+            }
+          });
+          applyFilters();
+        });
+      });
+
+      searchInput.addEventListener('input', applyFilters);
+      lineSelect.addEventListener('change', applyFilters);
+      woToggle.addEventListener('change', applyFilters);
+
+      resetBtn.addEventListener('click', function () {
+        searchInput.value = '';
+        lineSelect.value = 'all';
+        woToggle.checked = false;
+        chips[0].click();
+      });
+    })();
+  </script>
+
+
+</body></html>

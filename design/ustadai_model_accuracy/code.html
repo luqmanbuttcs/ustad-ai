@@ -1,0 +1,406 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Model Accuracy — UstadAI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ink': '#10231F',
+        'on-ink': '#F5F3EC',
+        'paper': '#F5F3EC',
+        'on-paper': '#10231F',
+        'surface': '#FFFFFF',
+        'on-surface': '#10231F',
+        'on-surface-muted': '#4F625D',
+        'surface-subtle': '#EDEAE0',
+        'border': '#E1DDD1',
+        'outline': '#677A76',
+        'primary': '#0F766E',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#0B5F58',
+        'primary-soft': '#CDE7E2',
+        'on-primary-soft': '#10231F',
+        'accent': '#F2A93B',
+        'on-accent': '#10231F',
+        'healthy': '#2E7D32',
+        'on-healthy': '#FFFFFF',
+        'healthy-bg': '#E8F5E9',
+        'on-healthy-bg': '#1B5E20',
+        'watch': '#B26A00',
+        'watch-bg': '#FFF4E0',
+        'on-watch-bg': '#693C00',
+        'critical': '#C2362B',
+        'on-critical': '#FFFFFF',
+        'critical-bg': '#FDECEA',
+        'on-critical-bg': '#900E0C',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        '3xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'kpi': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'urdu': ['"Noto Nastaliq Urdu"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'kpi-value': ['32px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'urdu-lg': ['18px', { lineHeight: '1.9', fontWeight: '400' }],
+        'urdu-md': ['15px', { lineHeight: '1.9', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Noto+Nastaliq+Urdu:wght@400;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-paper text-on-paper font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-paper text-on-paper" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top App Bar (shared shell) -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-border">
+      <div class="max-w-[1440px] mx-auto px-md lg:px-lg min-h-[64px] py-sm flex flex-wrap items-center justify-between gap-md">
+        <div class="flex items-center gap-lg">
+          <a href="../plant-health/PlantHealthDashboard.html" class="inline-flex items-center gap-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-md">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-primary text-on-primary">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">build</span>
+            </span>
+            <span class="flex items-baseline gap-sm">
+              <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">UstadAI</span>
+              <span data-design-text-token="urdu-md" lang="ur" dir="rtl" class="font-urdu text-urdu-md text-primary">استاد</span>
+            </span>
+          </a>
+
+          <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-xs">
+            <a href="../plant-health/PlantHealthDashboard.html" class="inline-flex items-center gap-xs min-h-[40px] px-md py-sm rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Dashboard</span>
+            </a>
+            <a href="../ask-ustad/AskUstadDesktop.html" class="inline-flex items-center gap-xs min-h-[40px] px-md py-sm rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Assistant</span>
+            </a>
+            <a href="../work-orders/WorkOrdersBoard.html" class="inline-flex items-center gap-xs min-h-[40px] px-md py-sm rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">assignment</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Work Orders</span>
+            </a>
+            <a href="#reports" aria-current="page" class="inline-flex items-center gap-xs min-h-[40px] px-md py-sm rounded-md bg-primary-soft text-on-primary-soft transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">bar_chart</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Reports</span>
+            </a>
+            <a href="../live-test/LiveTestScoring.html" class="inline-flex items-center gap-xs min-h-[40px] px-md py-sm rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">sensors</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Live Test</span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-sm">
+          <div class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-surface-subtle border border-border">
+            <span class="material-symbols-outlined text-[18px] text-primary pl-xs" aria-hidden="true">schedule</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums pr-xs">01 Dec 2015, 06:00</span>
+            <div class="inline-flex items-center gap-xs border-l border-border pl-xs">
+              <button type="button" class="inline-flex items-center justify-center min-h-[32px] px-sm rounded-full bg-surface text-on-surface border border-border hover:bg-primary-soft transition-colors duration-state-change">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">+1h</span>
+              </button>
+              <button type="button" class="inline-flex items-center justify-center min-h-[32px] px-sm rounded-full bg-surface text-on-surface border border-border hover:bg-primary-soft transition-colors duration-state-change">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">+6h</span>
+              </button>
+              <button type="button" class="inline-flex items-center justify-center min-h-[32px] px-sm rounded-full bg-surface text-on-surface border border-border hover:bg-primary-soft transition-colors duration-state-change">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">+24h</span>
+              </button>
+            </div>
+          </div>
+
+          <label data-component-id="select-native-role" data-component-type="select" data-component-variant="native" class="inline-flex items-center">
+            <span class="sr-only">Active role</span>
+            <select aria-label="Switch user role" class="min-h-[40px] pl-md pr-xl py-xs rounded-md bg-surface text-on-surface border border-border font-label text-label-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25">
+              <option value="technician" data-design-text-token="label-md">Technician</option>
+              <option value="supervisor" data-design-text-token="label-md">Supervisor</option>
+              <option value="manager" selected data-design-text-token="label-md">Manager</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-[1440px] mx-auto px-md lg:px-lg py-lg pb-24 md:pb-lg flex flex-col gap-lg">
+
+      <!-- Page Header -->
+      <section class="flex flex-wrap items-end justify-between gap-md">
+        <div>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Model accuracy</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted mt-xs">Out-of-time validation across 100 industrial machines</p>
+        </div>
+        <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-healthy-bg text-on-healthy-bg">
+          <span class="material-symbols-outlined text-[16px] text-healthy" aria-hidden="true">verified</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">Manual search accuracy: right page first 13/15 (87%)</span>
+        </span>
+      </section>
+
+      <!-- Headline KPI Tiles -->
+      <section aria-label="Model accuracy metrics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-md items-stretch">
+        <article class="h-full bg-surface border border-border rounded-lg p-md flex flex-col justify-between gap-sm">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">F1 score</span>
+          <span data-design-text-token="kpi-value" class="font-kpi text-kpi-value text-primary tabular-nums">0.96</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Model + sensor guardrails</span>
+        </article>
+
+        <article class="h-full bg-surface border border-border rounded-lg p-md flex flex-col justify-between gap-sm">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Precision</span>
+          <span data-design-text-token="kpi-value" class="font-kpi text-kpi-value text-on-surface tabular-nums">0.93</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Low false-alarm rate</span>
+        </article>
+
+        <article class="h-full bg-surface border border-border rounded-lg p-md flex flex-col justify-between gap-sm">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Recall</span>
+          <span data-design-text-token="kpi-value" class="font-kpi text-kpi-value text-healthy tabular-nums">1.00</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Zero missed failures</span>
+        </article>
+
+        <article class="h-full bg-surface border border-border rounded-lg p-md flex flex-col justify-between gap-sm">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Failures caught</span>
+          <span data-design-text-token="kpi-value" class="font-kpi text-kpi-value text-on-surface tabular-nums">114 / 114</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">23.5 h early on average</span>
+        </article>
+      </section>
+
+      <!-- Middle Row: Compared With + Confusion Matrix -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-stretch">
+
+        <!-- Compared With Bar Chart (6 cols) -->
+        <section class="lg:col-span-6 h-full bg-surface border border-border rounded-lg p-lg flex flex-col justify-between gap-md">
+          <header class="pb-sm border-b border-border">
+            <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Compared with</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">F1 score on held-out test set</p>
+          </header>
+
+          <div class="flex flex-col gap-md">
+            <div class="flex flex-col gap-xs">
+              <div class="flex items-center justify-between gap-sm">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">UstadAI (model + sensor guardrails)</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-primary tabular-nums">0.96</span>
+              </div>
+              <div class="h-4 rounded-full bg-surface-subtle overflow-hidden">
+                <div class="h-full w-[96%] rounded-full bg-primary"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-xs">
+              <div class="flex items-center justify-between gap-sm">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">XGBoost only</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">0.99</span>
+              </div>
+              <div class="h-4 rounded-full bg-surface-subtle overflow-hidden">
+                <div class="h-full w-[99%] rounded-full bg-ink"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-xs">
+              <div class="flex items-center justify-between gap-sm">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Baseline rule</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-muted tabular-nums">0.22</span>
+              </div>
+              <div class="h-4 rounded-full bg-surface-subtle overflow-hidden">
+                <div class="h-full w-[22%] rounded-full bg-outline"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Confusion Matrix (6 cols) -->
+        <section class="lg:col-span-6 h-full bg-surface border border-border rounded-lg p-lg flex flex-col gap-md">
+          <header class="pb-sm border-b border-border">
+            <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Confusion matrix (test set, machine-hours)</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">147,100 total machine-hours evaluated</p>
+          </header>
+
+          <div class="grid grid-cols-3 gap-sm items-stretch text-center">
+            <div></div>
+            <div class="p-sm rounded-sm bg-paper border border-border">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Predicted failure</span>
+            </div>
+            <div class="p-sm rounded-sm bg-paper border border-border">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Predicted OK</span>
+            </div>
+
+            <div class="p-sm rounded-sm bg-paper border border-border flex items-center justify-center">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Actually failed</span>
+            </div>
+            <div class="p-md rounded-md bg-healthy-bg text-on-healthy-bg border border-healthy/25 flex flex-col justify-center">
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md tabular-nums">2,736</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">True positive</span>
+            </div>
+            <div class="p-md rounded-md bg-paper text-on-surface border border-border flex flex-col justify-center">
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md tabular-nums">0</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Missed</span>
+            </div>
+
+            <div class="p-sm rounded-sm bg-paper border border-border flex items-center justify-center">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Actually OK</span>
+            </div>
+            <div class="p-md rounded-md bg-watch-bg text-on-watch-bg border border-watch/25 flex flex-col justify-center">
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md tabular-nums">206</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">False positive</span>
+            </div>
+            <div class="p-md rounded-md bg-healthy-bg/60 text-on-healthy-bg border border-healthy/20 flex flex-col justify-center">
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md tabular-nums">144,158</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">True negative</span>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Bottom Row: Per-Component F1 + Footnote -->
+      <section class="bg-surface border border-border rounded-lg p-lg flex flex-col gap-md">
+        <header class="flex flex-wrap items-center justify-between gap-sm pb-sm border-b border-border">
+          <div>
+            <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Which part fails (when flagged)</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Per-component F1 accuracy across comp1–comp4</p>
+          </div>
+        </header>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-md">
+          <div class="p-md rounded-md bg-paper/60 border border-border flex flex-col gap-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">comp1 · Motor winding</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-primary tabular-nums">0.99</span>
+            </div>
+            <div class="h-3 rounded-full bg-surface-subtle overflow-hidden">
+              <div class="h-full w-[99%] rounded-full bg-primary"></div>
+            </div>
+          </div>
+
+          <div class="p-md rounded-md bg-paper/60 border border-border flex flex-col gap-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">comp2 · Drive bearing</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-primary tabular-nums">1.00</span>
+            </div>
+            <div class="h-3 rounded-full bg-surface-subtle overflow-hidden">
+              <div class="h-full w-full rounded-full bg-primary"></div>
+            </div>
+          </div>
+
+          <div class="p-md rounded-md bg-paper/60 border border-border flex flex-col gap-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">comp3 · Pump seal</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-primary tabular-nums">0.98</span>
+            </div>
+            <div class="h-3 rounded-full bg-surface-subtle overflow-hidden">
+              <div class="h-full w-[98%] rounded-full bg-primary"></div>
+            </div>
+          </div>
+
+          <div class="p-md rounded-md bg-paper/60 border border-border flex flex-col gap-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">comp4 · Gearbox lube</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-primary tabular-nums">0.99</span>
+            </div>
+            <div class="h-3 rounded-full bg-surface-subtle overflow-hidden">
+              <div class="h-full w-[99%] rounded-full bg-primary"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footnote -->
+      <footer class="px-sm py-xs text-on-surface-muted">
+        <p data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">Trained Jan–Aug 2015, tested Nov–Dec 2015 (147,100 machine-hours never seen in training).</p>
+      </footer>
+
+    </main>
+
+    <!-- Mobile Bottom Tab Bar -->
+    <nav aria-label="Mobile navigation" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-surface border-t border-border">
+      <div class="grid grid-cols-5">
+        <a href="../plant-health/PlantHealthDashboard.html" class="flex flex-col items-center justify-center gap-xs py-sm text-on-surface-muted">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Dashboard</span>
+        </a>
+        <a href="../ask-ustad/AskUstadMobile.html" class="flex flex-col items-center justify-center gap-xs py-sm text-on-surface-muted">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">auto_awesome</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Assistant</span>
+        </a>
+        <a href="../work-orders/WorkOrdersBoard.html" class="flex flex-col items-center justify-center gap-xs py-sm text-on-surface-muted">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">assignment</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Orders</span>
+        </a>
+        <a href="#reports" aria-current="page" class="flex flex-col items-center justify-center gap-xs py-sm text-primary bg-primary-soft/50">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bar_chart</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Reports</span>
+        </a>
+        <a href="../live-test/LiveTestScoring.html" class="flex flex-col items-center justify-center gap-xs py-sm text-on-surface-muted">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">sensors</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Live</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+
+</body></html>

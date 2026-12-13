@@ -1,0 +1,343 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ask Ustad (Mobile) — UstadAI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ink': '#10231F',
+        'on-ink': '#F5F3EC',
+        'paper': '#F5F3EC',
+        'on-paper': '#10231F',
+        'surface': '#FFFFFF',
+        'on-surface': '#10231F',
+        'on-surface-muted': '#4F625D',
+        'surface-subtle': '#EDEAE0',
+        'border': '#E1DDD1',
+        'outline': '#677A76',
+        'primary': '#0F766E',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#0B5F58',
+        'primary-soft': '#CDE7E2',
+        'on-primary-soft': '#10231F',
+        'accent': '#F2A93B',
+        'on-accent': '#10231F',
+        'healthy': '#2E7D32',
+        'on-healthy': '#FFFFFF',
+        'healthy-bg': '#E8F5E9',
+        'on-healthy-bg': '#1B5E20',
+        'watch': '#B26A00',
+        'watch-bg': '#FFF4E0',
+        'on-watch-bg': '#693C00',
+        'critical': '#C2362B',
+        'on-critical': '#FFFFFF',
+        'critical-bg': '#FDECEA',
+        'on-critical-bg': '#900E0C',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        '3xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'kpi': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'urdu': ['"Noto Nastaliq Urdu"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'kpi-value': ['32px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'urdu-lg': ['18px', { lineHeight: '1.9', fontWeight: '400' }],
+        'urdu-md': ['15px', { lineHeight: '1.9', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Noto+Nastaliq+Urdu:wght@400;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-paper text-on-paper font-body antialiased">
+  <div class="min-h-[884px] flex flex-col bg-paper text-on-paper" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Compact Mobile App Bar -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-border">
+      <div class="px-md py-sm flex items-center justify-between gap-sm">
+        <a href="../plant-health/PlantHealthDashboard.html" class="inline-flex items-center gap-xs">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-primary text-on-primary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">build</span>
+          </span>
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Ask Ustad</span>
+          <span data-design-text-token="urdu-md" lang="ur" dir="rtl" class="font-urdu text-urdu-md text-primary">استاد</span>
+        </a>
+
+        <div class="flex items-center gap-xs">
+          <select aria-label="Select machine" class="min-h-[40px] pl-sm pr-lg py-xs rounded-md bg-paper text-on-surface border border-border font-label text-label-sm tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25">
+            <option value="M-055" selected>M-055</option>
+            <option value="M-018">M-018</option>
+            <option value="M-082">M-082</option>
+          </select>
+          <span data-component-id="badge-critical" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-critical-bg text-on-critical-bg">
+            <span class="material-symbols-outlined text-[14px] text-critical" aria-hidden="true">error</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Critical</span>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile Chat Content (padded for sticky composer + bottom nav) -->
+    <main class="flex-1 px-md py-md pb-40 flex flex-col gap-md">
+
+      <!-- Empty State Prompt + Suggestion Chips -->
+      <section class="bg-surface border border-border rounded-lg p-md flex flex-col gap-sm">
+        <div class="flex items-center justify-between gap-sm">
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Tap a prompt or speak</p>
+          <p data-design-text-token="urdu-md" lang="ur" dir="rtl" class="font-urdu text-urdu-md text-primary">اپنا مسئلہ لکھیں</p>
+        </div>
+        <div class="flex flex-wrap gap-xs">
+          <button type="button" data-prompt="Motor bohat garam ho rahi hai" class="prompt-chip inline-flex items-center min-h-[40px] px-sm py-xs rounded-full bg-paper text-on-surface border border-border">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Motor bohat garam ho rahi hai</span>
+          </button>
+          <button type="button" data-prompt="Pump se pani leak ho raha hai" class="prompt-chip inline-flex items-center min-h-[40px] px-sm py-xs rounded-full bg-paper text-on-surface border border-border">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Pump se pani leak ho raha hai</span>
+          </button>
+          <button type="button" data-prompt="Vibration zyada hai, bearing ki awaaz" class="prompt-chip inline-flex items-center min-h-[40px] px-sm py-xs rounded-full bg-paper text-on-surface border border-border">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Vibration zyada hai</span>
+          </button>
+          <button type="button" data-prompt="موٹر سے آواز آ رہی ہے" lang="ur" dir="rtl" class="prompt-chip inline-flex items-center min-h-[40px] px-sm py-xs rounded-full bg-paper text-on-surface border border-border">
+            <span data-design-text-token="urdu-md" class="font-urdu text-urdu-md">موٹر سے آواز آ رہی ہے</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- User Message Bubble -->
+      <div class="flex justify-end">
+        <article class="max-w-[88%] bg-primary text-on-primary rounded-lg p-md flex flex-col gap-sm">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCMnpKxaaXm-U_WA2yIrNfznn7JggjpFGNL0Hk7vE5oq4hNhHVEHcG5eUiDOtlosCWDaifedErL6kl-TRSzilCuZ3DTumo3JQMKkd-x9uk3W_i7r3TJjqm5sDgWRvsWf-mKmu4P7MrjaIEi-PQiFOp_q-qA4uPzZdmErlKJql_zDoCzloafHc_k0i7XosYDbJbvqqLOE6buX9crdaZUHx8B0mxmGhAi4LwGIbrsMEofSY24dw_vot29zma3rHuqs42W" alt="M-055 motor photo" class="w-full h-36 object-cover rounded-md border border-on-primary/20">
+          <p data-design-text-token="body-md" class="font-body text-body-md">Motor bohat garam ho rahi hai, fan cowl par lint jama hai.</p>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-primary tabular-nums self-end">05:54</span>
+        </article>
+      </div>
+
+      <!-- Ustad Answer Card (10-part order) -->
+      <article class="bg-surface border border-border rounded-lg p-md flex flex-col gap-md">
+        <!-- (1) What Ustad sees -->
+        <section class="p-sm rounded-md bg-paper/70 border border-border flex flex-col gap-xs">
+          <div class="flex items-center justify-between gap-xs">
+            <span class="inline-flex items-center gap-xs text-primary">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">visibility</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">What Ustad sees</span>
+            </span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">94%</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">WEG motor with cotton lint blocking fan cowl.</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-critical font-medium">Blocked air intake; Phase B scorch mark.</p>
+          <div class="grid grid-cols-2 gap-xs p-xs rounded-sm bg-surface border border-border text-label-sm tabular-nums">
+            <span><strong>Brand:</strong> WEG</span>
+            <span><strong>Power:</strong> 7.5 kW</span>
+            <span><strong>Voltage:</strong> 400 V</span>
+            <span><strong>Speed:</strong> 1460 rpm</span>
+          </div>
+        </section>
+
+        <!-- (2) Red Safety Banner -->
+        <div role="alert" class="flex items-center gap-xs px-sm py-sm rounded-md bg-critical-bg text-on-critical-bg border border-critical/25">
+          <span class="material-symbols-outlined text-[18px] text-critical shrink-0" aria-hidden="true">shield</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Kaam se pehle LOTO lagayein</span>
+        </div>
+
+        <!-- (3) Answer -->
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Cotton lint is blocking cooling airflow while Phase B voltage is 13% high. Clean the cowl and check the lug.</p>
+
+        <!-- (4) Listen Button -->
+        <button type="button" class="inline-flex items-center justify-center gap-xs min-h-[40px] px-md py-xs rounded-md bg-surface text-on-surface border border-border self-start">
+          <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">volume_up</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Sunein / Listen</span>
+        </button>
+
+        <!-- (5) Repair Steps -->
+        <ol class="list-decimal pl-md flex flex-col gap-xs text-body-sm text-on-surface">
+          <li>Isolate 400 V breaker and apply LOTO.</li>
+          <li>Remove fan cowl and vacuum lint.</li>
+          <li>Check Phase B lug torque (18 Nm).</li>
+        </ol>
+
+        <!-- (6) History Note -->
+        <div class="px-sm py-xs rounded-md bg-surface-subtle">
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Naveed ne 30 Nov ko M-040 par yahi masla fan cowl saaf kar ke theek kiya tha</p>
+        </div>
+
+        <!-- (7) Collapsible Team Know-how -->
+        <details class="rounded-md bg-primary-soft/50 border border-primary/30 p-sm">
+          <summary class="font-label text-label-md text-on-primary-soft cursor-pointer">Team know-how (1)</summary>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted mt-xs">Tariq (04 Nov): Re-crimped Phase B lug, megger &gt;200 MΩ.</p>
+        </details>
+
+        <!-- (8) Manual Chip -->
+        <button id="open-manual-mobile-btn" type="button" class="inline-flex items-center gap-xs min-h-[40px] px-sm py-xs rounded-full bg-paper text-primary border border-border self-start">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">menu_book</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">WEG W22 motor manual · p.54</span>
+        </button>
+
+        <!-- (9) Create P1 Work Order + (10) Footer -->
+        <button type="button" class="inline-flex items-center justify-center gap-xs min-h-[44px] w-full px-md py-sm rounded-md bg-primary text-on-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_task</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Create P1 work order for M-055</span>
+        </button>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums text-right">answered by groq · 3.4 s</span>
+      </article>
+
+      <!-- Urdu RTL Answer Card -->
+      <article lang="ur" dir="rtl" class="bg-surface border border-border rounded-lg p-md flex flex-col gap-sm">
+        <div role="alert" class="flex items-center gap-xs px-sm py-xs rounded-md bg-critical-bg text-on-critical-bg">
+          <span class="material-symbols-outlined text-[18px] text-critical shrink-0" aria-hidden="true">shield</span>
+          <span data-design-text-token="urdu-md" class="font-urdu text-urdu-md">کام سے پہلے LOTO لگائیں</span>
+        </div>
+        <p data-design-text-token="urdu-md" class="font-urdu text-urdu-md text-on-surface">جی ہاں، وائبریشن نارمل سے زیادہ ہے۔ پہلے فین کاؤل صاف کریں اور بیئرنگ کی گریس چیک کریں۔</p>
+        <span dir="ltr" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">answered by groq · 2.1 s</span>
+      </article>
+
+      <!-- Thinking / Photo States -->
+      <div class="flex flex-wrap items-center gap-xs">
+        <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-surface border border-border text-on-surface-muted">
+          <span class="material-symbols-outlined text-[16px] text-primary animate-spin" aria-hidden="true">progress_activity</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Ustad soch raha hai…</span>
+        </span>
+        <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-surface border border-border text-on-surface-muted">
+          <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">photo_camera</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Ustad photo dekh raha hai…</span>
+        </span>
+      </div>
+
+    </main>
+
+    <!-- Sticky Thumb-Friendly Composer (above mobile bottom nav) -->
+    <section aria-label="Message composer" class="fixed bottom-16 inset-x-0 z-30 bg-surface border-t border-border p-sm flex items-center gap-xs">
+      <button type="button" aria-label="Camera" class="inline-flex items-center justify-center w-11 h-11 rounded-md bg-paper text-on-surface border border-border shrink-0">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">photo_camera</span>
+      </button>
+      <textarea id="composer-mobile-input" rows="1" aria-label="Message" placeholder="Type or tap mic…" class="flex-1 min-h-[44px] px-sm py-sm rounded-md bg-paper text-on-surface placeholder:text-on-surface-muted border border-border font-body text-body-md resize-none focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25"></textarea>
+      <button id="mic-mobile-btn" type="button" aria-pressed="true" aria-label="Voice input listening" class="inline-flex items-center justify-center w-11 h-11 rounded-md bg-critical text-on-critical animate-pulse shrink-0">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">mic</span>
+      </button>
+      <button type="button" aria-label="Send" class="inline-flex items-center justify-center w-11 h-11 rounded-md bg-primary text-on-primary shrink-0">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">send</span>
+      </button>
+    </section>
+
+    <!-- Mobile Bottom Tab Bar -->
+    <nav aria-label="Mobile navigation" class="fixed bottom-0 inset-x-0 z-40 bg-surface border-t border-border">
+      <div class="grid grid-cols-5">
+        <a href="../plant-health/PlantHealthDashboard.html" class="flex flex-col items-center justify-center gap-xs py-sm text-on-surface-muted">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Dashboard</span>
+        </a>
+        <a href="#assistant" aria-current="page" class="flex flex-col items-center justify-center gap-xs py-sm text-primary bg-primary-soft/50">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">auto_awesome</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Assistant</span>
+        </a>
+        <a href="#work-orders" class="flex flex-col items-center justify-center gap-xs py-sm text-on-surface-muted">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">assignment</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Orders</span>
+        </a>
+        <a href="#reports" class="flex flex-col items-center justify-center gap-xs py-sm text-on-surface-muted">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bar_chart</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Reports</span>
+        </a>
+        <a href="#live-test" class="flex flex-col items-center justify-center gap-xs py-sm text-on-surface-muted">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">sensors</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Live</span>
+        </a>
+      </div>
+    </nav>
+
+    <!-- Manual Page Dialog -->
+    <dialog id="manual-mobile-dialog" aria-labelledby="manual-mobile-title" class="w-[92%] max-w-md p-0 bg-surface text-on-surface border border-border rounded-lg shadow-xl overflow-hidden backdrop:bg-ink/50">
+      <header class="flex items-center justify-between gap-sm p-md border-b border-border">
+        <h2 id="manual-mobile-title" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">WEG W22 motor manual, page 54</h2>
+        <button id="close-manual-mobile-x" type="button" aria-label="Close dialog" class="inline-flex items-center justify-center w-10 h-10 rounded-md text-on-surface-muted">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <div class="p-md max-h-60 overflow-y-auto">
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Keep cooling fan cowl intake grille free of lint and dust. Continuous phase voltage above +10% of nameplate rating accelerates stator insulation aging.</p>
+      </div>
+      <footer class="flex justify-end p-sm bg-paper/60 border-t border-border">
+        <button id="close-manual-mobile-btn" type="button" class="inline-flex items-center justify-center min-h-[40px] px-md py-xs rounded-md bg-primary text-on-primary">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Close</span>
+        </button>
+      </footer>
+    </dialog>
+
+  </div>
+
+  <script>
+    (function () {
+      var d = document.getElementById('manual-mobile-dialog');
+      document.getElementById('open-manual-mobile-btn').addEventListener('click', function () { d.showModal(); });
+      document.getElementById('close-manual-mobile-btn').addEventListener('click', function () { d.close(); });
+      document.getElementById('close-manual-mobile-x').addEventListener('click', function () { d.close(); });
+    })();
+  </script>
+
+
+</body></html>

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import { useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { AlertTriangle, BookOpen, ClipboardPlus, History, Lightbulb, Loader2, Mic, Send, ShieldAlert, Square, Volume2, Camera, ScanEye } from 'lucide-react'
+import { AlertTriangle, BookOpen, ClipboardPlus, History, Lightbulb, Loader2, Mic, Send, ShieldAlert, Square, Volume2, Camera, ScanEye, MessageSquarePlus } from 'lucide-react'
 import { createWorkOrder, diagnosePhoto, listMachines, sendChat } from '../../api'
 import { shrinkPhoto } from '../../lib/image'
 import { useVoice } from '../../lib/useVoice'
@@ -94,7 +94,7 @@ function CreateWorkOrder({ r }: { r: ChatResponse }) {
     )
   return (
     <div dir="ltr">
-      <Button variant="secondary" disabled={create.isPending} onClick={() => create.mutate()} className="min-h-9 text-xs">
+      <Button disabled={create.isPending} onClick={() => create.mutate()}>
         <ClipboardPlus size={15} aria-hidden /> Create {s.priority} work order for M-{String(s.machine_id).padStart(3, '0')}
       </Button>
     </div>
@@ -134,9 +134,9 @@ function ListenButton({ r, autoplay }: { r: ChatResponse; autoplay?: boolean }) 
 function VisionCard({ v }: { v: PhotoVision }) {
   const plate = Object.entries(v.nameplate ?? {}).filter(([, val]) => val !== '' && val != null)
   return (
-    <div className="flex flex-col gap-1 rounded-lg border border-slate-200 bg-white p-2 text-xs" dir="ltr">
-      <p className="flex items-center gap-1 font-semibold text-slate-700">
-        <ScanEye size={14} aria-hidden /> What Ustad sees{v.equipment ? `: ${v.equipment}` : ''}
+    <div className="flex flex-col gap-1.5 rounded-xl border border-line bg-paper p-3 text-[13px]" dir="ltr">
+      <p className="flex items-center gap-1.5 font-semibold text-brand-dark">
+        <ScanEye size={16} aria-hidden /> What Ustad sees{v.equipment ? `: ${v.equipment}` : ''}
         {v.confidence && <span className="ml-auto font-normal text-slate-500">confidence {v.confidence}</span>}
       </p>
       <p className="text-slate-700">{v.what_i_see}</p>
@@ -165,26 +165,26 @@ function BotAnswer({ r, onCite, autoplay }: { r: ChatResponse; onCite: (c: Citat
         </div>
       )}
       {r.safety_warning && (
-        <p className={cn('flex items-start gap-1.5 rounded-lg bg-crit-bg px-2 py-1.5 text-sm text-red-800', urdu && 'urdu')}>
-          <ShieldAlert size={16} className="mt-0.5 shrink-0" aria-hidden /> {r.safety_warning}
+        <p className={cn('flex items-start gap-2 rounded-xl border border-crit/25 bg-crit-bg px-3 py-2 text-sm font-semibold text-crit-text', urdu && 'urdu font-normal')}>
+          <ShieldAlert size={18} className="mt-0.5 shrink-0" aria-hidden /> {r.safety_warning}
         </p>
       )}
       <Bubble text={r.answer} />
       <ListenButton r={r} autoplay={autoplay} />
       {r.steps.length > 0 && (
-        <ol className={cn('flex list-decimal flex-col gap-1 ps-5 text-sm', urdu && 'urdu')}>
+        <ol className={cn('flex list-decimal flex-col gap-1.5 ps-5 text-sm text-ink marker:font-semibold marker:text-brand', urdu && 'urdu')}>
           {r.steps.map((s, i) => (
             <li key={i}>{s}</li>
           ))}
         </ol>
       )}
       {r.history_note && (
-        <p className={cn('flex items-start gap-1.5 rounded-lg bg-slate-100 px-2 py-1.5 text-sm', urdu && 'urdu')}>
-          <History size={16} className="mt-0.5 shrink-0" aria-hidden /> {r.history_note}
+        <p className={cn('flex items-start gap-2 rounded-xl bg-surface-subtle px-3 py-2 text-sm text-ink', urdu && 'urdu')}>
+          <History size={18} className="mt-0.5 shrink-0 text-muted" aria-hidden /> {r.history_note}
         </p>
       )}
       {r.team_fixes?.length > 0 && (
-        <details className="rounded-lg border border-teal-200 bg-teal-50 px-2 py-1.5 text-xs" dir="ltr" open={!r.history_note}>
+        <details className="rounded-xl border border-brand/30 bg-brand-soft/50 px-3 py-2 text-[13px]" dir="ltr" open={!r.history_note}>
           <summary className="flex cursor-pointer items-center gap-1 font-semibold text-brand">
             <Lightbulb size={14} aria-hidden /> Team know-how ({r.team_fixes.length})
           </summary>
@@ -208,7 +208,7 @@ function BotAnswer({ r, onCite, autoplay }: { r: ChatResponse; onCite: (c: Citat
               key={`${c.manual}-${c.page}`}
               type="button"
               onClick={() => onCite(c)}
-              className="inline-flex min-h-8 items-center gap-1 rounded-full border border-teal-200 bg-teal-50 px-2.5 text-xs font-medium text-brand hover:bg-teal-100"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-surface-subtle px-3 text-xs font-semibold text-brand-dark hover:border-brand hover:bg-brand-soft"
             >
               <BookOpen size={13} aria-hidden /> {c.manual} · p.{c.page}
             </button>
@@ -233,7 +233,7 @@ function BotAnswer({ r, onCite, autoplay }: { r: ChatResponse; onCite: (c: Citat
         </details>
       )}
       <CreateWorkOrder r={r} />
-      <p className="text-[11px] text-slate-400" dir="ltr">
+      <p className="border-t border-line pt-2 text-[11px] font-medium text-outline" dir="ltr">
         {r.provider === 'fallback' ? 'manual search only' : `answered by ${r.provider}`} · {(r.latency_ms / 1000).toFixed(1)} s
       </p>
     </div>
@@ -296,15 +296,20 @@ export function AssistantPage() {
   }
 
   return (
-    <div className="mx-auto flex h-[calc(100dvh-9rem)] max-w-3xl flex-col gap-3 md:h-[calc(100dvh-7rem)]">
-      <div className="flex flex-wrap items-center gap-2">
-        <h1 className="text-lg font-bold">Ask Ustad</h1>
-        <label className="ml-auto flex items-center gap-1.5 text-sm text-slate-600">
-          Machine
+    <div className="mx-auto flex h-[calc(100dvh-11.5rem)] max-w-5xl flex-col gap-3 sm:h-[calc(100dvh-10rem)] lg:h-[calc(100dvh-8.5rem)]">
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-white px-3 py-2.5 md:gap-3 md:px-5 md:py-3">
+        <div className="mr-1 md:mr-2">
+          <h1 className="font-display text-lg font-bold text-ink md:text-2xl">
+            Ask Ustad <span className="urdu text-base font-normal text-brand" lang="ur">استاد</span>
+          </h1>
+          <p className="hidden text-xs text-muted sm:block">Urdu, Roman Urdu or English · voice, text or a photo</p>
+        </div>
+        <label className="flex items-center gap-1.5 text-sm text-muted">
+          <span className="sr-only">Machine</span>
           <select
             value={machineId ?? ''}
             onChange={(e) => setMachineId(e.target.value ? Number(e.target.value) : null)}
-            className="min-h-10 rounded-lg border border-slate-300 bg-white px-2 text-sm"
+            className="min-h-10 rounded-xl border border-line bg-surface-subtle px-3 text-sm font-semibold text-ink"
           >
             <option value="">Not sure / general</option>
             {machines.data?.map((m) => (
@@ -315,45 +320,52 @@ export function AssistantPage() {
           </select>
         </label>
         {selected && <StatusBadge status={selected.status} />}
+        {msgs.length > 0 && (
+          <Button variant="secondary" className="ml-auto px-3" onClick={() => setMsgs([])} aria-label="New chat">
+            <MessageSquarePlus size={16} aria-hidden /> <span className="hidden sm:inline">New chat</span>
+          </Button>
+        )}
       </div>
 
-      <div className="flex-1 overflow-y-auto rounded-xl border border-slate-200 bg-white p-4" aria-live="polite">
+      <div className="flex-1 overflow-y-auto" aria-live="polite">
         {msgs.length === 0 && (
-          <div className="flex h-full flex-col items-center justify-center gap-3 text-center text-sm text-slate-500">
-            <p>
-              Describe the problem in English, Urdu or Roman Urdu.
-              <br />
-              <span className="urdu">اپنا مسئلہ لکھیں</span>
-            </p>
-            <div className="flex flex-wrap justify-center gap-2">
+          <div className="flex flex-col gap-3 rounded-xl border border-line bg-white p-5">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <p className="text-sm text-muted">Describe the fault, tap a quick prompt, speak, or send a photo of the part or nameplate.</p>
+              <p className="urdu text-lg text-brand" lang="ur" dir="rtl">
+                اپنا مسئلہ لکھیں
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
               {CHIPS.map((c) => (
-                <button key={c} type="button" onClick={() => send(c)} dir="auto" className={cn('min-h-9 rounded-full border border-slate-300 px-3 text-xs hover:bg-slate-50', isUrduScript(c) && 'urdu text-sm')}>
+                <button key={c} type="button" onClick={() => send(c)} dir="auto" className={cn('min-h-10 rounded-full border border-line bg-surface-subtle px-4 text-[13px] font-semibold text-ink hover:border-brand hover:bg-brand-soft', isUrduScript(c) && 'urdu text-sm font-normal')}>
                   {c}
                 </button>
               ))}
             </div>
           </div>
         )}
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-4 pt-1">
           {msgs.map((m, i) =>
             m.role === 'user' ? (
-              <div key={i} className="ml-auto flex max-w-[85%] flex-col gap-1.5 rounded-2xl rounded-br-sm bg-brand px-3 py-2 text-sm text-white">
-                {m.image && <img src={m.image} alt="Photo sent to Ustad" className="max-h-48 rounded-lg object-cover" />}
+              <div key={i} className="ml-auto flex max-w-[85%] flex-col gap-2 rounded-2xl rounded-br-md bg-brand px-4 py-3 text-[15px] text-white md:max-w-[60%]">
+                {m.image && <img src={m.image} alt="Photo sent to Ustad" className="max-h-56 rounded-xl border border-white/20 object-cover" />}
                 {m.text && <Bubble text={m.text} mine />}
               </div>
             ) : m.role === 'bot' ? (
-              <div key={i} className="flex max-w-[92%] flex-col gap-2 rounded-2xl rounded-bl-sm bg-slate-50 px-3 py-2 text-sm">
+              <div key={i} className="flex max-w-[96%] flex-col gap-3 rounded-2xl rounded-bl-md border border-line bg-white p-4 text-[15px] md:max-w-[70%] md:p-5">
                 {m.vision && <VisionCard v={m.vision} />}
                 <BotAnswer r={m.res} onCite={setCite} autoplay={m.autoplay} />
               </div>
             ) : (
-              <div key={i} role="alert" className="max-w-[92%] rounded-2xl bg-red-50 px-3 py-2 text-sm text-red-800">
+              <div key={i} role="alert" className="max-w-[92%] rounded-2xl border border-crit/30 bg-crit-bg px-4 py-3 text-sm text-crit-text">
                 {m.text}
               </div>
             ),
           )}
           {busy && (
-            <div className="w-fit animate-pulse rounded-2xl bg-slate-100 px-3 py-2 text-sm text-slate-500">
+            <div className="flex w-fit items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-sm font-medium text-muted">
+              {photo.isPending ? <Camera size={16} className="text-brand" aria-hidden /> : <Loader2 size={16} className="animate-spin text-brand" aria-hidden />}
               {photo.isPending ? 'Ustad photo dekh raha hai…' : 'Ustad soch raha hai…'}
             </div>
           )}
@@ -361,18 +373,18 @@ export function AssistantPage() {
         </div>
       </div>
 
-      <form onSubmit={onSubmit} className="flex items-end gap-2">
+      <form onSubmit={onSubmit} className="flex items-end gap-2 rounded-2xl border border-line bg-white p-2 shadow-[0_8px_24px_-4px_rgb(16_35_31/0.12)]">
         <label className="flex-1">
           <span className="sr-only">Your question</span>
           <textarea
             value={text}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={onKey}
-            rows={2}
+            rows={1}
             maxLength={1000}
             dir="auto"
             placeholder={voice.state === 'recording' ? 'Listening… tap ■ when done / bolain…' : 'Type or tap the mic… / likhein ya bolain…'}
-            className={cn('w-full resize-none rounded-xl border border-slate-300 px-3 py-2 text-sm', isUrduScript(text) && 'urdu')}
+            className={cn('max-h-40 min-h-12 w-full resize-none rounded-xl border border-line bg-paper px-3 py-3 text-[15px] focus:bg-white', isUrduScript(text) && 'urdu')}
           />
         </label>
         <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden onChange={(e) => { onPhoto(e.target.files?.[0]); e.target.value = '' }} />
@@ -380,7 +392,7 @@ export function AssistantPage() {
           variant="secondary"
           onClick={() => fileRef.current?.click()}
           disabled={busy}
-          className="min-h-12 px-4"
+          className="min-h-12 rounded-xl px-4"
           aria-label="Send a photo of the machine, part or nameplate"
         >
           <Camera size={18} aria-hidden />
@@ -396,7 +408,7 @@ export function AssistantPage() {
             {voice.state === 'recording' ? <Square size={18} aria-hidden /> : voice.state === 'transcribing' ? <Loader2 size={18} className="animate-spin" aria-hidden /> : <Mic size={18} aria-hidden />}
           </Button>
         )}
-        <Button type="submit" disabled={!text.trim() || busy} className="min-h-12 px-4" aria-label="Send">
+        <Button type="submit" disabled={!text.trim() || busy} className="min-h-12 rounded-xl px-4" aria-label="Send">
           <Send size={18} aria-hidden />
         </Button>
       </form>

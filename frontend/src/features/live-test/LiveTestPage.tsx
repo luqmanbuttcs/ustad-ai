@@ -2,11 +2,11 @@ import { useRef, useState, type DragEvent, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { Download, Upload } from 'lucide-react'
+import { AlertCircle, CloudUpload, FileSpreadsheet, FileText, FolderOpen, SlidersHorizontal, Wand2 } from 'lucide-react'
 import { postRows, uploadCsv } from '../../api'
 import type { TelemetryResult } from '../../api/types'
-import { Button, Card, StatusBadge } from '../../components/ui'
-import { cn, fmtTime, pct } from '../../lib/utils'
+import { Button, Card, PageHeader, StatusBadge, Tabs } from '../../components/ui'
+import { cn, pct, STATUS_META } from '../../lib/utils'
 
 const SAMPLE = `datetime,machineID,volt,rotate,pressure,vibration
 2015-12-01 01:00:00,10,170.2,448.1,101.3,62.5
@@ -18,50 +18,77 @@ const SAMPLE = `datetime,machineID,volt,rotate,pressure,vibration
 2015-12-01 06:00:00,20,171.3,452.0,99.4,40.1
 `
 
+const STATUS_NAME = { red: 'Critical', yellow: 'Watch', green: 'Healthy' } as const
+
 function Results({ r }: { r: TelemetryResult }) {
+  const notes = r.fixed.length + r.rejected.length
   return (
-    <Card title={`Scored ${r.results.length} machine(s) from ${r.accepted} row(s)`}>
-      {(r.rejected.length > 0 || r.fixed.length > 0) && (
-        <div className="mb-3 rounded-lg bg-warn-bg p-3 text-xs text-warn-text">
-          {r.rejected.length > 0 && <p>Rejected rows: {r.rejected.map((x) => `#${x.row + 1} (${x.reason})`).join(', ')}</p>}
-          {r.fixed.length > 0 && <p>Auto-fixed: {r.fixed.map((x) => `row ${x.row + 1} ${x.field}: ${x.action.replaceAll('_', ' ')}`).join('; ')}</p>}
+    <div className={cn('grid gap-5', notes > 0 && 'xl:grid-cols-[1fr_380px]')}>
+      <section className="overflow-hidden rounded-xl border border-line bg-white">
+        <div className="flex items-center justify-between border-b border-line px-5 py-4">
+          <h2 className="font-display text-lg font-semibold text-ink">Scored machines ({r.results.length})</h2>
+          <span className="text-xs font-semibold text-muted">{r.accepted} row(s) accepted</span>
         </div>
-      )}
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead className="text-xs text-slate-500">
-            <tr>
-              <th className="py-2 pr-3">Machine</th>
-              <th className="py-2 pr-3">Status</th>
-              <th className="py-2 pr-3">Risk (24 h)</th>
-              <th className="py-2 pr-3">Likely part</th>
-              <th className="py-2 pr-3">Why</th>
-              <th className="py-2">Scored at</th>
-            </tr>
-          </thead>
-          <tbody>
-            {r.results.map((s) => (
-              <tr key={s.machine_id} className="border-t border-slate-100 align-top">
-                <td className="py-2 pr-3 font-medium">
-                  <Link className="text-brand underline" to={`/machines/${s.machine_id}`}>
-                    {s.display_name}
-                  </Link>
-                  {s.low_history && <div className="text-[11px] text-warn-text">little history</div>}
-                </td>
-                <td className="py-2 pr-3">
-                  <StatusBadge status={s.status} />
-                  {s.previous_status && s.previous_status !== s.status && <div className="text-[11px] text-slate-500">was {s.previous_status}</div>}
-                </td>
-                <td className="py-2 pr-3 tabular">{pct(s.risk)}</td>
-                <td className="py-2 pr-3">{s.component_name ?? '—'}</td>
-                <td className="py-2 pr-3 text-xs">{s.reasons.map((x) => x.text).join(' · ') || '—'}</td>
-                <td className="py-2 text-xs text-slate-500">{fmtTime(s.scored_at)}</td>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-paper text-xs font-semibold text-muted">
+              <tr>
+                <th className="px-5 py-3">Machine</th>
+                <th className="px-3 py-3">Status</th>
+                <th className="px-3 py-3 text-right">Risk</th>
+                <th className="px-3 py-3">Before → After</th>
+                <th className="px-3 py-3">Likely part</th>
+                <th className="px-5 py-3">Top reason</th>
               </tr>
+            </thead>
+            <tbody>
+              {r.results.map((x) => (
+                <tr key={x.machine_id} className="border-t border-line align-top">
+                  <td className="px-5 py-3.5">
+                    <Link className="font-display font-semibold text-ink hover:text-brand" to={`/machines/${x.machine_id}`}>
+                      {x.display_name}
+                    </Link>
+                    {x.low_history && <div className="text-[11px] text-warn-text">little history</div>}
+                  </td>
+                  <td className="px-3 py-3.5">
+                    <StatusBadge status={x.status} />
+                  </td>
+                  <td className={cn('kpi px-3 py-3.5 text-right', STATUS_META[x.status].text)}>{pct(x.risk)}</td>
+                  <td className="px-3 py-3.5 whitespace-nowrap text-ink">
+                    {x.previous_status ? STATUS_NAME[x.previous_status] : 'New'} → <span className={cn('font-semibold', STATUS_META[x.status].text)}>{STATUS_NAME[x.status]}</span>
+                  </td>
+                  <td className="px-3 py-3.5 text-ink">{x.component_name ?? '—'}</td>
+                  <td className="px-5 py-3.5 text-muted">{x.reasons[0]?.text ?? 'All sensors within normal range'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      {notes > 0 && (
+        <Card title="Cleaned your data" action={`${r.fixed.length} auto-fix${r.fixed.length === 1 ? '' : 'es'}`}>
+          <ul className="flex flex-col gap-2">
+            {r.fixed.map((x, i) => (
+              <li key={i} className="flex gap-2.5 rounded-xl border border-line bg-paper p-3 text-sm text-ink">
+                <Wand2 size={18} className="shrink-0 text-brand" aria-hidden /> row {x.row + 1}: {x.field} {x.action.replaceAll('_', ' ')}
+              </li>
             ))}
-          </tbody>
-        </table>
-      </div>
-    </Card>
+          </ul>
+          {r.rejected.length > 0 && (
+            <>
+              <p className="mt-4 mb-2 text-xs font-semibold text-crit">Rejected rows ({r.rejected.length})</p>
+              <ul className="flex flex-col gap-2">
+                {r.rejected.map((x, i) => (
+                  <li key={i} className="flex gap-2.5 rounded-xl border border-crit/25 bg-crit-bg p-3 text-sm text-crit-text">
+                    <AlertCircle size={18} className="shrink-0" aria-hidden /> row {x.row + 1}: {x.reason}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </Card>
+      )}
+    </div>
   )
 }
 
@@ -111,30 +138,21 @@ export function LiveTestPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <h1 className="text-xl font-bold">Live test: score new sensor rows</h1>
-        <p className="text-sm text-slate-600">
-          Columns: <code>datetime, machineID, volt, rotate, pressure, vibration</code> (Azure dataset format). Rows are scored straight away; a
-          critical machine triggers the same work order and alert flow as the live plant.
-        </p>
-      </div>
-      <div role="tablist" className="flex gap-1">
-        {(['csv', 'form'] as const).map((t) => (
-          <button
-            key={t}
-            role="tab"
-            aria-selected={tab === t}
-            type="button"
-            onClick={() => setTab(t)}
-            className={cn('min-h-10 rounded-lg px-4 text-sm font-medium', tab === t ? 'bg-brand text-white' : 'bg-white text-slate-700 border border-slate-300')}
-          >
-            {t === 'csv' ? 'Upload CSV' : 'Single row'}
-          </button>
-        ))}
-      </div>
-
+      <PageHeader
+        title="Live test: score new sensor rows"
+        subtitle="Upload a CSV batch or test a single reading. Rows are scored at once; a critical machine triggers the same work order and alert flow as the live plant."
+      />
+      <section className="flex flex-col gap-5 rounded-xl border border-line bg-white p-5">
+        <Tabs
+          label="Input type"
+          value={tab}
+          onChange={setTab}
+          tabs={[
+            { key: 'csv', label: <><FileSpreadsheet size={16} aria-hidden /> Upload CSV</> },
+            { key: 'form', label: <><SlidersHorizontal size={16} aria-hidden /> Single row</> },
+          ]}
+        />
       {tab === 'csv' ? (
-        <Card>
           <div
             onDragOver={(e) => {
               e.preventDefault()
@@ -142,21 +160,26 @@ export function LiveTestPage() {
             }}
             onDragLeave={() => setDrag(false)}
             onDrop={onDrop}
-            className={cn('flex flex-col items-center gap-3 rounded-xl border-2 border-dashed p-8 text-center', drag ? 'border-brand bg-teal-50' : 'border-slate-300')}
+            className={cn('flex flex-col items-center gap-3 rounded-xl border-2 border-dashed px-6 py-10 text-center', drag ? 'border-brand bg-brand-soft/40' : 'border-line bg-paper/50')}
           >
-            <Upload aria-hidden className="text-slate-400" />
-            <p className="text-sm text-slate-600">Drop a CSV here, or</p>
+            <span className="grid size-12 place-items-center rounded-full bg-brand-soft text-brand">
+              <CloudUpload size={22} aria-hidden />
+            </span>
+            <p className="font-display text-lg font-semibold text-ink">Drop sensor CSV file here, or browse</p>
+            <p className="text-sm text-muted">
+              Accepted columns: <code className="font-mono text-ink">datetime, machineID, volt, rotate, pressure, vibration</code>
+            </p>
             <input ref={fileRef} type="file" accept=".csv,text/csv" className="sr-only" id="csv" onChange={(e) => onFile(e.target.files?.[0])} />
-            <Button onClick={() => fileRef.current?.click()} disabled={upload.isPending}>
-              {upload.isPending ? 'Scoring…' : 'Choose file'}
-            </Button>
-            <a href={sampleHref} download="ustad_sample_rows.csv" className="inline-flex items-center gap-1 text-xs text-brand underline">
-              <Download size={14} aria-hidden /> Download a sample file (machine 10 with rising vibration)
-            </a>
+            <div className="flex flex-wrap items-center justify-center gap-4">
+              <Button onClick={() => fileRef.current?.click()} disabled={upload.isPending} className="min-h-11">
+                <FolderOpen size={18} aria-hidden /> {upload.isPending ? 'Scoring…' : 'Choose CSV file'}
+              </Button>
+              <a href={sampleHref} download="ustad_sample_rows.csv" className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand underline underline-offset-2">
+                <FileText size={16} aria-hidden /> Download a sample file (machine 10 with rising vibration)
+              </a>
+            </div>
           </div>
-        </Card>
       ) : (
-        <Card>
           <form onSubmit={onSubmit} className="grid gap-3 sm:grid-cols-3">
             {[
               { name: 'machineID', label: 'Machine ID', type: 'number', min: 1, max: 9999, def: '10' },
@@ -166,7 +189,7 @@ export function LiveTestPage() {
               { name: 'pressure', label: 'Pressure (psi)', type: 'number', min: 0, max: 300, def: '100', step: '0.1' },
               { name: 'vibration', label: 'Vibration (mm/s)', type: 'number', min: 0, max: 150, def: '40', step: '0.1' },
             ].map((f) => (
-              <label key={f.name} className="flex flex-col gap-1 text-sm">
+              <label key={f.name} className="flex flex-col gap-1.5 text-sm font-semibold text-ink">
                 {f.label}
                 <input
                   name={f.name}
@@ -176,7 +199,7 @@ export function LiveTestPage() {
                   step={f.step}
                   defaultValue={f.def}
                   required
-                  className="min-h-10 rounded-lg border border-slate-300 px-3 user-invalid:border-red-500"
+                  className="min-h-11 rounded-lg border border-line bg-paper px-3 font-normal tabular focus:bg-white user-invalid:border-crit"
                 />
               </label>
             ))}
@@ -186,8 +209,8 @@ export function LiveTestPage() {
               </Button>
             </div>
           </form>
-        </Card>
       )}
+      </section>
       {result && <Results r={result} />}
     </div>
   )

@@ -2,17 +2,17 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { BellRing, BookOpen, CheckCircle2, Lightbulb, Loader2, Mail, MessageCircle, Mic, Play, ScrollText, Search, Square } from 'lucide-react'
+import { AlertCircle, BookOpen, CheckCircle2, CircleCheck, Lightbulb, Loader2, Mail, MessageCircle, Mic, PiggyBank, Play, ScrollText, Search, Square, Users } from 'lucide-react'
 import { getWoKpis, listAlerts, listKnowledge, listTechnicians, listWorkOrders, updateWorkOrder } from '../../api'
 import type { TeamFix, WorkOrder, WoStatus } from '../../api/types'
-import { Button, Card, EmptyState, ErrorState, Skeleton } from '../../components/ui'
+import { Button, Card, EmptyState, ErrorState, Kpi, PageHeader, Skeleton, Tabs } from '../../components/ui'
 import { cn, fmtDate, fmtTime, isUrduScript } from '../../lib/utils'
 import { useVoice } from '../../lib/useVoice'
 
 const PRIORITY_STYLE: Record<WorkOrder['priority'], string> = {
-  P1: 'bg-crit-bg text-red-800 border-red-200',
-  P2: 'bg-warn-bg text-warn-text border-amber-200',
-  P3: 'bg-slate-100 text-slate-700 border-slate-200',
+  P1: 'bg-crit-bg text-crit-text',
+  P2: 'bg-warn-bg text-warn-text',
+  P3: 'bg-surface-subtle text-muted',
 }
 const STATUS_LABEL: Record<WoStatus, string> = { open: 'Open', in_progress: 'In progress', done: 'Done' }
 const SOURCE_LABEL: Record<WorkOrder['source'], string> = { auto_alert: 'Auto (AI alert)', chat: 'From assistant', manual: 'Manual', history: 'Past repair (register)' }
@@ -23,14 +23,6 @@ const TABS = [
   { key: 'know', label: 'Team know-how' },
 ] as const
 
-function Kpi({ label, value, tone }: { label: string; value: string | number; tone?: 'crit' }) {
-  return (
-    <div className="rounded-xl border border-slate-200 bg-white px-4 py-3">
-      <p className="text-xs text-slate-500">{label}</p>
-      <p className={cn('text-2xl font-bold tabular', tone === 'crit' && 'text-red-700')}>{value}</p>
-    </div>
-  )
-}
 
 type CloseBody = { status: 'done'; root_cause?: string; fix_notes?: string; parts_used?: string }
 
@@ -108,7 +100,7 @@ function CloseDialog({ wo, open, onClose, onSave, saving }: { wo: WorkOrder; ope
 
 function FixNote({ f }: { f: Pick<TeamFix, 'root_cause' | 'fix_notes' | 'parts_used'> & { technician?: string | null } }) {
   return (
-    <div className="flex items-start gap-2 rounded-lg bg-teal-50 p-2.5 text-sm">
+    <div className="flex items-start gap-2 rounded-xl border border-brand/25 bg-brand-soft/50 p-3 text-sm text-ink">
       <Lightbulb size={16} className="mt-0.5 shrink-0 text-brand" aria-hidden />
       <div className="flex flex-col gap-0.5" dir="auto">
         {f.root_cause && (
@@ -192,33 +184,36 @@ function WorkOrderRow({ wo }: { wo: WorkOrder }) {
     onError: (e: Error) => toast.error(e.message),
   })
   return (
-    <li className="rounded-xl border border-slate-200 bg-white">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
-        <span className={cn('rounded-md border px-1.5 py-0.5 text-xs font-bold', PRIORITY_STYLE[wo.priority])}>{wo.priority}</span>
-        <span className="font-mono text-sm font-semibold">{wo.code}</span>
-        <Link to={`/machines/${wo.machine_id}`} className="text-sm font-semibold text-brand underline-offset-2 hover:underline">
+    <li className={cn('rounded-xl border border-line bg-white', wo.priority === 'P1' && wo.status !== 'done' && 'border-l-4 border-l-crit')}>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-5 pt-4">
+        <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold', PRIORITY_STYLE[wo.priority])}>
+          {wo.priority === 'P1' && <AlertCircle size={14} aria-hidden />} {wo.priority}
+        </span>
+        <span className="font-display text-lg font-semibold text-ink">{wo.code}</span>
+        <Link to={`/machines/${wo.machine_id}`} className="rounded-md bg-ok-bg px-1.5 py-0.5 font-mono text-xs font-semibold text-brand-dark hover:underline">
           {wo.display_name}
         </Link>
-        <span className="text-sm text-slate-600">{wo.component_name ?? 'Unknown part'}</span>
+        <span className="text-sm text-muted">{wo.component_name ?? 'Unknown part'}</span>
         <span
           className={cn(
-            'ml-auto rounded-full px-2 py-0.5 text-xs font-medium',
-            wo.status === 'done' ? 'bg-ok-bg text-green-800' : wo.status === 'in_progress' ? 'bg-blue-50 text-blue-800' : 'bg-slate-100 text-slate-700',
+            'ml-auto rounded-full px-2.5 py-0.5 text-xs font-semibold',
+            wo.status === 'done' ? 'bg-ok-bg text-ok-text' : wo.status === 'in_progress' ? 'bg-warn-bg text-warn-text' : 'bg-surface-subtle text-ink',
           )}
         >
           {STATUS_LABEL[wo.status]}
         </span>
       </div>
-      <div className="flex flex-col gap-3 border-t border-slate-100 px-4 py-3 text-sm md:flex-row md:items-center">
-        <p className="flex-1 text-slate-700">{wo.problem}</p>
+      <p className="px-5 pt-2 pb-3 text-sm text-ink">{wo.problem}</p>
+      <div className="mx-5 flex flex-col gap-3 border-t border-line py-3 text-sm md:flex-row md:items-center">
+        <span className="flex-1" />
         <div className="flex flex-wrap items-center gap-2">
-          <label className="flex items-center gap-1.5 text-xs text-slate-500">
+          <label className="flex items-center gap-2 text-xs font-medium text-muted">
             Assigned
             <select
               value={wo.assignee_id ?? ''}
               disabled={wo.status === 'done' || upd.isPending}
               onChange={(e) => upd.mutate({ assignee_id: Number(e.target.value) })}
-              className="min-h-9 rounded-lg border border-slate-300 bg-white px-2 text-sm text-slate-800"
+              className="min-h-10 rounded-lg border border-line bg-white px-3 text-sm text-ink"
             >
               {wo.assignee_id == null && <option value="">Unassigned</option>}
               {techs.data?.map((t) => (
@@ -241,25 +236,34 @@ function WorkOrderRow({ wo }: { wo: WorkOrder }) {
         </div>
       </div>
       {wo.fix_notes && (
-        <div className="border-t border-slate-100 px-4 py-2">
+        <div className="px-5 pb-3">
           <FixNote f={{ ...wo, fix_notes: wo.fix_notes, technician: wo.assignee_name }} />
         </div>
       )}
       <CloseDialog wo={wo} open={closing} onClose={() => setClosing(false)} onSave={(b) => upd.mutate(b)} saving={upd.isPending} />
-      <details className="border-t border-slate-100 px-4 py-2 text-sm">
-        <summary className="cursor-pointer py-1 text-slate-600">
+      <details className="mx-5 mb-4 rounded-xl border border-line bg-paper px-4 py-2 text-sm">
+        <summary className="cursor-pointer py-1.5 text-xs font-semibold text-ink">
           Steps and manual pages · {SOURCE_LABEL[wo.source]} · created {fmtTime(wo.created_at)}
           {wo.closed_at ? ` · closed ${fmtTime(wo.closed_at)}` : ''}
         </summary>
-        <ol className="mt-2 flex list-decimal flex-col gap-1 ps-5">
-          {wo.steps.map((s, i) => (
-            <li key={i}>{s}</li>
-          ))}
+        <ol className="mt-2 flex list-decimal flex-col gap-1.5 ps-5 text-ink">
+          {wo.steps.map((s, i) =>
+            s.startsWith('Team tip') ? (
+              <li key={i} className="-ms-5 mt-1 flex list-none gap-2 rounded-xl border border-brand/30 bg-brand-soft/50 p-3">
+                <Lightbulb size={18} className="shrink-0 text-brand" aria-hidden />
+                <span>
+                  <b>Team tip:</b> {s.replace(/^Team tip \([^)]*\):\s*/, '')}
+                </span>
+              </li>
+            ) : (
+              <li key={i}>{s}</li>
+            ),
+          )}
         </ol>
         {wo.citations.length > 0 && (
           <ul className="mt-3 flex flex-col gap-2 pb-2">
             {wo.citations.map((c) => (
-              <li key={`${c.manual}-${c.page}`} className="rounded-lg bg-slate-50 p-2">
+              <li key={`${c.manual}-${c.page}`} className="rounded-xl border border-line bg-white p-3">
                 <p className="flex items-center gap-1 text-xs font-semibold text-brand">
                   <BookOpen size={13} aria-hidden /> {c.manual} · page {c.page}
                 </p>
@@ -278,17 +282,11 @@ function AlertsLog() {
   const ch = alerts.data?.channels
   const icon = { email: Mail, whatsapp: MessageCircle, log: ScrollText }
   return (
-    <Card
-      title={
-        <span className="flex items-center gap-1.5">
-          <BellRing size={16} aria-hidden /> Alerts
-        </span>
-      }
-    >
+    <Card title="Alerts" action="Auto-dispatch">
       {ch && (
         <div className="mb-3 flex flex-wrap gap-1.5 text-xs">
           {(['email', 'whatsapp', 'log'] as const).map((c) => (
-            <span key={c} className={cn('rounded-full px-2 py-0.5', ch[c] ? 'bg-ok-bg text-green-800' : 'bg-slate-100 text-slate-500')}>
+            <span key={c} className={cn('rounded-lg px-2.5 py-1 font-semibold', ch[c] ? 'bg-ok-bg text-ok-text' : 'bg-surface-subtle text-muted')}>
               {c === 'log' ? 'In-app log' : c === 'email' ? 'Email' : 'WhatsApp'}: {ch[c] ? 'on' : 'off'}
             </span>
           ))}
@@ -302,10 +300,10 @@ function AlertsLog() {
         {alerts.data?.items.map((a) => {
           const Icon = icon[a.channel]
           return (
-            <li key={a.id} className="flex gap-2 text-xs">
-              <Icon size={14} className={cn('mt-0.5 shrink-0', a.delivered ? 'text-green-700' : 'text-red-600')} aria-hidden />
+            <li key={a.id} className={cn('flex gap-2.5 rounded-lg p-2 text-[13px]', !a.delivered && 'bg-crit-bg')}>
+              <Icon size={18} className={cn('mt-0.5 shrink-0', a.delivered ? 'text-ok' : 'text-crit')} aria-hidden />
               <div>
-                <p className="font-medium">
+                <p className={cn('font-medium', a.delivered ? 'text-ink' : 'text-crit-text')}>
                   M-{String(a.machine_id).padStart(3, '0')} · {a.channel} · {fmtTime(a.created_at)}{' '}
                   {a.delivered ? '' : <span className="text-red-700">(failed)</span>}
                 </p>
@@ -327,32 +325,19 @@ export function WorkOrdersPage() {
   const know = tab === 'know'
 
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-lg font-bold">Work orders</h1>
+    <div className="flex flex-col gap-5">
+      <PageHeader title="Work orders" subtitle="Assign technicians, track active repairs, and capture floor know-how" />
       {kpis.data && (
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          <Kpi label="Open P1 (urgent)" value={kpis.data.p1_open} tone={kpis.data.p1_open ? 'crit' : undefined} />
-          <Kpi label="Active" value={kpis.data.open + kpis.data.in_progress} />
-          <Kpi label="Closed" value={kpis.data.done} />
-          <Kpi label="Est. downtime cost avoided" value={`PKR ${(kpis.data.pkr_saved_est / 1_000_000).toFixed(1)}M`} />
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Kpi label="Open P1 (urgent)" value={kpis.data.p1_open} tone={kpis.data.p1_open ? 'crit' : undefined} hint={`${kpis.data.auto_created} auto-raised from critical alerts`} badge={<span className="inline-flex items-center gap-1 rounded-full bg-crit-bg px-2 py-0.5 text-xs font-bold text-crit-text"><AlertCircle size={14} aria-hidden /> P1</span>} />
+          <Kpi label="Active" value={kpis.data.open + kpis.data.in_progress} hint={`${kpis.data.open} open · ${kpis.data.in_progress} in progress`} icon={<Users size={20} aria-hidden />} />
+          <Kpi label="Closed" value={kpis.data.done} hint={kpis.data.mean_hours_to_close != null ? `${kpis.data.mean_hours_to_close} h average to close` : 'None closed yet'} icon={<CircleCheck size={20} aria-hidden />} />
+          <Kpi label="Est. downtime cost avoided" value={`PKR ${(kpis.data.pkr_saved_est / 1_000_000).toFixed(1)}M`} hint="8 h stop avoided per AI-raised order" icon={<PiggyBank size={20} aria-hidden />} />
         </div>
       )}
-      <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
-        <section className="flex flex-col gap-3" aria-label="Work order list">
-          <div role="tablist" className="flex gap-1 self-start rounded-lg bg-slate-100 p-1">
-            {TABS.map((t) => (
-              <button
-                key={t.key}
-                role="tab"
-                type="button"
-                aria-selected={tab === t.key}
-                onClick={() => setTab(t.key)}
-                className={cn('min-h-9 rounded-md px-3 text-sm font-medium', tab === t.key ? 'bg-white shadow-sm' : 'text-slate-600')}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
+      <div className="grid gap-5 lg:grid-cols-[1fr_380px]">
+        <section className="flex flex-col gap-4" aria-label="Work order list">
+          <Tabs label="Work order view" value={tab} onChange={setTab} tabs={TABS.map((t) => ({ key: t.key, label: t.key === 'active' && wos.data ? `${t.label} (${wos.data.filter((w) => w.status !== 'done').length})` : t.label }))} />
           {know && <KnowHow />}
           {!know && wos.isLoading && <Skeleton className="h-40" />}
           {!know && wos.error && <ErrorState error={wos.error} onRetry={() => wos.refetch()} />}
@@ -361,7 +346,7 @@ export function WorkOrdersPage() {
               {tab === 'done' ? 'No closed work orders yet.' : 'No active work orders. They are created automatically when a machine turns red.'}
             </EmptyState>
           )}
-          <ul className="flex flex-col gap-3" hidden={know}>
+          <ul className="flex flex-col gap-4" hidden={know}>
             {shown.map((w) => (
               <WorkOrderRow key={w.id} wo={w} />
             ))}

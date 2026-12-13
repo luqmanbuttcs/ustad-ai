@@ -1,0 +1,593 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>M-055 Machine Detail — UstadAI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ink': '#10231F',
+        'on-ink': '#F5F3EC',
+        'paper': '#F5F3EC',
+        'on-paper': '#10231F',
+        'surface': '#FFFFFF',
+        'on-surface': '#10231F',
+        'on-surface-muted': '#4F625D',
+        'surface-subtle': '#EDEAE0',
+        'border': '#E1DDD1',
+        'outline': '#677A76',
+        'primary': '#0F766E',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#0B5F58',
+        'primary-soft': '#CDE7E2',
+        'on-primary-soft': '#10231F',
+        'accent': '#F2A93B',
+        'on-accent': '#10231F',
+        'healthy': '#2E7D32',
+        'on-healthy': '#FFFFFF',
+        'healthy-bg': '#E8F5E9',
+        'on-healthy-bg': '#1B5E20',
+        'watch': '#B26A00',
+        'watch-bg': '#FFF4E0',
+        'on-watch-bg': '#693C00',
+        'critical': '#C2362B',
+        'on-critical': '#FFFFFF',
+        'critical-bg': '#FDECEA',
+        'on-critical-bg': '#900E0C',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        '3xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'kpi': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'urdu': ['"Noto Nastaliq Urdu"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'kpi-value': ['32px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'urdu-lg': ['18px', { lineHeight: '1.9', fontWeight: '400' }],
+        'urdu-md': ['15px', { lineHeight: '1.9', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Noto+Nastaliq+Urdu:wght@400;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-paper text-on-paper font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-paper text-on-paper" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top App Bar (shared shell) -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-border">
+      <div class="max-w-[1440px] mx-auto px-md lg:px-lg min-h-[64px] py-sm flex flex-wrap items-center justify-between gap-md">
+
+        <!-- Left: Brand + Desktop Nav -->
+        <div class="flex items-center gap-lg">
+          <a href="../plant-health/PlantHealthDashboard.html" class="inline-flex items-center gap-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-md">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-primary text-on-primary">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">build</span>
+            </span>
+            <span class="flex items-baseline gap-sm">
+              <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">UstadAI</span>
+              <span data-design-text-token="urdu-md" lang="ur" dir="rtl" class="font-urdu text-urdu-md text-primary">استاد</span>
+            </span>
+          </a>
+
+          <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-xs">
+            <a href="../plant-health/PlantHealthDashboard.html" aria-current="page" class="inline-flex items-center gap-xs min-h-[40px] px-md py-sm rounded-md bg-primary-soft text-on-primary-soft transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">dashboard</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Dashboard</span>
+            </a>
+            <a href="#assistant" class="inline-flex items-center gap-xs min-h-[40px] px-md py-sm rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Assistant</span>
+            </a>
+            <a href="#work-orders" class="inline-flex items-center gap-xs min-h-[40px] px-md py-sm rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">assignment</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Work Orders</span>
+            </a>
+            <a href="#reports" class="inline-flex items-center gap-xs min-h-[40px] px-md py-sm rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bar_chart</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Reports</span>
+            </a>
+            <a href="#live-test" class="inline-flex items-center gap-xs min-h-[40px] px-md py-sm rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">sensors</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Live Test</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- Right: Simulated Plant Clock + Role Switcher -->
+        <div class="flex flex-wrap items-center gap-sm">
+          <div class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-surface-subtle border border-border">
+            <span class="material-symbols-outlined text-[18px] text-primary pl-xs" aria-hidden="true">schedule</span>
+            <span id="plant-clock-display" data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums pr-xs">01 Dec 2015, 06:00</span>
+            <div class="inline-flex items-center gap-xs border-l border-border pl-xs">
+              <button type="button" data-clock-step="1" class="inline-flex items-center justify-center min-h-[32px] px-sm rounded-full bg-surface text-on-surface border border-border hover:bg-primary-soft transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">+1h</span>
+              </button>
+              <button type="button" data-clock-step="6" class="inline-flex items-center justify-center min-h-[32px] px-sm rounded-full bg-surface text-on-surface border border-border hover:bg-primary-soft transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">+6h</span>
+              </button>
+              <button type="button" data-clock-step="24" class="inline-flex items-center justify-center min-h-[32px] px-sm rounded-full bg-surface text-on-surface border border-border hover:bg-primary-soft transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">+24h</span>
+              </button>
+            </div>
+          </div>
+
+          <label data-component-id="select-native-role" data-component-type="select" data-component-variant="native" class="inline-flex items-center">
+            <span class="sr-only">Active role</span>
+            <select aria-label="Switch user role" class="min-h-[40px] pl-md pr-xl py-xs rounded-md bg-surface text-on-surface border border-border font-label text-label-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25">
+              <option value="technician" data-design-text-token="label-md">Technician</option>
+              <option value="supervisor" selected data-design-text-token="label-md">Supervisor</option>
+              <option value="manager" data-design-text-token="label-md">Manager</option>
+            </select>
+          </label>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 w-full max-w-[1440px] mx-auto px-md lg:px-lg py-lg pb-24 md:pb-lg flex flex-col gap-lg">
+
+      <!-- Machine Detail Header -->
+      <section class="bg-surface border border-border border-l-4 border-l-critical rounded-lg p-lg flex flex-col gap-md">
+        <div class="flex flex-wrap items-center justify-between gap-sm">
+          <a href="../plant-health/PlantHealthDashboard.html" class="inline-flex items-center gap-xs text-primary hover:text-primary-hover transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Back to Dashboard</span>
+          </a>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">Last telemetry: 01 Dec 2015, 05:58</span>
+        </div>
+
+        <div class="flex flex-wrap items-start justify-between gap-lg">
+          <div class="flex flex-col gap-sm">
+            <div class="flex flex-wrap items-center gap-sm">
+              <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">M-055</h1>
+              <span data-component-id="badge-critical" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-critical-bg text-on-critical-bg border border-critical/20">
+                <span class="material-symbols-outlined text-[16px] text-critical" aria-hidden="true">error</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Critical</span>
+              </span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted tabular-nums">model3 · Age 14 years · Spinning line</span>
+            </div>
+
+            <div class="flex flex-wrap items-baseline gap-lg pt-xs">
+              <div class="flex items-baseline gap-sm">
+                <span data-design-text-token="kpi-value" class="font-kpi text-kpi-value text-critical tabular-nums">100%</span>
+                <span data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface font-medium">failure risk within 24 h</span>
+              </div>
+              <div class="flex items-center gap-xs text-on-surface">
+                <span class="material-symbols-outlined text-[18px] text-on-surface-muted" aria-hidden="true">precision_manufacturing</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md"><strong class="font-semibold">Likely part:</strong> Motor winding / electrical supply</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-sm">
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-sm min-h-[40px] px-md py-sm rounded-md bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Ask Ustad about this machine</span>
+            </button>
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-sm min-h-[40px] px-md py-sm rounded-md bg-surface text-on-surface border border-border hover:bg-surface-subtle transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_task</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Create work order</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main 2-Column Content Grid -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-lg items-start">
+
+        <!-- Left 8 Columns: Why + Risk Trend + 48h Sensors -->
+        <div class="xl:col-span-8 flex flex-col gap-lg">
+
+          <!-- "Why" Card -->
+          <section class="bg-surface border border-border rounded-lg p-lg flex flex-col gap-md">
+            <header class="flex items-center justify-between gap-sm pb-sm border-b border-border">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Why</h2>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Top risk drivers</span>
+            </header>
+
+            <div class="flex flex-col gap-md">
+              <!-- Reason 1 -->
+              <div class="grid grid-cols-1 sm:grid-cols-12 items-center gap-sm p-sm rounded-md bg-paper/60 border border-border">
+                <div class="sm:col-span-8 flex items-start gap-sm">
+                  <span class="inline-flex items-center justify-center w-9 h-9 rounded-sm bg-critical-bg text-critical shrink-0">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bolt</span>
+                  </span>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">Voltage 24 h average 193.7 V, 13% above normal (170.7 V)</p>
+                </div>
+                <div class="sm:col-span-4 flex items-center gap-sm">
+                  <div class="flex-1 h-2.5 rounded-full bg-surface-subtle overflow-hidden" aria-label="Risk contribution 54%">
+                    <div class="h-full w-[82%] rounded-full bg-critical"></div>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-critical tabular-nums shrink-0">+54% risk</span>
+                </div>
+              </div>
+
+              <!-- Reason 2 -->
+              <div class="grid grid-cols-1 sm:grid-cols-12 items-center gap-sm p-sm rounded-md bg-paper/60 border border-border">
+                <div class="sm:col-span-8 flex items-start gap-sm">
+                  <span class="inline-flex items-center justify-center w-9 h-9 rounded-sm bg-watch-bg text-watch shrink-0">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">vibration</span>
+                  </span>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">Vibration 6 h peak 49.4 mm/s, 22% above normal (40.5 mm/s)</p>
+                </div>
+                <div class="sm:col-span-4 flex items-center gap-sm">
+                  <div class="flex-1 h-2.5 rounded-full bg-surface-subtle overflow-hidden" aria-label="Risk contribution 28%">
+                    <div class="h-full w-[52%] rounded-full bg-watch"></div>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-watch-bg tabular-nums shrink-0">+28% risk</span>
+                </div>
+              </div>
+
+              <!-- Reason 3 -->
+              <div class="grid grid-cols-1 sm:grid-cols-12 items-center gap-sm p-sm rounded-md bg-paper/60 border border-border">
+                <div class="sm:col-span-8 flex items-start gap-sm">
+                  <span class="inline-flex items-center justify-center w-9 h-9 rounded-sm bg-watch-bg text-watch shrink-0">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">autorenew</span>
+                  </span>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums text-balance">Rotation speed dipped 11% during Shift B load peaks (398 rpm vs 446 rpm)</p>
+                </div>
+                <div class="sm:col-span-4 flex items-center gap-sm">
+                  <div class="flex-1 h-2.5 rounded-full bg-surface-subtle overflow-hidden" aria-label="Risk contribution 18%">
+                    <div class="h-full w-[34%] rounded-full bg-watch"></div>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-watch-bg tabular-nums shrink-0">+18% risk</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- "Risk trend, last 7 days" Line Chart -->
+          <section class="bg-surface border border-border rounded-lg p-lg flex flex-col gap-md">
+            <header class="flex flex-wrap items-center justify-between gap-sm">
+              <div>
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Risk trend, last 7 days</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">25 Nov – 01 Dec 2015 · Thresholds at 30% (Watch) and 70% (Critical)</p>
+              </div>
+              <div class="flex items-center gap-md">
+                <span class="inline-flex items-center gap-xs">
+                  <span class="w-3 h-3 rounded-sm bg-healthy-bg border border-healthy/30" aria-hidden="true"></span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">&lt;30%</span>
+                </span>
+                <span class="inline-flex items-center gap-xs">
+                  <span class="w-3 h-3 rounded-sm bg-watch-bg border border-watch/30" aria-hidden="true"></span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">30–70%</span>
+                </span>
+                <span class="inline-flex items-center gap-xs">
+                  <span class="w-3 h-3 rounded-sm bg-critical-bg border border-critical/30" aria-hidden="true"></span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">&gt;70%</span>
+                </span>
+              </div>
+            </header>
+
+            <div class="w-full overflow-x-auto">
+              <svg class="w-full min-w-[520px] h-56" viewBox="0 0 720 220" fill="none" role="img" aria-label="7-day failure risk trend rising from 18% to 100%">
+                <!-- Threshold Bands (y=20 is 100%, y=190 is 0%; height=170) -->
+                <!-- Critical band (>70%: y=20 to y=71) -->
+                <rect x="44" y="20" width="656" height="51" class="text-critical-bg" fill="currentColor"></rect>
+                <!-- Watch band (30%-70%: y=71 to y=139) -->
+                <rect x="44" y="71" width="656" height="68" class="text-watch-bg" fill="currentColor"></rect>
+                <!-- Healthy band (<30%: y=139 to y=190) -->
+                <rect x="44" y="139" width="656" height="51" class="text-healthy-bg" fill="currentColor"></rect>
+
+                <!-- Dashed Threshold Lines -->
+                <line x1="44" y1="71" x2="700" y2="71" class="text-critical" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 4"></line>
+                <line x1="44" y1="139" x2="700" y2="139" class="text-watch" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 4"></line>
+
+                <!-- Y-axis Labels -->
+                <text x="36" y="24" text-anchor="end" class="fill-current text-on-surface-muted font-label text-[11px]">100%</text>
+                <text x="36" y="75" text-anchor="end" class="fill-current text-critical font-label text-[11px]">70%</text>
+                <text x="36" y="143" text-anchor="end" class="fill-current text-watch font-label text-[11px]">30%</text>
+                <text x="36" y="193" text-anchor="end" class="fill-current text-on-surface-muted font-label text-[11px]">0%</text>
+
+                <!-- Risk Curve -->
+                <polyline points="56,162 162,155 268,144 374,118 480,82 586,44 688,20" class="text-ink" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></polyline>
+
+                <!-- Data Points -->
+                <circle cx="56" cy="162" r="4" class="text-healthy" fill="currentColor"></circle>
+                <circle cx="162" cy="155" r="4" class="text-healthy" fill="currentColor"></circle>
+                <circle cx="268" cy="144" r="4" class="text-healthy" fill="currentColor"></circle>
+                <circle cx="374" cy="118" r="4" class="text-watch" fill="currentColor"></circle>
+                <circle cx="480" cy="82" r="4" class="text-watch" fill="currentColor"></circle>
+                <circle cx="586" cy="44" r="4" class="text-critical" fill="currentColor"></circle>
+                <circle cx="688" cy="20" r="5" class="text-critical" fill="currentColor"></circle>
+
+                <!-- X-axis Dates -->
+                <text x="56" y="210" text-anchor="middle" class="fill-current text-on-surface-muted font-label text-[11px]">25 Nov</text>
+                <text x="162" y="210" text-anchor="middle" class="fill-current text-on-surface-muted font-label text-[11px]">26 Nov</text>
+                <text x="268" y="210" text-anchor="middle" class="fill-current text-on-surface-muted font-label text-[11px]">27 Nov</text>
+                <text x="374" y="210" text-anchor="middle" class="fill-current text-on-surface-muted font-label text-[11px]">28 Nov</text>
+                <text x="480" y="210" text-anchor="middle" class="fill-current text-on-surface-muted font-label text-[11px]">29 Nov</text>
+                <text x="586" y="210" text-anchor="middle" class="fill-current text-on-surface-muted font-label text-[11px]">30 Nov</text>
+                <text x="688" y="210" text-anchor="middle" class="fill-current text-on-surface font-label text-[11px]">01 Dec</text>
+              </svg>
+            </div>
+          </section>
+
+          <!-- "Sensors, last 48 h" (4 small multiples) -->
+          <section class="bg-surface border border-border rounded-lg p-lg flex flex-col gap-md">
+            <header class="flex flex-wrap items-center justify-between gap-sm">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Sensors, last 48 h</h2>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Dashed green line = normal level, shaded band = normal range</span>
+            </header>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+              <!-- Voltage V -->
+              <article class="p-md rounded-md bg-paper/50 border border-border flex flex-col gap-sm">
+                <div class="flex items-baseline justify-between gap-sm">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Voltage (V)</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-critical tabular-nums">193.7 V</span>
+                </div>
+                <svg class="w-full h-24" viewBox="0 0 280 88" fill="none" aria-label="Voltage 48h sensor chart">
+                  <rect x="0" y="34" width="280" height="28" class="text-healthy-bg" fill="currentColor"></rect>
+                  <line x1="0" y1="48" x2="280" y2="48" class="text-healthy" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"></line>
+                  <polyline points="4,50 40,46 76,49 112,42 148,36 184,28 220,18 256,14 276,12" class="text-critical" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+                </svg>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">Normal: 170.7 V (155–185 V)</span>
+              </article>
+
+              <!-- Rotation rpm -->
+              <article class="p-md rounded-md bg-paper/50 border border-border flex flex-col gap-sm">
+                <div class="flex items-baseline justify-between gap-sm">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Rotation (rpm)</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-watch-bg tabular-nums">398 rpm</span>
+                </div>
+                <svg class="w-full h-24" viewBox="0 0 280 88" fill="none" aria-label="Rotation 48h sensor chart">
+                  <rect x="0" y="24" width="280" height="26" class="text-healthy-bg" fill="currentColor"></rect>
+                  <line x1="0" y1="37" x2="280" y2="37" class="text-healthy" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"></line>
+                  <polyline points="4,36 40,38 76,35 112,40 148,46 184,54 220,58 256,64 276,66" class="text-watch" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+                </svg>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">Normal: 446 rpm (410–480 rpm)</span>
+              </article>
+
+              <!-- Pressure psi -->
+              <article class="p-md rounded-md bg-paper/50 border border-border flex flex-col gap-sm">
+                <div class="flex items-baseline justify-between gap-sm">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Pressure (psi)</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">101.2 psi</span>
+                </div>
+                <svg class="w-full h-24" viewBox="0 0 280 88" fill="none" aria-label="Pressure 48h sensor chart">
+                  <rect x="0" y="30" width="280" height="28" class="text-healthy-bg" fill="currentColor"></rect>
+                  <line x1="0" y1="44" x2="280" y2="44" class="text-healthy" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"></line>
+                  <polyline points="4,44 40,42 76,46 112,45 148,41 184,44 220,47 256,43 276,44" class="text-primary" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+                </svg>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">Normal: 100.8 psi (90–112 psi)</span>
+              </article>
+
+              <!-- Vibration mm/s -->
+              <article class="p-md rounded-md bg-paper/50 border border-border flex flex-col gap-sm">
+                <div class="flex items-baseline justify-between gap-sm">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Vibration (mm/s)</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-watch-bg tabular-nums">49.4 mm/s</span>
+                </div>
+                <svg class="w-full h-24" viewBox="0 0 280 88" fill="none" aria-label="Vibration 48h sensor chart">
+                  <rect x="0" y="38" width="280" height="26" class="text-healthy-bg" fill="currentColor"></rect>
+                  <line x1="0" y1="51" x2="280" y2="51" class="text-healthy" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"></line>
+                  <polyline points="4,52 40,50 76,48 112,46 148,42 184,36 220,30 256,24 276,20" class="text-watch" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+                </svg>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">Normal: 40.5 mm/s (32–46 mm/s)</span>
+              </article>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- Right 4 Columns: Open Work Order + Repair History + Team Know-how -->
+        <aside class="xl:col-span-4 flex flex-col gap-lg">
+
+          <!-- Open Work Order Card -->
+          <section class="bg-surface border border-border rounded-lg p-lg flex flex-col gap-md">
+            <header class="flex items-center justify-between gap-sm pb-sm border-b border-border">
+              <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Open work order</h2>
+              <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-critical-bg text-on-critical-bg">
+                <span class="material-symbols-outlined text-[14px] text-critical" aria-hidden="true">assignment_late</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Urgent</span>
+              </span>
+            </header>
+
+            <div class="flex flex-col gap-sm">
+              <div class="flex items-center justify-between gap-sm">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">WO-0009</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">In progress</span>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Inspect motor winding insulation resistance and 3-phase supply terminals.</p>
+              <div class="flex items-center justify-between gap-sm pt-xs text-on-surface-muted">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm">Assignee: <strong class="font-semibold text-on-surface">Tariq Mahmood</strong></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">Due 08:00</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Repair History Timeline -->
+          <section class="bg-surface border border-border rounded-lg p-lg flex flex-col gap-md">
+            <header class="flex items-center justify-between gap-sm pb-sm border-b border-border">
+              <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Repair history</h2>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Last 90 days</span>
+            </header>
+
+            <ul class="flex flex-col gap-md">
+              <li class="flex items-start gap-sm">
+                <span class="w-3 h-3 rounded-full bg-watch mt-1.5 shrink-0" aria-hidden="true"></span>
+                <div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">30 Nov 2015 · Error code E-03 (over-voltage)</p>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Triggered twice during Shift B startup</span>
+                </div>
+              </li>
+              <li class="flex items-start gap-sm">
+                <span class="w-3 h-3 rounded-full bg-critical mt-1.5 shrink-0" aria-hidden="true"></span>
+                <div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">02 Nov 2015 · comp1 failed and was replaced</p>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Unplanned 4.5 h stop · Spinning Line 2</span>
+                </div>
+              </li>
+              <li class="flex items-start gap-sm">
+                <span class="w-3 h-3 rounded-full bg-outline mt-1.5 shrink-0" aria-hidden="true"></span>
+                <div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">14 Oct 2015 · Scheduled comp4 replacement</p>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Preventive maintenance · Shift A</span>
+                </div>
+              </li>
+              <li class="flex items-start gap-sm">
+                <span class="w-3 h-3 rounded-full bg-watch mt-1.5 shrink-0" aria-hidden="true"></span>
+                <div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">28 Sep 2015 · Error code E-01 (supply dip)</p>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Cleared after busbar tightening</span>
+                </div>
+              </li>
+            </ul>
+          </section>
+
+          <!-- Team Know-how Card -->
+          <section class="bg-surface border border-border rounded-lg p-lg flex flex-col gap-md">
+            <header class="flex items-center justify-between gap-sm pb-sm border-b border-border">
+              <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Team know-how</h2>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Motor winding</span>
+            </header>
+
+            <div class="flex flex-col gap-md">
+              <article class="p-sm rounded-md bg-paper/60 border border-border flex flex-col gap-xs">
+                <div class="flex items-center justify-between gap-sm">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Tariq Mahmood</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">04 Nov 2015</span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted"><strong class="text-on-surface font-medium">Cause:</strong> Loose terminal lug on Phase B caused voltage imbalance.</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted"><strong class="text-on-surface font-medium">Fix:</strong> Re-crimped lug, torqued to 18 Nm, verified megger reading &gt;200 MΩ.</p>
+              </article>
+
+              <article class="p-sm rounded-md bg-paper/60 border border-border flex flex-col gap-xs">
+                <div class="flex items-center justify-between gap-sm">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Bilal Ahmed</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">19 Aug 2015</span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted"><strong class="text-on-surface font-medium">Cause:</strong> Cotton lint buildup blocked cooling fan shroud.</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted"><strong class="text-on-surface font-medium">Fix:</strong> Vacuumed cowl and added weekly air-blow check to Shift C list.</p>
+              </article>
+            </div>
+          </section>
+
+        </aside>
+      </div>
+
+    </main>
+
+    <!-- Mobile Bottom Tab Bar -->
+    <nav aria-label="Mobile navigation" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-surface border-t border-border">
+      <div class="grid grid-cols-5">
+        <a href="../plant-health/PlantHealthDashboard.html" aria-current="page" class="flex flex-col items-center justify-center gap-xs py-sm text-primary bg-primary-soft/50">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Dashboard</span>
+        </a>
+        <a href="#assistant" class="flex flex-col items-center justify-center gap-xs py-sm text-on-surface-muted">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">auto_awesome</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Assistant</span>
+        </a>
+        <a href="#work-orders" class="flex flex-col items-center justify-center gap-xs py-sm text-on-surface-muted">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">assignment</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Orders</span>
+        </a>
+        <a href="#reports" class="flex flex-col items-center justify-center gap-xs py-sm text-on-surface-muted">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bar_chart</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Reports</span>
+        </a>
+        <a href="#live-test" class="flex flex-col items-center justify-center gap-xs py-sm text-on-surface-muted">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">sensors</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Live</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      var clockEl = document.getElementById('plant-clock-display');
+      var baseDate = new Date(Date.UTC(2015, 11, 1, 6, 0, 0));
+      var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+      function renderClock() {
+        var d = String(baseDate.getUTCDate()).padStart(2, '0');
+        var m = months[baseDate.getUTCMonth()];
+        var y = baseDate.getUTCFullYear();
+        var hh = String(baseDate.getUTCHours()).padStart(2, '0');
+        var mm = String(baseDate.getUTCMinutes()).padStart(2, '0');
+        clockEl.textContent = d + ' ' + m + ' ' + y + ', ' + hh + ':' + mm;
+      }
+
+      document.querySelectorAll('[data-clock-step]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var hrs = parseInt(btn.getAttribute('data-clock-step'), 10);
+          baseDate = new Date(baseDate.getTime() + hrs * 3600000);
+          renderClock();
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
