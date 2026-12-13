@@ -66,7 +66,7 @@ export function ReportsPage() {
         <Card title="Compared with" action="F1 score on the held-out test set">
           <div className="flex flex-col gap-5">
             <Bar label="UstadAI (model + sensor guardrails)" value={r.binary.f1} tone="bg-brand" detail={`Precision ${r.binary.precision.toFixed(3)} · Recall ${r.binary.recall.toFixed(3)}`} />
-            <Bar label="XGBoost only" value={r.model_only.f1} tone="bg-ink" detail={`Precision ${r.model_only.precision.toFixed(3)} · Recall ${r.model_only.recall.toFixed(3)}`} />
+            <Bar label="XGBoost only" value={r.model_only.f1} tone="bg-[#1F3A34] dark:bg-slate-400" detail={`Precision ${r.model_only.precision.toFixed(3)} · Recall ${r.model_only.recall.toFixed(3)}`} />
             <Bar label={`Baseline: ${r.baseline.name}`} value={r.baseline.f1} tone="bg-outline" detail={`Precision ${r.baseline.precision.toFixed(3)} · Recall ${r.baseline.recall.toFixed(3)}`} />
             <p className="text-xs text-muted">The guardrails trade a little precision so that brand-new sensor rows with no error history are still flagged.</p>
           </div>

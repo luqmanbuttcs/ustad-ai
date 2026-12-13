@@ -297,7 +297,7 @@ export function AssistantPage() {
 
   return (
     <div className="mx-auto flex h-[calc(100dvh-9rem-env(safe-area-inset-bottom))] max-w-5xl flex-col gap-3 sm:h-[calc(100dvh-10.5rem)] lg:h-[calc(100dvh-8.5rem)]">
-      <div className="lift flex items-center gap-2 rounded-2xl border border-line/80 bg-white px-3 py-2 sm:flex-wrap md:gap-3 md:px-5 md:py-3">
+      <div className="lift flex items-center gap-2 rounded-2xl border border-line/80 bg-card px-3 py-2 sm:flex-wrap md:gap-3 md:px-5 md:py-3">
         <div className="mr-1 md:mr-2">
           <h1 className="whitespace-nowrap font-display text-base font-bold text-ink sm:text-lg md:text-2xl">
             Ask Ustad <span className="urdu text-base font-normal text-brand" lang="ur">استاد</span>
@@ -314,7 +314,7 @@ export function AssistantPage() {
             <option value="">Not sure / general</option>
             {machines.data?.map((m) => (
               <option key={m.id} value={m.id}>
-                {m.display_name} {m.status === 'red' ? '🔴' : m.status === 'yellow' ? '🟡' : ''}
+                {m.display_name}{m.status === 'red' ? ' · critical' : m.status === 'yellow' ? ' · watch' : ''}
               </option>
             ))}
           </select>
@@ -334,7 +334,7 @@ export function AssistantPage() {
               <span className="btn-brand grid size-10 shrink-0 place-items-center rounded-2xl text-white">
                 <Sparkles size={20} aria-hidden />
               </span>
-              <div className="lift min-w-0 rounded-2xl rounded-tl-md border border-line/80 bg-white px-4 py-3">
+              <div className="lift min-w-0 rounded-2xl rounded-tl-md border border-line/80 bg-card px-4 py-3">
                 <p className="urdu text-lg leading-relaxed text-ink" lang="ur" dir="rtl">السلام علیکم! میں استاد ہوں۔</p>
                 <p className="mt-1 text-sm text-ink">Tell me what the machine is doing. Type, speak in Urdu, or send a photo of the part.</p>
                 <p className="mt-1 text-xs text-muted">I answer from the manuals, with page numbers, and from your team's past fixes.</p>
@@ -344,7 +344,7 @@ export function AssistantPage() {
               <p className="mb-2 px-1 text-[11px] font-bold tracking-wider text-muted uppercase">Try one</p>
               <div className="no-scrollbar -mx-3 flex gap-2 overflow-x-auto px-3 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
                 {CHIPS.map((c) => (
-                  <button key={c} type="button" onClick={() => send(c)} dir="auto" className={cn('min-h-10 shrink-0 rounded-full border border-line bg-white px-4 text-[13px] font-semibold whitespace-nowrap text-ink shadow-sm hover:border-brand hover:bg-brand-soft active:scale-[0.98]', isUrduScript(c) && 'urdu text-sm font-normal')}>
+                  <button key={c} type="button" onClick={() => send(c)} dir="auto" className={cn('min-h-10 shrink-0 rounded-full border border-line bg-card px-4 text-[13px] font-semibold whitespace-nowrap text-ink shadow-sm hover:border-brand hover:bg-brand-soft active:scale-[0.98]', isUrduScript(c) && 'urdu text-sm font-normal')}>
                     {c}
                   </button>
                 ))}
@@ -360,7 +360,7 @@ export function AssistantPage() {
                 {m.text && <Bubble text={m.text} mine />}
               </div>
             ) : m.role === 'bot' ? (
-              <div key={i} className="lift flex max-w-[96%] flex-col gap-3 rounded-2xl rounded-bl-md border border-line/80 bg-white p-4 text-[15px] md:max-w-[70%] md:p-5">
+              <div key={i} className="lift flex max-w-[96%] flex-col gap-3 rounded-2xl rounded-bl-md border border-line/80 bg-card p-4 text-[15px] md:max-w-[70%] md:p-5">
                 {m.vision && <VisionCard v={m.vision} />}
                 <BotAnswer r={m.res} onCite={setCite} autoplay={m.autoplay} />
               </div>
@@ -371,7 +371,7 @@ export function AssistantPage() {
             ),
           )}
           {busy && (
-            <div className="flex w-fit items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-sm font-medium text-muted">
+            <div className="flex w-fit items-center gap-2 rounded-full border border-line bg-card px-4 py-2 text-sm font-medium text-muted">
               {photo.isPending ? <Camera size={16} className="text-brand" aria-hidden /> : <Loader2 size={16} className="animate-spin text-brand" aria-hidden />}
               {photo.isPending ? 'Ustad photo dekh raha hai…' : 'Ustad soch raha hai…'}
             </div>
@@ -380,7 +380,7 @@ export function AssistantPage() {
         </div>
       </div>
 
-      <form onSubmit={onSubmit} className="flex flex-wrap items-end gap-2 rounded-3xl sm:flex-nowrap border border-line bg-white p-2 shadow-[0_8px_24px_-4px_rgb(16_35_31/0.12)]">
+      <form onSubmit={onSubmit} className="flex flex-wrap items-end gap-2 rounded-3xl sm:flex-nowrap border border-line bg-card p-2 shadow-[0_8px_24px_-4px_rgb(16_35_31/0.12)]">
         <label className="basis-full sm:flex-1 sm:basis-0">
           <span className="sr-only">Your question</span>
           <textarea
@@ -391,7 +391,7 @@ export function AssistantPage() {
             maxLength={1000}
             dir="auto"
             placeholder={voice.state === 'recording' ? 'Listening… tap ■ when done' : 'Likhein ya bolain…'}
-            className={cn('max-h-40 min-h-12 w-full resize-none rounded-xl border border-line bg-paper px-3 py-3 text-[15px] focus:bg-white', isUrduScript(text) && 'urdu')}
+            className={cn('max-h-40 min-h-12 w-full resize-none rounded-xl border border-line bg-paper px-3 py-3 text-[15px] focus:bg-card', isUrduScript(text) && 'urdu')}
           />
         </label>
         <div className="flex w-full items-center gap-2 sm:contents">

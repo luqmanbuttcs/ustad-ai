@@ -147,7 +147,7 @@ function KnowHow() {
       {fixes.data && fixes.data.length === 0 && <EmptyState>No fixes match. Try another word.</EmptyState>}
       <ul className="flex flex-col gap-2">
         {fixes.data?.map((f) => (
-          <li key={f.code} className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3">
+          <li key={f.code} className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-card px-4 py-3">
             <p className="flex flex-wrap items-center gap-x-2 text-sm">
               <span className="font-mono font-semibold">{f.code}</span>
               <Link to={`/machines/${f.machine_id}`} className="font-semibold text-brand hover:underline">
@@ -184,7 +184,7 @@ function WorkOrderRow({ wo }: { wo: WorkOrder }) {
     onError: (e: Error) => toast.error(e.message),
   })
   return (
-    <li className={cn('rounded-xl border border-line bg-white', wo.priority === 'P1' && wo.status !== 'done' && 'border-l-4 border-l-crit')}>
+    <li className={cn('rounded-xl border border-line bg-card', wo.priority === 'P1' && wo.status !== 'done' && 'border-l-4 border-l-crit')}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 pt-4 sm:px-5">
         <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold', PRIORITY_STYLE[wo.priority])}>
           {wo.priority === 'P1' && <AlertCircle size={14} aria-hidden />} {wo.priority}
@@ -213,7 +213,7 @@ function WorkOrderRow({ wo }: { wo: WorkOrder }) {
               value={wo.assignee_id ?? ''}
               disabled={wo.status === 'done' || upd.isPending}
               onChange={(e) => upd.mutate({ assignee_id: Number(e.target.value) })}
-              className="min-h-10 min-w-0 flex-1 rounded-lg border border-line bg-white px-3 text-sm text-ink"
+              className="min-h-10 min-w-0 flex-1 rounded-lg border border-line bg-card px-3 text-sm text-ink"
             >
               {wo.assignee_id == null && <option value="">Unassigned</option>}
               {techs.data?.map((t) => (
@@ -263,7 +263,7 @@ function WorkOrderRow({ wo }: { wo: WorkOrder }) {
         {wo.citations.length > 0 && (
           <ul className="mt-3 flex flex-col gap-2 pb-2">
             {wo.citations.map((c) => (
-              <li key={`${c.manual}-${c.page}`} className="rounded-xl border border-line bg-white p-3">
+              <li key={`${c.manual}-${c.page}`} className="rounded-xl border border-line bg-card p-3">
                 <p className="flex items-center gap-1 text-xs font-semibold text-brand">
                   <BookOpen size={13} aria-hidden /> {c.manual} · page {c.page}
                 </p>

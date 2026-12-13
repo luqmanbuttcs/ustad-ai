@@ -66,7 +66,7 @@ function PlantHero({ machines, counts }: { machines: MachineSummary[]; counts: R
   let off = 0
   const sorted = [...machines].sort((a, b) => a.id - b.id)
   return (
-    <section className="rise relative overflow-hidden rounded-2xl bg-ink text-white">
+    <section className="rise relative overflow-hidden rounded-2xl bg-[#0E1F1B] text-white ring-1 ring-white/5">
       <div className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] [background-size:28px_28px]" aria-hidden />
       <div className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-brand/40 blur-3xl" aria-hidden />
       <div className="relative grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-3 gap-y-4 p-4 sm:p-5 md:items-center md:gap-5 md:p-7">
@@ -126,7 +126,7 @@ function MachineCard({ m, pulse, i }: { m: MachineSummary; pulse: boolean; i: nu
       to={`/machines/${m.id}`}
       viewTransition
       className={cn(
-        'rise lift flex min-w-0 flex-col gap-2.5 rounded-2xl border bg-white p-3.5 sm:gap-3 sm:p-4 transition duration-300 ease-[var(--ease-out)] hover:-translate-y-0.5 hover:shadow-[0_8px_24px_-4px_rgb(16_35_31/0.12)]',
+        'rise lift flex min-w-0 flex-col gap-2.5 rounded-2xl border bg-card p-3.5 sm:gap-3 sm:p-4 transition duration-300 ease-[var(--ease-out)] hover:-translate-y-0.5 hover:shadow-[0_8px_24px_-4px_rgb(16_35_31/0.12)]',
         meta.ring,
         pulse && m.status === 'red' && 'pulse-once',
       )}
@@ -169,7 +169,7 @@ function HealthyTile({ m }: { m: MachineSummary }) {
   return (
     <Link
       to={`/machines/${m.id}`}
-      className="flex items-center justify-between gap-2 rounded-lg border border-line bg-white px-3 py-2 hover:border-brand"
+      className="flex items-center justify-between gap-2 rounded-lg border border-line bg-card px-3 py-2 hover:border-brand"
       aria-label={`${m.display_name}, Healthy, risk ${pct(m.risk)}`}
     >
       <span className="font-display text-sm font-semibold text-ink">{m.display_name}</span>
@@ -260,7 +260,7 @@ function IncidentBanner({ machines }: { machines: MachineSummary[] }) {
     <section
       key={incident.at}
       role="alert"
-      className="drop-in relative overflow-hidden rounded-2xl border border-crit/30 bg-white"
+      className="drop-in relative overflow-hidden rounded-2xl border border-crit/30 bg-card"
     >
       <div className="absolute inset-y-0 left-0 w-1.5 bg-crit" aria-hidden />
       <div className="flex flex-wrap items-center gap-3 p-4 pl-5 md:gap-4 md:p-5 md:pl-7">
@@ -315,7 +315,7 @@ function HealthyGroup({ healthy, open: forced }: { healthy: MachineSummary[]; op
         type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={show}
-        className="flex items-center gap-3 rounded-xl border border-line bg-white px-4 py-3 text-left hover:border-brand"
+        className="flex items-center gap-3 rounded-xl border border-line bg-card px-4 py-3 text-left hover:border-brand"
       >
         <CheckCircle2 size={20} className="shrink-0 text-ok" aria-hidden />
         <span className="flex-1">
@@ -399,11 +399,11 @@ export function DashboardPage() {
         />
       </div>
 
-      <div className="flex flex-col gap-2 rounded-xl border border-line bg-white p-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:p-3">
+      <div className="flex flex-col gap-2 rounded-xl border border-line bg-card p-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:p-3">
         <label className="relative min-w-0 flex-1 sm:min-w-52 md:max-w-64">
           <span className="sr-only">Search machine</span>
           <Search size={18} className="absolute top-1/2 left-3 -translate-y-1/2 text-outline" aria-hidden />
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search machine" className="min-h-10 w-full rounded-lg border border-line bg-white pr-3 pl-10 text-sm" />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search machine" className="min-h-10 w-full rounded-lg border border-line bg-card pr-3 pl-10 text-sm" />
         </label>
         <div className="no-scrollbar relative -mx-2.5 flex items-center gap-1.5 overflow-x-auto px-2.5 sm:contents">
         <div className="flex shrink-0 gap-1.5 sm:flex-wrap" role="group" aria-label="Filter by status">
@@ -415,7 +415,7 @@ export function DashboardPage() {
               onClick={() => setStatus(f.key)}
               className={cn(
                 'inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-sm font-medium',
-                status === f.key ? 'border-brand bg-brand-soft text-brand-dark' : 'border-line bg-white text-ink hover:bg-paper',
+                status === f.key ? 'border-brand bg-brand-soft text-brand-dark' : 'border-line bg-card text-ink hover:bg-paper',
               )}
             >
               {f.icon && <f.icon size={16} className={f.color} aria-hidden />} {f.label}
@@ -424,7 +424,7 @@ export function DashboardPage() {
         </div>
         <label className="shrink-0">
           <span className="sr-only">Production line</span>
-          <select value={line} onChange={(e) => setLine(e.target.value)} className="min-h-10 rounded-lg border border-line bg-white px-3 text-sm">
+          <select value={line} onChange={(e) => setLine(e.target.value)} className="min-h-10 rounded-lg border border-line bg-card px-3 text-sm">
             {LINES.map((l) => (
               <option key={l}>{l}</option>
             ))}

@@ -20,7 +20,7 @@ export function StatusBadge({ status, size = 'sm', label }: { status: Status; si
 
 export function Card({ children, className, title, action }: { children: ReactNode; className?: string; title?: ReactNode; action?: ReactNode }) {
   return (
-    <section className={cn('rise lift min-w-0 rounded-2xl border border-line/80 bg-white p-4 sm:p-5', className)}>
+    <section className={cn('rise lift min-w-0 rounded-2xl border border-line/80 bg-card p-4 sm:p-5', className)}>
       {(title || action) && (
         <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-line pb-3">
           {title && <h2 className="font-display text-lg font-semibold text-ink">{title}</h2>}
@@ -73,7 +73,7 @@ export function Kpi({
 }) {
   const color = { crit: 'text-crit', warn: 'text-warn', ok: 'text-ok', brand: 'text-brand' }[tone ?? 'brand']
   return (
-    <div className="rise lift flex h-full min-w-0 flex-col gap-1.5 rounded-2xl border border-line/80 bg-white p-3 sm:gap-2 sm:p-4">
+    <div className="rise lift flex h-full min-w-0 flex-col gap-1.5 rounded-2xl border border-line/80 bg-card p-3 sm:gap-2 sm:p-4">
       <div className="flex items-start justify-between gap-2">
         <p className="min-w-0 text-[13px] leading-tight font-medium text-muted sm:text-sm">{label}</p>
         <span className={cn(compact && 'hidden sm:inline-flex')}>{badge ?? (icon && <span className="text-brand">{icon}</span>)}</span>
@@ -117,7 +117,7 @@ export function Button({
       className={cn(
         'inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl px-4 text-sm font-semibold transition duration-150 disabled:cursor-not-allowed disabled:opacity-50',
         variant === 'primary' && 'btn-brand text-white active:scale-[0.98]',
-        variant === 'secondary' && 'border border-line bg-white text-ink hover:bg-paper',
+        variant === 'secondary' && 'border border-line bg-card text-ink hover:bg-paper',
         variant === 'ghost' && 'text-muted hover:bg-surface-subtle',
         className,
       )}
@@ -148,7 +148,7 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
 }
 
 export function EmptyState({ children }: { children: ReactNode }) {
-  return <div className="rounded-xl border border-dashed border-slate-300 bg-white/60 p-8 text-center text-sm text-muted">{children}</div>
+  return <div className="rounded-xl border border-dashed border-slate-300 bg-card/60 p-8 text-center text-sm text-muted">{children}</div>
 }
 
 /** Segmented tabs (pill group). */
@@ -162,7 +162,7 @@ export function Tabs<T extends string>({ tabs, value, onChange, label }: { tabs:
           type="button"
           aria-selected={value === t.key}
           onClick={() => onChange(t.key)}
-          className={cn('flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-semibold transition-colors sm:px-4', value === t.key ? 'bg-white text-ink shadow-sm' : 'text-muted hover:text-ink')}
+          className={cn('flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-semibold transition-colors sm:px-4', value === t.key ? 'bg-card text-ink shadow-sm' : 'text-muted hover:text-ink')}
         >
           {t.label}
         </button>

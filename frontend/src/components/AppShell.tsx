@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { BarChart3, BriefcaseBusiness, ChevronsUpDown, ClipboardCheck, ClipboardList, Clock3, HardHat, LayoutDashboard, Radio, Sparkles, Wrench } from 'lucide-react'
+import { AlertCircle, BarChart3, BriefcaseBusiness, ChevronsUpDown, ClipboardCheck, ClipboardList, Clock3, HardHat, LayoutDashboard, Moon, Radio, Sparkles, Sun, Wrench } from 'lucide-react'
 import { advanceSim, getSim } from '../api'
 import { ROLE_HOME, useApp, type Role } from '../store'
 import { cn, fmtTime } from '../lib/utils'
@@ -25,13 +25,13 @@ const ROLES: { key: Role; label: string; icon: typeof HardHat; tint: string }[] 
 function RolePicker({ role, onChange }: { role: Role; onChange: (r: Role) => void }) {
   const cur = ROLES.find((r) => r.key === role) ?? ROLES[1]
   return (
-    <label className="group relative flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-white py-1 pr-2 pl-1 shadow-sm transition hover:border-brand/40 focus-within:ring-2 focus-within:ring-brand md:min-h-10 md:pr-2.5">
+    <label className="group relative flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-card py-1 pr-2 pl-1 shadow-sm transition hover:border-brand/40 focus-within:ring-2 focus-within:ring-brand md:min-h-10 md:pr-2.5">
       <span className={cn('grid size-7 place-items-center rounded-full', cur.tint)} aria-hidden>
         <cur.icon size={15} />
       </span>
       <span className="flex flex-col leading-none">
         <span className="hidden text-[9px] font-bold tracking-wider text-muted uppercase md:block">Viewing as</span>
-        <span className="text-[13px] font-semibold text-ink">{cur.label}</span>
+        <span className="text-[13px] font-semibold text-ink max-[339px]:sr-only">{cur.label}</span>
       </span>
       <ChevronsUpDown size={14} className="text-muted group-hover:text-ink" aria-hidden />
       <select
@@ -45,6 +45,22 @@ function RolePicker({ role, onChange }: { role: Role; onChange: (r: Role) => voi
         ))}
       </select>
     </label>
+  )
+}
+
+function ThemeToggle() {
+  const { theme, setTheme } = useApp()
+  const dark = theme === 'dark'
+  return (
+    <button
+      type="button"
+      onClick={() => setTheme(dark ? 'light' : 'dark')}
+      aria-label={dark ? 'Switch to light theme' : 'Switch to dark control-room theme'}
+      title={dark ? 'Light theme' : 'Control-room (dark) theme'}
+      className="grid size-9 shrink-0 place-items-center rounded-full border border-line bg-card text-ink shadow-sm transition hover:border-brand/40 active:scale-95 md:size-10"
+    >
+      {dark ? <Sun size={17} aria-hidden /> : <Moon size={17} aria-hidden />}
+    </button>
   )
 }
 
@@ -69,10 +85,11 @@ function SimClock({ mobile = false }: { mobile?: boolean }) {
             return { id: c.machine_id, wo: wo?.code ?? null, assignee: wo?.assignee ?? null }
           }),
         })
-      if (reds.length) toast.error(`🔴 ${reds.map((c) => `M-${String(c.machine_id).padStart(3, '0')}`).join(', ')} turned critical`)
+      if (reds.length) toast.error(`${reds.map((c) => `M-${String(c.machine_id).padStart(3, '0')}`).join(', ')} turned critical`, { icon: <AlertCircle size={18} /> })
       if (r.work_orders_created.length)
-        toast.info(`🛠 ${r.work_orders_created.map((w) => `${w.code} → ${w.assignee ?? 'unassigned'}`).join(', ')}`, {
-          description: r.alerts_sent.some((a) => a.channel === 'email' && a.delivered) ? 'Email alert sent' : undefined,
+        toast.info(`${r.work_orders_created.map((w) => `${w.code} → ${w.assignee ?? 'unassigned'}`).join(', ')}`, {
+          icon: <ClipboardList size={18} />,
+          description: r.alerts_sent.some((a) => a.channel === 'email' && a.delivered) ? 'Email alert sent' : 'Work order raised automatically',
         })
       if (!reds.length) toast.success(`Clock moved to ${fmtTime(r.sim_now)}. ${r.changed.length} status changes.`)
     },
@@ -93,7 +110,7 @@ function SimClock({ mobile = false }: { mobile?: boolean }) {
           type="button"
           disabled={adv.isPending}
           onClick={() => adv.mutate(h)}
-          className={cn('rounded-full bg-white font-semibold text-ink shadow-sm hover:bg-brand-soft active:scale-95 disabled:opacity-50', mobile ? 'min-h-9 shrink-0 px-2 text-[13px] min-[340px]:px-2.5 min-[360px]:px-3.5' : 'min-h-8 px-2.5')}
+          className={cn('rounded-full bg-card font-semibold text-ink shadow-sm hover:bg-brand-soft active:scale-95 disabled:opacity-50', mobile ? 'min-h-9 shrink-0 px-2 text-[13px] min-[340px]:px-2.5 min-[360px]:px-3.5' : 'min-h-8 px-2.5')}
           aria-label={`Advance simulated clock by ${h} hours`}
         >
           +{h}h
@@ -104,7 +121,7 @@ function SimClock({ mobile = false }: { mobile?: boolean }) {
 }
 
 export function AppShell() {
-  const { role, setRole } = useApp()
+  const { role, setRole, theme } = useApp()
   const navigate = useNavigate()
   const loc = useLocation()
   const items = NAV.filter((n) => n.roles.includes(role))
@@ -112,6 +129,11 @@ export function AppShell() {
   useEffect(() => {
     document.title = 'UstadAI'
   }, [loc.pathname])
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0A1513' : '#F5F3EC')
+  }, [theme])
 
   return (
     <div className="min-h-dvh pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">
@@ -141,6 +163,7 @@ export function AppShell() {
           </nav>
           <div className="ml-auto flex min-w-0 flex-wrap items-center gap-2">
             <SimClock />
+            <ThemeToggle />
             <RolePicker
               role={role}
               onChange={(r) => {
@@ -155,7 +178,7 @@ export function AppShell() {
       <main className="mx-auto max-w-[1400px] px-3 py-4 min-[360px]:px-4 sm:py-6 md:px-6">
         <div className="page"><Outlet /></div>
       </main>
-      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 flex justify-around border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
+      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 flex justify-around border-t border-line bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
         {items.map((n) => (
           <NavLink
             key={n.to}

@@ -24,7 +24,7 @@ function Results({ r }: { r: TelemetryResult }) {
   const notes = r.fixed.length + r.rejected.length
   return (
     <div className={cn('grid gap-5', notes > 0 && 'xl:grid-cols-[1fr_380px]')}>
-      <section className="overflow-hidden rounded-xl border border-line bg-white">
+      <section className="overflow-hidden rounded-xl border border-line bg-card">
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
           <h2 className="font-display text-lg font-semibold text-ink">Scored machines ({r.results.length})</h2>
           <span className="text-xs font-semibold text-muted">{r.accepted} row(s) accepted</span>
@@ -142,7 +142,7 @@ export function LiveTestPage() {
         title="Live test: score new sensor rows"
         subtitle="Upload a CSV batch or test a single reading. Rows are scored at once; a critical machine triggers the same work order and alert flow as the live plant."
       />
-      <section className="flex flex-col gap-5 rounded-xl border border-line bg-white p-5">
+      <section className="flex flex-col gap-5 rounded-xl border border-line bg-card p-5">
         <Tabs
           label="Input type"
           value={tab}
@@ -199,7 +199,7 @@ export function LiveTestPage() {
                   step={f.step}
                   defaultValue={f.def}
                   required
-                  className="min-h-11 rounded-lg border border-line bg-paper px-3 font-normal tabular focus:bg-white user-invalid:border-crit"
+                  className="min-h-11 rounded-lg border border-line bg-paper px-3 font-normal tabular focus:bg-card user-invalid:border-crit"
                 />
               </label>
             ))}

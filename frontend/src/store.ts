@@ -11,7 +11,11 @@ export const ROLE_HOME: Record<Role, string> = {
 
 export interface Incident { at: string; machines: { id: number; wo: string | null; assignee: string | null }[]; alerted: string[] }
 
+export type Theme = 'light' | 'dark'
+
 interface AppState {
+  theme: Theme
+  setTheme: (t: Theme) => void
   role: Role
   setRole: (r: Role) => void
   justChanged: number[] // machine ids that changed status on the last clock advance
@@ -23,6 +27,8 @@ interface AppState {
 export const useApp = create<AppState>()(
   persist(
     (set) => ({
+      theme: typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
+      setTheme: (theme) => set({ theme }),
       role: 'supervisor',
       setRole: (role) => set({ role }),
       justChanged: [],
@@ -30,6 +36,6 @@ export const useApp = create<AppState>()(
       incident: null,
       setIncident: (incident) => set({ incident }),
     }),
-    { name: 'ustad-app', partialize: (s) => ({ role: s.role }) },
+    { name: 'ustad-app', partialize: (s) => ({ role: s.role, theme: s.theme }) },
   ),
 )

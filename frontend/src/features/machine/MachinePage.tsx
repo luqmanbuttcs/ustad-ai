@@ -5,6 +5,7 @@ import { CartesianGrid, Line, LineChart, ReferenceArea, ReferenceLine, Responsiv
 import { getHealth, getMachine, getRiskHistory, getTelemetry, listKnowledge, listWorkOrders } from '../../api'
 import type { Reason, TelemetryPoint } from '../../api/types'
 import { Card, EmptyState, ErrorState, Skeleton, StatusBadge } from '../../components/ui'
+import { useApp } from '../../store'
 import { cn, fmtDate, fmtTime, pct, SENSOR_LABELS, STATUS_META } from '../../lib/utils'
 
 // Axis ticks on round hours: a date at midnight, the hour otherwise, so no label repeats.
@@ -112,6 +113,8 @@ export function MachinePage() {
   // Bands come from the served model's tuned thresholds, so the chart matches the status badges.
   const ty = health.data?.thresholds?.yellow ?? 0.22
   const tr = health.data?.thresholds?.red ?? 0.45
+  const dark = useApp((st) => st.theme) === 'dark'
+  const C = dark ? { grid: '#243D37', axis: '#8AA39D', line: '#E6EFEC' } : { grid: '#E1DDD1', axis: '#586A66', line: '#10231F' }
   const axis = axisTicks(risk.data?.map((p) => p.ts) ?? [])
   const wos = useQuery({ queryKey: ['work-orders', 'machine', id], queryFn: () => listWorkOrders({ machine_id: id }) })
   const know = useQuery({ queryKey: ['knowledge', ''], queryFn: () => listKnowledge('') })
@@ -126,7 +129,7 @@ export function MachinePage() {
   return (
     <div className="flex flex-col gap-4 pb-16 sm:gap-5 sm:pb-0">
       {/* Phones: a sticky action bar above the bottom nav keeps risk and Ask Ustad in reach while scrolling. */}
-      <div className="fixed inset-x-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-10 flex items-center gap-3 border-t border-line bg-white/95 px-4 py-2 backdrop-blur sm:hidden">
+      <div className="fixed inset-x-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-10 flex items-center gap-3 border-t border-line bg-card/95 px-4 py-2 backdrop-blur sm:hidden">
         <span className={cn('size-2.5 shrink-0 rounded-full', meta.bar)} aria-hidden />
         <p className="min-w-0 flex-1 truncate text-sm">
           <b className="font-display text-ink">{d.display_name}</b> <span className={cn('kpi', meta.text)}>{pct(d.risk)}</span>
@@ -136,7 +139,7 @@ export function MachinePage() {
           <Sparkles size={16} aria-hidden /> <span className="hidden min-[340px]:inline">Ask Ustad</span>
         </Link>
       </div>
-      <section className={cn('rise flex flex-wrap items-center gap-4 rounded-xl border bg-white p-4 sm:p-5', d.status === 'red' ? 'border-line border-l-4 border-l-crit' : 'border-line')}>
+      <section className={cn('rise flex flex-wrap items-center gap-4 rounded-xl border bg-card p-4 sm:p-5', d.status === 'red' ? 'border-line border-l-4 border-l-crit' : 'border-line')}>
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <Link to="/" viewTransition className="inline-flex min-h-10 items-center gap-1.5 self-start text-sm font-semibold text-brand hover:underline">
             <ArrowLeft size={16} aria-hidden /> Back to Dashboard
@@ -178,16 +181,16 @@ export function MachinePage() {
               <div className="h-56" aria-label={`Risk now ${pct(d.risk)}`}>
                 <ResponsiveContainer>
                   <LineChart data={risk.data} margin={{ left: 0, right: 12, top: 8 }}>
-                    <CartesianGrid stroke="#E1DDD1" vertical={false} />
+                    <CartesianGrid stroke={C.grid} vertical={false} />
                     <ReferenceArea y1={0} y2={ty} fill="#2E7D32" fillOpacity={0.07} />
                     <ReferenceArea y1={ty} y2={tr} fill="#F2A93B" fillOpacity={0.1} />
                     <ReferenceArea y1={tr} y2={1} fill="#C2362B" fillOpacity={0.07} />
                     <ReferenceLine y={tr} stroke="#C2362B" strokeDasharray="5 5" />
                     <ReferenceLine y={ty} stroke="#9A5B00" strokeDasharray="5 5" />
-                    <XAxis dataKey="ts" ticks={axis.ticks} tickFormatter={axis.label} interval="preserveStartEnd" minTickGap={24} fontSize={12} stroke="#586A66" />
-                    <YAxis domain={[0, 1]} ticks={[0, ty, tr, 1]} tickFormatter={(v) => pct(v)} fontSize={12} width={44} stroke="#586A66" />
+                    <XAxis dataKey="ts" ticks={axis.ticks} tickFormatter={axis.label} interval="preserveStartEnd" minTickGap={24} fontSize={12} stroke={C.axis} />
+                    <YAxis domain={[0, 1]} ticks={[0, ty, tr, 1]} tickFormatter={(v) => pct(v)} fontSize={12} width={44} stroke={C.axis} />
                     <Tooltip labelFormatter={(v) => fmtTime(String(v))} formatter={(v) => [pct(Number(v)), 'Risk']} />
-                    <Line type="monotone" dataKey="risk" stroke="#10231F" dot={false} strokeWidth={2.5} isAnimationActive={false} />
+                    <Line type="monotone" dataKey="risk" stroke={C.line} dot={false} strokeWidth={2.5} isAnimationActive={false} />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
