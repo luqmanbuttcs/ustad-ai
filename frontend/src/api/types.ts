@@ -121,3 +121,37 @@ export interface Health {
   rag_loaded: boolean
   alerts_configured: boolean
 }
+
+export type Lang = 'en' | 'ur' | 'roman_ur'
+
+export interface Citation {
+  manual: string
+  page: number
+  printed_page?: string | null
+  snippet: string
+  score: number
+}
+
+export interface ChatHistoryRef {
+  date: string
+  machine_id: number
+  kind: 'maintenance' | 'error' | 'failure'
+  component: string | null
+  detail: string
+}
+
+export interface ChatResponse {
+  answer: string
+  language: Lang
+  safety_warning: string | null
+  steps: string[]
+  history_note: string | null
+  citations: Citation[]
+  found: boolean
+  history_refs: ChatHistoryRef[]
+  fleet: { component: string; component_name: string; failures: number; machines: number } | null
+  health: { machine: string; status: Status | 'unknown'; risk?: number; component_name?: string | null; reasons?: string[] } | null
+  suggested_work_order: { machine_id: number; component: string | null; priority: 'P1' | 'P2' | 'P3'; problem: string } | null
+  provider: 'groq' | 'gemini' | 'fallback'
+  latency_ms: number
+}

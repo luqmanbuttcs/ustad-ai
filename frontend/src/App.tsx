@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { createBrowserRouter, Link, RouterProvider } from 'react-router-dom'
+import { createBrowserRouter, Link, RouterProvider, useRouteError } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import { AppShell } from './components/AppShell'
 import { DashboardPage } from './features/dashboard/DashboardPage'
@@ -11,9 +11,23 @@ import { WorkOrdersPage } from './features/work-orders/WorkOrdersPage'
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 10_000, retry: 1, refetchOnWindowFocus: false } } })
 
+function PageError() {
+  const err = useRouteError() as Error | undefined
+  return (
+    <div role="alert" className="mx-auto mt-10 max-w-lg rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-800">
+      <p className="font-semibold">Something went wrong on this page.</p>
+      <p className="mt-1 font-mono text-xs">{err?.message ?? String(err)}</p>
+      <Link to="/" reloadDocument className="mt-3 inline-block text-brand underline">
+        Back to dashboard
+      </Link>
+    </div>
+  )
+}
+
 const router = createBrowserRouter([
   {
     element: <AppShell />,
+    errorElement: <PageError />,
     children: [
       { path: '/', element: <DashboardPage /> },
       { path: '/machines/:id', element: <MachinePage /> },

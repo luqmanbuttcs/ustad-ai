@@ -20,3 +20,5 @@ export const uploadCsv = async (file: File) => {
   return (await api.post<TelemetryResult>('/telemetry/upload', form)).data
 }
 export const getModelReport = async () => (await api.get<ModelReport>('/reports/model')).data
+export const sendChat = async (body: { message: string; machine_id?: number | null; session_id: string; input_mode?: 'text' | 'voice' }) =>
+  (await api.post<import('./types').ChatResponse>('/chat', body, { timeout: 60_000 })).data

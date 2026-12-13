@@ -27,11 +27,11 @@ class Settings(BaseSettings):
     # LLM / voice (used from the RAG phase on)
     groq_api_key: str = ""
     groq_base_url: str = "https://api.groq.com/openai/v1"
-    groq_chat_model: str = "llama-3.3-70b-versatile"
+    groq_chat_model: str = "openai/gpt-oss-120b"
     groq_whisper_model: str = "whisper-large-v3"
     gemini_api_key: str = ""
     gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai/"
-    gemini_chat_model: str = "gemini-2.5-flash"
+    gemini_chat_model: str = "gemini-3.6-flash"
     llm_timeout_seconds: int = 20
 
     # alerts (Level 3)

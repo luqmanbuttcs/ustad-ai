@@ -1,28 +1,32 @@
-# secrets
+# ---- secrets: never commit ----
 .env
 .env.*
 !.env.example
 
-# python
+# ---- Python ----
 .venv/
+venv/
 __pycache__/
-*.pyc
+*.py[cod]
 .pytest_cache/
 .ruff_cache/
 
-# data / runtime
+# ---- data / runtime ----
 backend/data/raw/PdM_telemetry.csv
-backend/data/raw/*.zip
 backend/ustad.db*
-*.log
+backend/*.db
+backend/*.db-*
 
-# node
+# local embedding model (copied/downloaded, ~90 MB)
+backend/models/
+
+# ---- frontend ----
 node_modules/
 frontend/dist/
 backend/static/
 
-# os / editor
+# ---- OS / editors ----
 .DS_Store
 Thumbs.db
-.vscode/*
-!.vscode/extensions.json
+.vscode/
+.idea/

@@ -9,3 +9,7 @@ ignore = ["B008"]  # FastAPI Depends()/File() defaults are idiomatic
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+
+[tool.ruff.lint.per-file-ignores]
+"app/agent/prompts.py" = ["E501"]
+"app/agent/language.py" = ["E501"]

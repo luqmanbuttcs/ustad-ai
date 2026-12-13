@@ -13,10 +13,11 @@ from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from app import errors
-from app.api import machines, reports, simulator, telemetry
+from app.api import chat, machines, reports, simulator, telemetry
 from app.config import BACKEND_DIR, get_settings
 from app.db.seed import needs_seed, reset_and_seed
 from app.db.session import Base, SessionLocal, engine
+from app.rag.retriever import get_retriever
 from app.services.scoring import score_range
 from app.services.sim_clock import data_bounds, get_now
 from app.state import get_predictor
@@ -37,6 +38,7 @@ def initial_scoring(db: Session) -> None:
 async def lifespan(_: FastAPI):
     Base.metadata.create_all(engine)
     get_predictor()
+    get_retriever()
     with SessionLocal() as db:
         if needs_seed(db):
             log.info("seeding database")
@@ -57,6 +59,7 @@ app.include_router(machines.router)
 app.include_router(telemetry.router)
 app.include_router(simulator.router)
 app.include_router(reports.router)
+app.include_router(chat.router)
 
 
 @app.get("/api/health", tags=["health"])
@@ -71,7 +74,8 @@ def health():
         "sim_now": now,
         "model_loaded": p is not None,
         "thresholds": {"yellow": p.yellow, "red": p.red},
-        "rag_loaded": False,
+        "rag_loaded": get_retriever() is not None,
+        "manuals": [t for t, _ in get_retriever().manuals] if get_retriever() else [],
         "llm": {"groq_configured": bool(s.groq_api_key), "gemini_configured": bool(s.gemini_api_key)},
         "alerts_configured": bool(s.resend_api_key and s.alert_email_to),
     }
