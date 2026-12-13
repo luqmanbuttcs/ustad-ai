@@ -237,7 +237,7 @@ export function AppShell() {
             <span className="btn-brand grid size-9 place-items-center rounded-xl text-white md:size-10">
               <Wrench size={19} aria-hidden />
             </span>
-            <span className="font-display text-lg font-bold tracking-tight text-ink">Ustad<span className="text-brand">AI</span></span>
+            <span className="font-display text-lg font-bold tracking-tight text-ink max-[329px]:sr-only">Ustad<span className="text-brand">AI</span></span>
             <span className="urdu hidden text-sm text-brand 2xl:inline" lang="ur">استاد</span>
           </NavLink>
           <nav aria-label="Main" className="hidden gap-0.5 lg:flex">
@@ -259,7 +259,7 @@ export function AppShell() {
           </nav>
           <div className="ml-auto flex min-w-0 flex-wrap items-center gap-2">
             <SimClock />
-            <NavLink to="/welcome" viewTransition title="About UstadAI and the guided demo" aria-label="About UstadAI and the guided demo" className="hidden size-10 place-items-center rounded-full border border-line bg-surface-subtle text-muted hover:text-ink min-[400px]:grid">
+            <NavLink to="/welcome" viewTransition title="About UstadAI and the guided demo" aria-label="About UstadAI and the guided demo" className="grid size-9 shrink-0 place-items-center rounded-full border border-line bg-surface-subtle text-muted hover:text-ink md:size-10">
               <Info size={18} aria-hidden />
             </NavLink>
             <ThemeToggle />
