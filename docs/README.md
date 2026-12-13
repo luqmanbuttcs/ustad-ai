@@ -14,5 +14,6 @@ Planning notes written at hour 0 of Infinity Hack '26, before any code. They rec
 | [07-testing-and-fixing.md](07-testing-and-fixing.md) | Tests and evaluation sets |
 | [08-deployment.md](08-deployment.md) | Docker and hosting |
 | [09-presentation.md](09-presentation.md) | Pitch deck, demo video, demo script |
+| [design-system.md](design-system.md) | Colours, fonts and components of the "Industrial Control Room" UI (first drafted in Google Stitch) |
 
 `screenshots/` holds the images used in the main README.

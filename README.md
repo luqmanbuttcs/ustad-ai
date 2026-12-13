@@ -108,8 +108,7 @@ ustad-ai/
 │       ├── components/      app shell, guided demo card, UI kit, brand icons
 │       ├── api/             typed API client
 │       └── lib/             voice recording, spoken replies, photo resize, helpers
-├── docs/                    build plan and phase notes written at hour 0, plus README screenshots
-├── design/                  Google Stitch UI explorations and the design system
+├── docs/                    build plan, phase notes, design system, README screenshots
 ├── Dockerfile               one container: builds the frontend, serves it from FastAPI
 └── .env.example             every setting the app reads (copy to .env; never commit .env)
 ```
