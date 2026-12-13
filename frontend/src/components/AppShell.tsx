@@ -30,8 +30,8 @@ function RolePicker({ role, onChange }: { role: Role; onChange: (r: Role) => voi
         <cur.icon size={15} />
       </span>
       <span className="flex flex-col leading-none">
-        <span className="hidden text-[9px] font-bold tracking-wider text-muted uppercase md:block">Viewing as</span>
-        <span className="text-[13px] font-semibold text-ink max-[339px]:sr-only">{cur.label}</span>
+        <span className="hidden text-[9px] font-bold tracking-wider text-muted uppercase 2xl:block">Viewing as</span>
+        <span className="text-[13px] font-semibold text-ink max-[419px]:sr-only">{cur.label}</span>
       </span>
       <ChevronsUpDown size={14} className="text-muted group-hover:text-ink" aria-hidden />
       <select
@@ -48,19 +48,36 @@ function RolePicker({ role, onChange }: { role: Role; onChange: (r: Role) => voi
   )
 }
 
+/** Light / Dark segmented switch: both options visible, the active one raised. */
 function ThemeToggle() {
   const { theme, setTheme } = useApp()
-  const dark = theme === 'dark'
+  const opts = [
+    { key: 'light' as const, label: 'Light', icon: Sun },
+    { key: 'dark' as const, label: 'Dark', icon: Moon },
+  ]
   return (
-    <button
-      type="button"
-      onClick={() => setTheme(dark ? 'light' : 'dark')}
-      aria-label={dark ? 'Switch to light theme' : 'Switch to dark control-room theme'}
-      title={dark ? 'Light theme' : 'Control-room (dark) theme'}
-      className="grid size-9 shrink-0 place-items-center rounded-full border border-line bg-card text-ink shadow-sm transition hover:border-brand/40 active:scale-95 md:size-10"
-    >
-      {dark ? <Sun size={17} aria-hidden /> : <Moon size={17} aria-hidden />}
-    </button>
+    <div role="radiogroup" aria-label="Theme" className="flex shrink-0 items-center gap-0.5 rounded-full border border-line bg-surface-subtle p-0.5">
+      {opts.map((o) => {
+        const on = theme === o.key
+        return (
+          <button
+            key={o.key}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            aria-label={`${o.label} theme`}
+            onClick={() => setTheme(o.key)}
+            className={cn(
+              'flex min-h-8 items-center gap-1.5 rounded-full px-2 text-[13px] font-semibold transition-all duration-200 md:min-h-9 md:px-2.5',
+              on ? 'bg-card text-ink shadow-sm' : 'text-muted hover:text-ink',
+            )}
+          >
+            <o.icon size={15} aria-hidden className={cn(on && (o.key === 'dark' ? 'text-brand-dark' : 'text-[#C27A00]'))} />
+            <span className="hidden 2xl:inline">{o.label}</span>
+          </button>
+        )
+      })}
+    </div>
   )
 }
 
@@ -101,7 +118,7 @@ function SimClock({ mobile = false }: { mobile?: boolean }) {
         <Clock3 size={16} className={cn('shrink-0 text-brand', mobile && 'max-[339px]:hidden')} aria-hidden />
         <span className="flex min-w-0 flex-col overflow-hidden leading-tight whitespace-nowrap">
           <span className={cn('truncate text-[10px] font-bold tracking-wider text-muted uppercase', mobile && 'hidden min-[340px]:block')}>Simulated time</span>
-          {sim.data ? (mobile ? new Date(sim.data.sim_now).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : fmtTime(sim.data.sim_now)) : '…'}
+          {sim.data ? new Date(sim.data.sim_now).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '…'}
         </span>
       </span>
       {[1, 6, 24].map((h) => (
@@ -144,20 +161,22 @@ export function AppShell() {
               <Wrench size={19} aria-hidden />
             </span>
             <span className="font-display text-lg font-bold tracking-tight text-ink">Ustad<span className="text-brand">AI</span></span>
-            <span className="urdu hidden text-sm text-brand sm:inline" lang="ur">استاد</span>
+            <span className="urdu hidden text-sm text-brand 2xl:inline" lang="ur">استاد</span>
           </NavLink>
-          <nav aria-label="Main" className="hidden gap-1 lg:flex">
+          <nav aria-label="Main" className="hidden gap-0.5 lg:flex">
             {items.map((n) => (
               <NavLink
                 key={n.to}
                 to={n.to}
                 end={n.to === '/'}
                 viewTransition
+                title={n.label}
+                aria-label={n.label}
                 className={({ isActive }) =>
-                  cn('flex min-h-10 items-center gap-2 rounded-xl px-3.5 text-sm font-semibold transition-colors', isActive ? 'bg-brand-soft text-brand-dark' : 'text-muted hover:bg-surface-subtle hover:text-ink')
+                  cn('flex min-h-10 items-center gap-2 rounded-xl px-2.5 text-sm font-semibold transition-colors min-[1360px]:px-3', isActive ? 'bg-brand-soft text-brand-dark' : 'text-muted hover:bg-surface-subtle hover:text-ink')
                 }
               >
-                <n.icon size={18} aria-hidden /> {n.label}
+                <n.icon size={18} aria-hidden /> <span className="hidden min-[1360px]:inline">{n.label}</span>
               </NavLink>
             ))}
           </nav>
