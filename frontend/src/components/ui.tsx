@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AlertCircle, AlertTriangle, CheckCircle2, RefreshCw } from 'lucide-react'
 import type { Status } from '../api/types'
 import { cn, STATUS_META } from '../lib/utils'
@@ -19,7 +20,7 @@ export function StatusBadge({ status, size = 'sm', label }: { status: Status; si
 
 export function Card({ children, className, title, action }: { children: ReactNode; className?: string; title?: ReactNode; action?: ReactNode }) {
   return (
-    <section className={cn('rounded-xl border border-line bg-white p-5', className)}>
+    <section className={cn('rise rounded-xl border border-line bg-white p-5', className)}>
       {(title || action) && (
         <div className="mb-4 flex items-center justify-between gap-2 border-b border-line pb-3">
           {title && <h2 className="font-display text-lg font-semibold text-ink">{title}</h2>}
@@ -31,8 +32,34 @@ export function Card({ children, className, title, action }: { children: ReactNo
   )
 }
 
+// Counts a number up from its last value with an expo-out ease; instant when reduced motion is on.
+function useCountUp(target: number, ms = 800) {
+  const reduce = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const [v, setV] = useState(0)
+  const from = useRef(0)
+  useEffect(() => {
+    if (reduce) return
+    const start = performance.now(), a = from.current
+    let raf = 0
+    const tick = (t: number) => {
+      const k = Math.min(1, (t - start) / ms)
+      setV(a + (target - a) * (1 - Math.pow(2, -10 * k)))
+      if (k < 1) raf = requestAnimationFrame(tick)
+      else from.current = target
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [target, ms, reduce])
+  return reduce ? target : v
+}
+
+function CountUp({ value }: { value: number }) {
+  const v = useCountUp(value)
+  return <>{Number.isInteger(value) ? Math.round(v) : v.toFixed(1)}</>
+}
+
 export function Kpi({
-  label, value, hint, tone, badge, icon,
+  label, value, hint, tone, badge, icon, prefix, suffix,
 }: {
   label: string
   value: ReactNode
@@ -40,15 +67,19 @@ export function Kpi({
   tone?: 'crit' | 'warn' | 'ok' | 'brand'
   badge?: ReactNode
   icon?: ReactNode
+  prefix?: string
+  suffix?: string
 }) {
   const color = { crit: 'text-crit', warn: 'text-warn', ok: 'text-ok', brand: 'text-brand' }[tone ?? 'brand']
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-line bg-white p-4">
+    <div className="rise flex h-full flex-col gap-2 rounded-xl border border-line bg-white p-4">
       <div className="flex items-start justify-between gap-2">
         <p className="text-sm font-medium text-muted">{label}</p>
         {badge ?? (icon && <span className="text-brand">{icon}</span>)}
       </div>
-      <p className={cn('kpi text-3xl leading-none', tone ? color : 'text-ink')}>{value}</p>
+      <p className={cn('kpi text-3xl leading-none', tone ? color : 'text-ink')}>
+        {prefix}{typeof value === 'number' ? <CountUp value={value} /> : value}{suffix}
+      </p>
       {hint && <p className="text-[13px] text-muted">{hint}</p>}
     </div>
   )
@@ -56,9 +87,9 @@ export function Kpi({
 
 export function PageHeader({ title, subtitle, action }: { title: ReactNode; subtitle?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-3">
+    <div className="rise flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="font-display text-2xl font-bold text-ink md:text-[28px]">{title}</h1>
+        <h1 style={{ textWrap: 'balance' }} className="font-display text-2xl font-bold text-ink md:text-[28px]">{title}</h1>
         {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
       </div>
       {action}

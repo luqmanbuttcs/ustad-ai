@@ -2,12 +2,23 @@ import { Link, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Activity, AlertTriangle, ArrowLeft, ClipboardList, Cog, Gauge, Lightbulb, RotateCw, Sparkles, Zap } from 'lucide-react'
 import { CartesianGrid, Line, LineChart, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { getMachine, getRiskHistory, getTelemetry, listKnowledge, listWorkOrders } from '../../api'
+import { getHealth, getMachine, getRiskHistory, getTelemetry, listKnowledge, listWorkOrders } from '../../api'
 import type { Reason, TelemetryPoint } from '../../api/types'
 import { Card, EmptyState, ErrorState, Skeleton, StatusBadge } from '../../components/ui'
 import { cn, fmtDate, fmtTime, pct, SENSOR_LABELS, STATUS_META } from '../../lib/utils'
 
-const dayLabel = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+// Axis ticks on round hours: a date at midnight, the hour otherwise, so no label repeats.
+function axisTicks(ts: string[]) {
+  if (ts.length < 2) return { ticks: ts, label: (iso: string) => iso }
+  const span = (new Date(ts[ts.length - 1]).getTime() - new Date(ts[0]).getTime()) / 3.6e6
+  const step = span > 72 ? 24 : span > 24 ? 6 : 3
+  const ticks = ts.filter((t) => { const d = new Date(t); return d.getMinutes() === 0 && d.getHours() % step === 0 })
+  const label = (iso: string) => {
+    const d = new Date(iso)
+    return d.getHours() === 0 ? d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) : `${String(d.getHours()).padStart(2, '0')}:00`
+  }
+  return { ticks, label }
+}
 type SensorKey = 'volt' | 'rotate' | 'pressure' | 'vibration'
 const SENSORS: SensorKey[] = ['volt', 'rotate', 'pressure', 'vibration']
 
@@ -97,6 +108,11 @@ export function MachinePage() {
   const m = useQuery({ queryKey: ['machine', id], queryFn: () => getMachine(id) })
   const tel = useQuery({ queryKey: ['telemetry', id], queryFn: () => getTelemetry(id, 48) })
   const risk = useQuery({ queryKey: ['risk', id], queryFn: () => getRiskHistory(id, 7) })
+  const health = useQuery({ queryKey: ['health'], queryFn: getHealth, staleTime: Infinity })
+  // Bands come from the served model's tuned thresholds, so the chart matches the status badges.
+  const ty = health.data?.thresholds?.yellow ?? 0.22
+  const tr = health.data?.thresholds?.red ?? 0.45
+  const axis = axisTicks(risk.data?.map((p) => p.ts) ?? [])
   const wos = useQuery({ queryKey: ['work-orders', 'machine', id], queryFn: () => listWorkOrders({ machine_id: id }) })
   const know = useQuery({ queryKey: ['knowledge', ''], queryFn: () => listKnowledge('') })
 
@@ -146,19 +162,19 @@ export function MachinePage() {
         <div className="flex flex-col gap-5">
           <WhyCard reasons={d.reasons} />
 
-          <Card title="Risk trend, last 7 days" action="Thresholds at 30% (Watch) and 70% (Critical)">
+          <Card title="Risk trend, last 7 days" action={`Watch from ${pct(ty)}, critical from ${pct(tr)}`}>
             {risk.data && risk.data.length > 1 ? (
               <div className="h-56" aria-label={`Risk now ${pct(d.risk)}`}>
                 <ResponsiveContainer>
                   <LineChart data={risk.data} margin={{ left: 0, right: 12, top: 8 }}>
                     <CartesianGrid stroke="#E1DDD1" vertical={false} />
-                    <ReferenceArea y1={0} y2={0.3} fill="#2E7D32" fillOpacity={0.07} />
-                    <ReferenceArea y1={0.3} y2={0.7} fill="#F2A93B" fillOpacity={0.1} />
-                    <ReferenceArea y1={0.7} y2={1} fill="#C2362B" fillOpacity={0.07} />
-                    <ReferenceLine y={0.7} stroke="#C2362B" strokeDasharray="5 5" />
-                    <ReferenceLine y={0.3} stroke="#B26A00" strokeDasharray="5 5" />
-                    <XAxis dataKey="ts" tickFormatter={dayLabel} minTickGap={50} fontSize={12} stroke="#677A76" />
-                    <YAxis domain={[0, 1]} ticks={[0, 0.3, 0.7, 1]} tickFormatter={(v) => pct(v)} fontSize={12} width={44} stroke="#677A76" />
+                    <ReferenceArea y1={0} y2={ty} fill="#2E7D32" fillOpacity={0.07} />
+                    <ReferenceArea y1={ty} y2={tr} fill="#F2A93B" fillOpacity={0.1} />
+                    <ReferenceArea y1={tr} y2={1} fill="#C2362B" fillOpacity={0.07} />
+                    <ReferenceLine y={tr} stroke="#C2362B" strokeDasharray="5 5" />
+                    <ReferenceLine y={ty} stroke="#9A5B00" strokeDasharray="5 5" />
+                    <XAxis dataKey="ts" ticks={axis.ticks} tickFormatter={axis.label} interval="preserveStartEnd" minTickGap={24} fontSize={12} stroke="#586A66" />
+                    <YAxis domain={[0, 1]} ticks={[0, ty, tr, 1]} tickFormatter={(v) => pct(v)} fontSize={12} width={44} stroke="#586A66" />
                     <Tooltip labelFormatter={(v) => fmtTime(String(v))} formatter={(v) => [pct(Number(v)), 'Risk']} />
                     <Line type="monotone" dataKey="risk" stroke="#10231F" dot={false} strokeWidth={2.5} isAnimationActive={false} />
                   </LineChart>
@@ -214,9 +230,9 @@ export function MachinePage() {
                     <span className={cn('mt-1.5 size-2.5 shrink-0 rounded-full', DOT[h.kind])} aria-hidden />
                     <div>
                       <p className={cn('text-ink', h.kind === 'failure' && 'font-semibold')}>
-                        <span className="tabular">{fmtDate(h.date)}</span> · {h.detail}
+                        <span className="tabular">{fmtDate(h.date)}</span> · {h.kind === 'error' ? `${h.detail} alarm` : h.detail.replace(/comp\d \(([^)]+)\)/g, '$1')}
                       </p>
-                      <p className="text-xs text-muted">{h.kind === 'failure' ? 'Unplanned failure' : h.kind === 'maintenance' ? 'Scheduled replacement' : 'Error code'}</p>
+                      <p className="text-xs text-muted">{h.kind === 'failure' ? 'Unplanned failure' : h.kind === 'maintenance' ? 'Scheduled replacement' : 'From the machine alarm log'}</p>
                     </div>
                   </li>
                 ))}

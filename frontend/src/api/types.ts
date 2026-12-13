@@ -119,6 +119,7 @@ export interface Health {
   sim_now: string
   llm: { groq_configured: boolean; gemini_configured: boolean }
   rag_loaded: boolean
+  thresholds?: { yellow: number; red: number }
   alerts_configured: boolean
 }
 

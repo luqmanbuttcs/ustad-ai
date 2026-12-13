@@ -12,7 +12,7 @@
   --color-surface-subtle: #edeae0;
   --color-line: #e1ddd1;
   --color-muted: #4f625d;
-  --color-outline: #677a76;
+  --color-outline: #586a66;
   --color-accent: #f2a93b;
 
   --color-brand: #0f766e;
@@ -22,7 +22,7 @@
   --color-ok: #2e7d32;
   --color-ok-bg: #e8f5e9;
   --color-ok-text: #1b5e20;
-  --color-warn: #b26a00;
+  --color-warn: #9a5b00;
   --color-warn-bg: #fff4e0;
   --color-warn-text: #693c00;
   --color-crit: #c2362b;
@@ -64,4 +64,19 @@ dialog::backdrop { background: rgb(16 35 31 / 0.45); overflow: hidden; overscrol
 
 @keyframes pulse-once { 0% { box-shadow: 0 0 0 0 rgb(194 54 43 / .55); } 100% { box-shadow: 0 0 0 12px rgb(194 54 43 / 0); } }
 .pulse-once { animation: pulse-once 1.2s ease-out 2; }
-@media (prefers-reduced-motion: reduce) { .pulse-once { animation: none; } }
+
+/* Motion: one easing family, transform/opacity only, all off for reduced motion. */
+:root { --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-quart: cubic-bezier(0.25, 1, 0.5, 1); }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes drop-in { from { opacity: 0; transform: translateY(-16px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes alarm { 0%, 100% { box-shadow: 0 0 0 0 rgb(194 54 43 / 0); } 50% { box-shadow: 0 0 0 6px rgb(194 54 43 / 0.18); } }
+@keyframes beacon { 0% { transform: scale(1); opacity: .6; } 100% { transform: scale(2.6); opacity: 0; } }
+.rise { animation: rise 600ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 45ms); }
+.grow { transform-origin: left center; animation: grow 900ms var(--ease-quart) both; animation-delay: calc(200ms + var(--i, 0) * 45ms); }
+.drop-in { animation: drop-in 700ms var(--ease-out) both, alarm 1.6s ease-in-out 700ms 3; }
+.beacon { animation: beacon 1.4s var(--ease-out) infinite; }
+::selection { background: var(--color-accent); color: var(--color-ink); }
+@media (prefers-reduced-motion: reduce) {
+  .pulse-once, .rise, .grow, .drop-in, .beacon { animation: none; }
+}

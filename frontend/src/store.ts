@@ -9,11 +9,15 @@ export const ROLE_HOME: Record<Role, string> = {
   manager: '/reports',
 }
 
+export interface Incident { at: string; machines: { id: number; wo: string | null; assignee: string | null }[]; alerted: string[] }
+
 interface AppState {
   role: Role
   setRole: (r: Role) => void
   justChanged: number[] // machine ids that changed status on the last clock advance
   setJustChanged: (ids: number[]) => void
+  incident: Incident | null // the last clock advance that turned machines critical
+  setIncident: (i: Incident | null) => void
 }
 
 export const useApp = create<AppState>()(
@@ -23,6 +27,8 @@ export const useApp = create<AppState>()(
       setRole: (role) => set({ role }),
       justChanged: [],
       setJustChanged: (justChanged) => set({ justChanged }),
+      incident: null,
+      setIncident: (incident) => set({ incident }),
     }),
     { name: 'ustad-app', partialize: (s) => ({ role: s.role }) },
   ),

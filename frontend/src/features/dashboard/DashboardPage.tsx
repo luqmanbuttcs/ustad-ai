@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { AlertCircle, AlertTriangle, CheckCircle2, ClipboardList, PiggyBank, Search, Sparkles } from 'lucide-react'
+import { AlertCircle, AlertTriangle, BellRing, CheckCircle2, ChevronDown, ClipboardList, Mail, PiggyBank, Search, Sparkles, X } from 'lucide-react'
 import { getWoKpis, listAlerts, listMachines } from '../../api'
 import type { MachineSummary, Status } from '../../api/types'
 import { Card, EmptyState, ErrorState, Kpi, PageHeader, Skeleton, StatusBadge } from '../../components/ui'
@@ -16,16 +16,17 @@ const FILTERS: { key: Status | 'all'; label: string; icon?: typeof AlertCircle; 
   { key: 'green', label: 'Healthy', icon: CheckCircle2, color: 'text-ok' },
 ]
 
-function MachineCard({ m, pulse }: { m: MachineSummary; pulse: boolean }) {
+function MachineCard({ m, pulse, i }: { m: MachineSummary; pulse: boolean; i: number }) {
   const meta = STATUS_META[m.status]
   return (
     <Link
       to={`/machines/${m.id}`}
       className={cn(
-        'flex flex-col gap-3 rounded-xl border bg-white p-4 transition hover:-translate-y-0.5 hover:shadow-[0_8px_24px_-4px_rgb(16_35_31/0.12)]',
+        'rise flex flex-col gap-3 rounded-xl border bg-white p-4 transition duration-300 ease-[var(--ease-out)] hover:-translate-y-0.5 hover:shadow-[0_8px_24px_-4px_rgb(16_35_31/0.12)]',
         meta.ring,
         pulse && m.status === 'red' && 'pulse-once',
       )}
+      style={{ '--i': Math.min(i, 12) } as React.CSSProperties}
       aria-label={`${m.display_name}, ${meta.label}, risk ${pct(m.risk)}${m.component_name ? `, likely ${m.component_name}` : ''}`}
     >
       <div className="flex items-start justify-between gap-2">
@@ -42,7 +43,7 @@ function MachineCard({ m, pulse }: { m: MachineSummary; pulse: boolean }) {
         <div className="flex items-center gap-3">
           <span className={cn('kpi text-3xl', meta.text)}>{pct(m.risk)}</span>
           <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-subtle" aria-hidden>
-            <span className={cn('block h-full rounded-full', meta.bar)} style={{ width: `${Math.max(3, Math.round(m.risk * 100))}%` }} />
+            <span className={cn('grow block h-full rounded-full', meta.bar)} style={{ width: `${Math.max(3, Math.round(m.risk * 100))}%`, '--i': Math.min(i, 12) } as React.CSSProperties} />
           </span>
         </div>
       </div>
@@ -68,7 +69,7 @@ function HealthyTile({ m }: { m: MachineSummary }) {
     >
       <span className="font-display text-sm font-semibold text-ink">{m.display_name}</span>
       <span className="flex items-center gap-1 text-xs font-semibold text-ok tabular">
-        <CheckCircle2 size={14} aria-hidden /> {pct(m.risk)}
+        <CheckCircle2 size={14} aria-hidden /> {m.risk < 0.01 ? 'Low' : pct(m.risk)}
       </span>
     </Link>
   )
@@ -112,7 +113,13 @@ function LatestAlerts() {
   return (
     <Card title="Latest alerts">
       {items.length === 0 ? (
-        <p className="text-sm text-muted">No alerts yet. Move the clock forward: when a machine turns critical, the alert shows here.</p>
+        <div className="flex flex-col items-center gap-2 py-3 text-center">
+          <span className="grid size-11 place-items-center rounded-full bg-brand-soft text-brand"><BellRing size={20} aria-hidden /></span>
+          <p className="font-medium text-ink">All quiet on the floor</p>
+          <p className="max-w-60 text-[13px] text-muted">
+            Press <span className="rounded-md bg-surface-subtle px-1.5 py-0.5 font-semibold text-ink">+24h</span> in the top bar. When a machine turns critical, Ustad raises a work order and the alert lands here.
+          </p>
+        </div>
       ) : (
         <ul className="flex flex-col divide-y divide-line">
           {items.map((a) => (
@@ -131,6 +138,98 @@ function LatestAlerts() {
         </ul>
       )}
     </Card>
+  )
+}
+
+function IncidentBanner({ machines }: { machines: MachineSummary[] }) {
+  const incident = useApp((s) => s.incident)
+  const setIncident = useApp((s) => s.setIncident)
+  const byId = new Map(machines.map((m) => [m.id, m]))
+  // Only machines that are still critical once the clock stops (a machine can flicker red mid-advance).
+  const reds = incident?.machines.filter((x) => !byId.size || byId.get(x.id)?.status === 'red') ?? []
+  if (!incident || !reds.length) return null
+  const channels = incident.alerted.length ? incident.alerted.join(' + ') : 'in-app log'
+  return (
+    <section
+      key={incident.at}
+      role="alert"
+      className="drop-in relative overflow-hidden rounded-2xl border border-crit/30 bg-white"
+    >
+      <div className="absolute inset-y-0 left-0 w-1.5 bg-crit" aria-hidden />
+      <div className="flex flex-wrap items-center gap-4 p-4 pl-6 md:p-5 md:pl-7">
+        <span className="relative grid size-12 shrink-0 place-items-center rounded-full bg-crit text-white">
+          <span className="beacon absolute inset-0 rounded-full bg-crit" aria-hidden />
+          <AlertCircle size={24} className="relative" aria-hidden />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-bold tracking-wider text-crit uppercase">Caught {fmtTime(incident.at)} · about 24 h before failure</p>
+          {reds.map((x) => {
+            const m = byId.get(x.id)
+            return (
+              <p key={x.id} className="font-display text-lg leading-snug font-semibold text-ink md:text-xl">
+                {m?.display_name ?? `M-${String(x.id).padStart(3, '0')}`} turned critical
+                {m && <span className="text-crit"> · {pct(m.risk)} risk</span>}
+                {m?.component_name && <span className="font-normal text-muted"> · {m.component_name}</span>}
+              </p>
+            )
+          })}
+          <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
+            {reds.filter((x) => x.wo).map((x) => (
+              <span key={x.id} className="inline-flex items-center gap-1.5">
+                <ClipboardList size={15} className="text-brand" aria-hidden />
+                <span className="font-mono font-semibold text-ink">{x.wo}</span> raised{x.assignee && <> for <b className="text-ink">{x.assignee}</b></>}
+              </span>
+            ))}
+            <span className="inline-flex items-center gap-1.5"><Mail size={15} className="text-brand" aria-hidden /> Alert sent: {channels}</span>
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Link to={`/assistant?machine=${reds[0].id}`} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-dark">
+            <Sparkles size={16} aria-hidden /> Ask Ustad
+          </Link>
+          <Link to="/work-orders" className="inline-flex min-h-11 items-center rounded-xl border border-line px-4 text-sm font-semibold text-ink hover:bg-paper">
+            Work order
+          </Link>
+          <button type="button" onClick={() => setIncident(null)} className="grid size-11 place-items-center rounded-xl text-muted hover:bg-paper" aria-label="Dismiss">
+            <X size={18} aria-hidden />
+          </button>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function HealthyGroup({ healthy, open: forced }: { healthy: MachineSummary[]; open: boolean }) {
+  const [open, setOpen] = useState(false)
+  const show = open || forced
+  return (
+    <section aria-label="Healthy machines" className="flex flex-col gap-2">
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        aria-expanded={show}
+        className="flex items-center gap-3 rounded-xl border border-line bg-white px-4 py-3 text-left hover:border-brand"
+      >
+        <CheckCircle2 size={20} className="shrink-0 text-ok" aria-hidden />
+        <span className="flex-1">
+          <span className="font-display font-semibold text-ink">{healthy.length} healthy machines</span>
+          <span className="block text-[13px] text-muted">All sensors within normal range, low 24 h risk</span>
+        </span>
+        <span className="hidden gap-1 sm:flex" aria-hidden>
+          {healthy.slice(0, 24).map((m) => <span key={m.id} className="h-5 w-1.5 rounded-full bg-ok/70" />)}
+        </span>
+        <span className="inline-flex items-center gap-1 text-sm font-semibold text-brand">
+          {show ? 'Hide' : 'Show all'} <ChevronDown size={16} className={cn('transition', show && 'rotate-180')} aria-hidden />
+        </span>
+      </button>
+      {show && (
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-8">
+          {healthy.map((m) => (
+            <HealthyTile key={m.id} m={m} />
+          ))}
+        </div>
+      )}
+    </section>
   )
 }
 
@@ -170,7 +269,9 @@ export function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader title="Plant health" subtitle={`${q.data?.length ?? 100} machines, next 24 hours`} />
+      <PageHeader title="Plant health" subtitle={`${q.data?.length ?? 100} machines, risk of failure in the next 24 hours · replaying the Azure predictive-maintenance dataset (2015)`} />
+
+      <IncidentBanner machines={q.data ?? []} />
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
         <button type="button" onClick={() => setStatus(status === 'red' ? 'all' : 'red')} aria-pressed={status === 'red'} className={cn('rounded-xl text-left', status === 'red' && 'ring-2 ring-crit')}>
@@ -241,23 +342,12 @@ export function DashboardPage() {
           <div className="flex flex-col gap-4">
             {atRisk.length > 0 && (
               <div className="grid content-start gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-                {atRisk.map((m) => (
-                  <MachineCard key={m.id} m={m} pulse={justChanged.includes(m.id)} />
+                {atRisk.map((m, idx) => (
+                  <MachineCard key={m.id} m={m} i={idx} pulse={justChanged.includes(m.id)} />
                 ))}
               </div>
             )}
-            {healthy.length > 0 && (
-              <section aria-label="Healthy machines" className="flex flex-col gap-2">
-                <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
-                  <CheckCircle2 size={18} className="text-ok" aria-hidden /> Healthy machines ({healthy.length})
-                </h2>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-8">
-                  {healthy.map((m) => (
-                    <HealthyTile key={m.id} m={m} />
-                  ))}
-                </div>
-              </section>
-            )}
+            {healthy.length > 0 && <HealthyGroup healthy={healthy} open={!!search || line !== 'All lines' || withWo} />}
           </div>
         )}
         <aside className="flex flex-col gap-4">

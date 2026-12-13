@@ -18,6 +18,7 @@ const NAV: { to: string; label: string; short: string; icon: typeof LayoutDashbo
 function SimClock() {
   const qc = useQueryClient()
   const setJustChanged = useApp((s) => s.setJustChanged)
+  const setIncident = useApp((s) => s.setIncident)
   const sim = useQuery({ queryKey: ['sim'], queryFn: getSim })
   const adv = useMutation({
     mutationFn: advanceSim,
@@ -26,6 +27,15 @@ function SimClock() {
       qc.invalidateQueries({ predicate: (q) => q.queryKey[0] !== 'sim' && q.queryKey[0] !== 'report' })
       const reds = r.changed.filter((c) => c.current === 'red')
       setJustChanged(r.changed.map((c) => c.machine_id))
+      if (reds.length)
+        setIncident({
+          at: r.sim_now,
+          alerted: [...new Set(r.alerts_sent.filter((a) => a.delivered && a.channel !== 'log').map((a) => a.channel))],
+          machines: reds.map((c) => {
+            const wo = r.work_orders_created.find((w) => w.machine_id === c.machine_id)
+            return { id: c.machine_id, wo: wo?.code ?? null, assignee: wo?.assignee ?? null }
+          }),
+        })
       if (reds.length) toast.error(`🔴 ${reds.map((c) => `M-${String(c.machine_id).padStart(3, '0')}`).join(', ')} turned critical`)
       if (r.work_orders_created.length)
         toast.info(`🛠 ${r.work_orders_created.map((w) => `${w.code} → ${w.assignee ?? 'unassigned'}`).join(', ')}`, {
@@ -37,8 +47,12 @@ function SimClock() {
   })
   return (
     <div className="hidden items-center gap-1 rounded-full border border-line bg-surface-subtle p-1 text-xs sm:flex">
-      <span className="flex items-center gap-1.5 px-2 font-semibold text-ink tabular" title="Simulated plant time (replaying 2015 data)">
-        <Clock3 size={16} className="text-brand" aria-hidden /> {sim.data ? fmtTime(sim.data.sim_now) : '…'}
+      <span className="flex items-center gap-1.5 px-2 font-semibold text-ink tabular" title="Simulated plant time: replaying the Azure predictive-maintenance dataset (2015). Use +1h/+6h/+24h to move time forward.">
+        <Clock3 size={16} className="text-brand" aria-hidden />
+        <span className="flex flex-col leading-tight">
+          <span className="text-[10px] font-bold tracking-wider text-muted uppercase">Simulated time</span>
+          {sim.data ? fmtTime(sim.data.sim_now) : '…'}
+        </span>
       </span>
       {[1, 6, 24].map((h) => (
         <button

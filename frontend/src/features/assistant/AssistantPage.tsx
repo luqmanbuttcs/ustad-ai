@@ -297,19 +297,19 @@ export function AssistantPage() {
 
   return (
     <div className="mx-auto flex h-[calc(100dvh-11.5rem)] max-w-5xl flex-col gap-3 sm:h-[calc(100dvh-10rem)] lg:h-[calc(100dvh-8.5rem)]">
-      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-white px-3 py-2.5 md:gap-3 md:px-5 md:py-3">
+      <div className="flex items-center gap-2 rounded-xl border border-line bg-white px-3 py-2 sm:flex-wrap md:gap-3 md:px-5 md:py-3">
         <div className="mr-1 md:mr-2">
-          <h1 className="font-display text-lg font-bold text-ink md:text-2xl">
+          <h1 className="whitespace-nowrap font-display text-base font-bold text-ink sm:text-lg md:text-2xl">
             Ask Ustad <span className="urdu text-base font-normal text-brand" lang="ur">استاد</span>
           </h1>
           <p className="hidden text-xs text-muted sm:block">Urdu, Roman Urdu or English · voice, text or a photo</p>
         </div>
-        <label className="flex items-center gap-1.5 text-sm text-muted">
+        <label className="flex min-w-0 flex-1 items-center gap-1.5 text-sm text-muted sm:flex-none">
           <span className="sr-only">Machine</span>
           <select
             value={machineId ?? ''}
             onChange={(e) => setMachineId(e.target.value ? Number(e.target.value) : null)}
-            className="min-h-10 rounded-xl border border-line bg-surface-subtle px-3 text-sm font-semibold text-ink"
+            className="min-h-10 w-full min-w-0 rounded-xl border border-line bg-surface-subtle px-3 text-sm font-semibold text-ink sm:w-auto"
           >
             <option value="">Not sure / general</option>
             {machines.data?.map((m) => (
@@ -319,9 +319,9 @@ export function AssistantPage() {
             ))}
           </select>
         </label>
-        {selected && <StatusBadge status={selected.status} />}
+        {selected && <span className="hidden sm:inline-flex"><StatusBadge status={selected.status} /></span>}
         {msgs.length > 0 && (
-          <Button variant="secondary" className="ml-auto px-3" onClick={() => setMsgs([])} aria-label="New chat">
+          <Button variant="secondary" className="shrink-0 px-3 sm:ml-auto" onClick={() => setMsgs([])} aria-label="New chat">
             <MessageSquarePlus size={16} aria-hidden /> <span className="hidden sm:inline">New chat</span>
           </Button>
         )}
@@ -373,8 +373,8 @@ export function AssistantPage() {
         </div>
       </div>
 
-      <form onSubmit={onSubmit} className="flex items-end gap-2 rounded-2xl border border-line bg-white p-2 shadow-[0_8px_24px_-4px_rgb(16_35_31/0.12)]">
-        <label className="flex-1">
+      <form onSubmit={onSubmit} className="flex flex-wrap items-end gap-2 rounded-2xl sm:flex-nowrap border border-line bg-white p-2 shadow-[0_8px_24px_-4px_rgb(16_35_31/0.12)]">
+        <label className="basis-full sm:flex-1 sm:basis-0">
           <span className="sr-only">Your question</span>
           <textarea
             value={text}
@@ -387,6 +387,7 @@ export function AssistantPage() {
             className={cn('max-h-40 min-h-12 w-full resize-none rounded-xl border border-line bg-paper px-3 py-3 text-[15px] focus:bg-white', isUrduScript(text) && 'urdu')}
           />
         </label>
+        <div className="flex w-full items-center gap-2 sm:contents">
         <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden onChange={(e) => { onPhoto(e.target.files?.[0]); e.target.value = '' }} />
         <Button
           variant="secondary"
@@ -408,9 +409,10 @@ export function AssistantPage() {
             {voice.state === 'recording' ? <Square size={18} aria-hidden /> : voice.state === 'transcribing' ? <Loader2 size={18} className="animate-spin" aria-hidden /> : <Mic size={18} aria-hidden />}
           </Button>
         )}
-        <Button type="submit" disabled={!text.trim() || busy} className="min-h-12 rounded-xl px-4" aria-label="Send">
-          <Send size={18} aria-hidden />
+        <Button type="submit" disabled={!text.trim() || busy} className="ml-auto min-h-12 rounded-xl px-5 sm:ml-0 sm:px-4" aria-label="Send">
+          <Send size={18} aria-hidden /> <span className="sm:hidden">Send</span>
         </Button>
+        </div>
       </form>
       <CitationDialog c={cite} onClose={() => setCite(null)} />
     </div>

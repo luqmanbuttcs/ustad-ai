@@ -44,7 +44,7 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
-      <Toaster richColors position="top-center" />
+      <Toaster richColors position="bottom-right" mobileOffset={{ bottom: 88 }} />
     </QueryClientProvider>
   )
 }
