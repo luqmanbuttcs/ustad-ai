@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { BarChart3, ClipboardList, Clock3, LayoutDashboard, Radio, Sparkles, Wrench } from 'lucide-react'
+import { BarChart3, BriefcaseBusiness, ChevronsUpDown, ClipboardCheck, ClipboardList, Clock3, HardHat, LayoutDashboard, Radio, Sparkles, Wrench } from 'lucide-react'
 import { advanceSim, getSim } from '../api'
 import { ROLE_HOME, useApp, type Role } from '../store'
 import { cn, fmtTime } from '../lib/utils'
@@ -14,6 +14,39 @@ const NAV: { to: string; label: string; short: string; icon: typeof LayoutDashbo
   { to: '/reports', label: 'Reports', short: 'Reports', icon: BarChart3, roles: ['manager', 'supervisor'] },
   { to: '/live-test', label: 'Live Test', short: 'Live', icon: Radio, roles: ['supervisor'] },
 ]
+
+const ROLES: { key: Role; label: string; icon: typeof HardHat; tint: string }[] = [
+  { key: 'technician', label: 'Technician', icon: HardHat, tint: 'bg-accent/25 text-[#7A4A00]' },
+  { key: 'supervisor', label: 'Supervisor', icon: ClipboardCheck, tint: 'bg-brand-soft text-brand-dark' },
+  { key: 'manager', label: 'Manager', icon: BriefcaseBusiness, tint: 'bg-ink/10 text-ink' },
+]
+
+/** Role switcher: a pill with an icon, over a transparent native select (keyboard, screen readers and phone pickers keep working). */
+function RolePicker({ role, onChange }: { role: Role; onChange: (r: Role) => void }) {
+  const cur = ROLES.find((r) => r.key === role) ?? ROLES[1]
+  return (
+    <label className="group relative flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-white py-1 pr-2 pl-1 shadow-sm transition hover:border-brand/40 focus-within:ring-2 focus-within:ring-brand md:min-h-10 md:pr-2.5">
+      <span className={cn('grid size-7 place-items-center rounded-full', cur.tint)} aria-hidden>
+        <cur.icon size={15} />
+      </span>
+      <span className="flex flex-col leading-none">
+        <span className="hidden text-[9px] font-bold tracking-wider text-muted uppercase md:block">Viewing as</span>
+        <span className="text-[13px] font-semibold text-ink">{cur.label}</span>
+      </span>
+      <ChevronsUpDown size={14} className="text-muted group-hover:text-ink" aria-hidden />
+      <select
+        value={role}
+        onChange={(e) => onChange(e.target.value as Role)}
+        aria-label="Viewing as role"
+        className="absolute inset-0 cursor-pointer appearance-none opacity-0"
+      >
+        {ROLES.map((r) => (
+          <option key={r.key} value={r.key}>{r.label}</option>
+        ))}
+      </select>
+    </label>
+  )
+}
 
 function SimClock({ mobile = false }: { mobile?: boolean }) {
   const qc = useQueryClient()
@@ -108,22 +141,13 @@ export function AppShell() {
           </nav>
           <div className="ml-auto flex min-w-0 flex-wrap items-center gap-2">
             <SimClock />
-            <label className="flex items-center gap-1.5 text-xs text-muted">
-              <span className="sr-only">Role</span>
-              <select
-                value={role}
-                onChange={(e) => {
-                  const r = e.target.value as Role
-                  setRole(r)
-                  navigate(ROLE_HOME[r])
-                }}
-                className="min-h-9 max-w-36 rounded-xl border border-line bg-white px-2.5 text-sm font-semibold text-ink md:min-h-10 md:px-3"
-              >
-                <option value="technician">Technician</option>
-                <option value="supervisor">Supervisor</option>
-                <option value="manager">Manager</option>
-              </select>
-            </label>
+            <RolePicker
+              role={role}
+              onChange={(r) => {
+                setRole(r)
+                navigate(ROLE_HOME[r])
+              }}
+            />
           </div>
           {loc.pathname !== '/assistant' && <SimClock mobile />}
         </div>
