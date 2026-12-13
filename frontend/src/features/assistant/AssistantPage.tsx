@@ -2,14 +2,20 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import { useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { AlertTriangle, BookOpen, ClipboardPlus, History, Loader2, Mic, Send, ShieldAlert, Square } from 'lucide-react'
-import { createWorkOrder, listMachines, sendChat, transcribe } from '../../api'
+import { AlertTriangle, BookOpen, ClipboardPlus, History, Lightbulb, Loader2, Mic, Send, ShieldAlert, Square, Volume2, Camera, ScanEye } from 'lucide-react'
+import { createWorkOrder, diagnosePhoto, listMachines, sendChat } from '../../api'
+import { shrinkPhoto } from '../../lib/image'
+import { useVoice } from '../../lib/useVoice'
+import { useSpeak } from '../../lib/useSpeak'
 import { ApiError } from '../../api/client'
-import type { ChatResponse, Citation } from '../../api/types'
+import type { ChatResponse, Citation, PhotoVision } from '../../api/types'
 import { Button, StatusBadge } from '../../components/ui'
 import { cn, fmtDate, isUrduScript } from '../../lib/utils'
 
-type Msg = { role: 'user'; text: string } | { role: 'bot'; res: ChatResponse } | { role: 'error'; text: string }
+type Msg =
+  | { role: 'user'; text: string; image?: string }
+  | { role: 'bot'; res: ChatResponse; autoplay?: boolean; vision?: PhotoVision }
+  | { role: 'error'; text: string }
 
 const CHIPS = ['Motor bohat garam ho rahi hai', 'Pump se pani leak ho raha hai', 'Vibration zyada hai, bearing ki awaaz', 'موٹر سے آواز آ رہی ہے', 'Motor is overheating, what should I check?']
 const SESSION = crypto.randomUUID()
@@ -95,7 +101,61 @@ function CreateWorkOrder({ r }: { r: ChatResponse }) {
   )
 }
 
-function BotAnswer({ r, onCite }: { r: ChatResponse; onCite: (c: Citation) => void }) {
+const LISTEN_LABEL: Record<string, string> = { ur: 'سنیں', roman_ur: 'Sunein', en: 'Listen' }
+
+function spokenText(r: ChatResponse) {
+  if (r.spoken) return { text: r.spoken, language: r.language === 'en' ? 'en' : 'ur' }
+  const parts = [r.safety_warning, r.answer, ...r.steps].filter(Boolean)
+  return { text: parts.join(r.language === 'en' ? '. ' : '۔ '), language: r.language }
+}
+
+function ListenButton({ r, autoplay }: { r: ChatResponse; autoplay?: boolean }) {
+  const s = useSpeak()
+  const started = useRef(false)
+  const { text, language } = spokenText(r)
+  useEffect(() => {
+    // Asked by voice: answer by voice, the technician's hands are busy.
+    if (autoplay && !started.current && text) {
+      started.current = true
+      void s.speak(text, language)
+    }
+  }, [autoplay]) // eslint-disable-line react-hooks/exhaustive-deps
+  if (!text) return null
+  return (
+    <div dir="ltr">
+      <Button variant="secondary" onClick={() => s.toggle(text, language)} disabled={s.state === 'loading'} className="min-h-9 text-xs" aria-label={s.state === 'playing' ? 'Stop reading aloud' : 'Read the answer aloud'}>
+        {s.state === 'loading' ? <Loader2 size={15} className="animate-spin" aria-hidden /> : s.state === 'playing' ? <Square size={15} aria-hidden /> : <Volume2 size={15} aria-hidden />}
+        <span className={cn(r.language === 'ur' && 'urdu')}>{s.state === 'playing' ? 'Stop' : LISTEN_LABEL[r.language] ?? 'Listen'}</span>
+      </Button>
+    </div>
+  )
+}
+
+function VisionCard({ v }: { v: PhotoVision }) {
+  const plate = Object.entries(v.nameplate ?? {}).filter(([, val]) => val !== '' && val != null)
+  return (
+    <div className="flex flex-col gap-1 rounded-lg border border-slate-200 bg-white p-2 text-xs" dir="ltr">
+      <p className="flex items-center gap-1 font-semibold text-slate-700">
+        <ScanEye size={14} aria-hidden /> What Ustad sees{v.equipment ? `: ${v.equipment}` : ''}
+        {v.confidence && <span className="ml-auto font-normal text-slate-500">confidence {v.confidence}</span>}
+      </p>
+      <p className="text-slate-700">{v.what_i_see}</p>
+      {v.issues && v.issues.length > 0 && <p className="text-red-800">Visible: {v.issues.join(', ')}</p>}
+      {plate.length > 0 && (
+        <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
+          {plate.map(([k, val]) => (
+            <div key={k} className="contents">
+              <dt className="text-slate-500">{k.replace(/_/g, ' ')}</dt>
+              <dd className="font-medium">{String(val)}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </div>
+  )
+}
+
+function BotAnswer({ r, onCite, autoplay }: { r: ChatResponse; onCite: (c: Citation) => void; autoplay?: boolean }) {
   const urdu = r.language === 'ur'
   return (
     <div className="flex flex-col gap-2" dir={urdu ? 'rtl' : 'ltr'}>
@@ -110,6 +170,7 @@ function BotAnswer({ r, onCite }: { r: ChatResponse; onCite: (c: Citation) => vo
         </p>
       )}
       <Bubble text={r.answer} />
+      <ListenButton r={r} autoplay={autoplay} />
       {r.steps.length > 0 && (
         <ol className={cn('flex list-decimal flex-col gap-1 ps-5 text-sm', urdu && 'urdu')}>
           {r.steps.map((s, i) => (
@@ -121,6 +182,24 @@ function BotAnswer({ r, onCite }: { r: ChatResponse; onCite: (c: Citation) => vo
         <p className={cn('flex items-start gap-1.5 rounded-lg bg-slate-100 px-2 py-1.5 text-sm', urdu && 'urdu')}>
           <History size={16} className="mt-0.5 shrink-0" aria-hidden /> {r.history_note}
         </p>
+      )}
+      {r.team_fixes?.length > 0 && (
+        <details className="rounded-lg border border-teal-200 bg-teal-50 px-2 py-1.5 text-xs" dir="ltr" open={!r.history_note}>
+          <summary className="flex cursor-pointer items-center gap-1 font-semibold text-brand">
+            <Lightbulb size={14} aria-hidden /> Team know-how ({r.team_fixes.length})
+          </summary>
+          <ul className="mt-1 flex flex-col gap-1.5">
+            {r.team_fixes.map((f) => (
+              <li key={f.code} dir="auto">
+                <span className="font-medium">
+                  {f.technician ?? 'Technician'} · {f.display_name} · {fmtDate(f.date)}:
+                </span>{' '}
+                {f.root_cause ? `${f.root_cause}. ` : ''}
+                {f.fix_notes}
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
       {r.citations.length > 0 && (
         <div className="flex flex-wrap gap-1.5" dir="ltr">
@@ -161,56 +240,6 @@ function BotAnswer({ r, onCite }: { r: ChatResponse; onCite: (c: Citation) => vo
   )
 }
 
-type RecState = 'idle' | 'recording' | 'transcribing'
-
-function useVoice(onText: (text: string) => void) {
-  const [state, setState] = useState<RecState>('idle')
-  const rec = useRef<MediaRecorder | null>(null)
-  const timer = useRef<number | undefined>(undefined)
-  const supported = typeof window !== 'undefined' && 'MediaRecorder' in window && !!navigator.mediaDevices?.getUserMedia
-
-  const stop = () => {
-    window.clearTimeout(timer.current)
-    if (rec.current?.state === 'recording') rec.current.stop()
-  }
-  const start = async () => {
-    let stream: MediaStream
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-    } catch {
-      toast.error('Microphone permission was blocked. Allow it in the browser address bar, or type instead.')
-      return
-    }
-    const r = new MediaRecorder(stream)
-    const parts: Blob[] = []
-    r.ondataavailable = (e) => e.data.size && parts.push(e.data)
-    r.onstop = async () => {
-      stream.getTracks().forEach((t) => t.stop())
-      const blob = new Blob(parts, { type: r.mimeType || 'audio/webm' })
-      if (blob.size < 1500) {
-        setState('idle')
-        toast.error('Recording was too short. Tap the mic, speak, then tap again.')
-        return
-      }
-      setState('transcribing')
-      try {
-        const { text } = await transcribe(blob)
-        onText(text)
-      } catch (e) {
-        toast.error((e as Error).message)
-      } finally {
-        setState('idle')
-      }
-    }
-    rec.current = r
-    r.start()
-    setState('recording')
-    timer.current = window.setTimeout(stop, 30_000) // hard cap: 30 s
-  }
-  useEffect(() => () => stop(), [])
-  return { state, supported, toggle: () => (state === 'recording' ? stop() : state === 'idle' ? void start() : undefined) }
-}
-
 export function AssistantPage() {
   const [params] = useSearchParams()
   const [machineId, setMachineId] = useState<number | null>(params.get('machine') ? Number(params.get('machine')) : null)
@@ -223,18 +252,33 @@ export function AssistantPage() {
 
   const chat = useMutation({
     mutationFn: sendChat,
-    onSuccess: (res) => setMsgs((m) => [...m, { role: 'bot', res }]),
+    onSuccess: (res, vars) => setMsgs((m) => [...m, { role: 'bot', res, autoplay: vars.input_mode === 'voice' }]),
     onError: (e: Error) => setMsgs((m) => [...m, { role: 'error', text: e.message }]),
   })
+
+  const fileRef = useRef<HTMLInputElement>(null)
+  const photo = useMutation({
+    mutationFn: async ({ file, note }: { file: File; note: string }) => diagnosePhoto(await shrinkPhoto(file), note, machineId, SESSION),
+    onSuccess: (r) => setMsgs((m) => [...m, { role: 'bot', res: r.answer, vision: r.vision }]),
+    onError: (e: Error) => setMsgs((m) => [...m, { role: 'error', text: e.message }]),
+  })
+  const busy = chat.isPending || photo.isPending
   useEffect(() => {
     // Braces matter: newer browsers return a Promise from scrollIntoView, and React treats an
     // effect's return value as its cleanup function.
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
-  }, [msgs, chat.isPending])
+  }, [msgs, chat.isPending, photo.isPending])
+  const onPhoto = (file: File | undefined) => {
+    if (!file || busy) return
+    const note = text.trim()
+    setMsgs((m) => [...m, { role: 'user', text: note, image: URL.createObjectURL(file) }])
+    setText('')
+    photo.mutate({ file, note })
+  }
 
   const send = (message: string, mode: 'text' | 'voice' = 'text') => {
     const t = message.trim()
-    if (!t || chat.isPending) return
+    if (!t || busy) return
     setMsgs((m) => [...m, { role: 'user', text: t }])
     setText('')
     chat.mutate({ message: t, machine_id: machineId, session_id: SESSION, input_mode: mode })
@@ -293,12 +337,14 @@ export function AssistantPage() {
         <div className="flex flex-col gap-3">
           {msgs.map((m, i) =>
             m.role === 'user' ? (
-              <div key={i} className="ml-auto max-w-[85%] rounded-2xl rounded-br-sm bg-brand px-3 py-2 text-sm text-white">
-                <Bubble text={m.text} mine />
+              <div key={i} className="ml-auto flex max-w-[85%] flex-col gap-1.5 rounded-2xl rounded-br-sm bg-brand px-3 py-2 text-sm text-white">
+                {m.image && <img src={m.image} alt="Photo sent to Ustad" className="max-h-48 rounded-lg object-cover" />}
+                {m.text && <Bubble text={m.text} mine />}
               </div>
             ) : m.role === 'bot' ? (
-              <div key={i} className="max-w-[92%] rounded-2xl rounded-bl-sm bg-slate-50 px-3 py-2 text-sm">
-                <BotAnswer r={m.res} onCite={setCite} />
+              <div key={i} className="flex max-w-[92%] flex-col gap-2 rounded-2xl rounded-bl-sm bg-slate-50 px-3 py-2 text-sm">
+                {m.vision && <VisionCard v={m.vision} />}
+                <BotAnswer r={m.res} onCite={setCite} autoplay={m.autoplay} />
               </div>
             ) : (
               <div key={i} role="alert" className="max-w-[92%] rounded-2xl bg-red-50 px-3 py-2 text-sm text-red-800">
@@ -306,7 +352,11 @@ export function AssistantPage() {
               </div>
             ),
           )}
-          {chat.isPending && <div className="w-fit animate-pulse rounded-2xl bg-slate-100 px-3 py-2 text-sm text-slate-500">Ustad soch raha hai…</div>}
+          {busy && (
+            <div className="w-fit animate-pulse rounded-2xl bg-slate-100 px-3 py-2 text-sm text-slate-500">
+              {photo.isPending ? 'Ustad photo dekh raha hai…' : 'Ustad soch raha hai…'}
+            </div>
+          )}
           <div ref={endRef} />
         </div>
       </div>
@@ -325,18 +375,28 @@ export function AssistantPage() {
             className={cn('w-full resize-none rounded-xl border border-slate-300 px-3 py-2 text-sm', isUrduScript(text) && 'urdu')}
           />
         </label>
+        <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden onChange={(e) => { onPhoto(e.target.files?.[0]); e.target.value = '' }} />
+        <Button
+          variant="secondary"
+          onClick={() => fileRef.current?.click()}
+          disabled={busy}
+          className="min-h-12 px-4"
+          aria-label="Send a photo of the machine, part or nameplate"
+        >
+          <Camera size={18} aria-hidden />
+        </Button>
         {voice.supported && (
           <Button
             variant={voice.state === 'recording' ? 'primary' : 'secondary'}
             onClick={voice.toggle}
-            disabled={voice.state === 'transcribing' || chat.isPending}
+            disabled={voice.state === 'transcribing' || busy}
             className={cn('min-h-12 px-4', voice.state === 'recording' && 'animate-pulse bg-red-600 hover:bg-red-700')}
             aria-label={voice.state === 'recording' ? 'Stop recording' : 'Speak your question (Urdu or English)'}
           >
             {voice.state === 'recording' ? <Square size={18} aria-hidden /> : voice.state === 'transcribing' ? <Loader2 size={18} className="animate-spin" aria-hidden /> : <Mic size={18} aria-hidden />}
           </Button>
         )}
-        <Button type="submit" disabled={!text.trim() || chat.isPending} className="min-h-12 px-4" aria-label="Send">
+        <Button type="submit" disabled={!text.trim() || busy} className="min-h-12 px-4" aria-label="Send">
           <Send size={18} aria-hidden />
         </Button>
       </form>

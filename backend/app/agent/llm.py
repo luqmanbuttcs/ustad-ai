@@ -99,6 +99,30 @@ class FailoverLLM:
                 log.warning("llm.failover provider=%s error=%s", name, self.last_error[name])
         raise LLMUnavailable("all LLM providers failed or none configured")
 
+    def json_vision(self, system: str, text: str, image_data_url: str) -> LLMResult:
+        """Same failover, with one image (data URL). Groq uses its vision model, Gemini its chat model."""
+        vision_model = {"groq": get_settings().groq_vision_model}
+        content = [{"type": "text", "text": text}, {"type": "image_url", "image_url": {"url": image_data_url}}]
+        for name, model, client in self.providers:
+            model = vision_model.get(name, model)
+            t0 = time.time()
+            try:
+                kwargs = {"response_format": {"type": "json_object"}} if name == "groq" else {}
+                resp = client.chat.completions.create(  # type: ignore[attr-defined]
+                    model=model,
+                    temperature=0.1,
+                    messages=[{"role": "system", "content": system}, {"role": "user", "content": content}],
+                    **kwargs,
+                )
+                data = parse_json(resp.choices[0].message.content or "")
+                ms = int((time.time() - t0) * 1000)
+                log.info("llm.vision provider=%s model=%s latency_ms=%d", name, model, ms)
+                return LLMResult(data, name, model, ms)
+            except Exception as exc:
+                self.last_error[name] = f"{type(exc).__name__}: {str(exc)[:200]}"
+                log.warning("llm.vision.failover provider=%s error=%s", name, self.last_error[name])
+        raise LLMUnavailable("no vision provider available")
+
 
 _llm: LLM | None = None
 

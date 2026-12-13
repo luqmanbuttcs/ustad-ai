@@ -15,7 +15,7 @@ from app.db import models as m
 from app.db.session import get_db
 from app.errors import ApiError
 from app.ml.constants import COMPONENT_NAMES
-from app.services import workorders
+from app.services import knowledge, workorders
 from app.services.sim_clock import get_now
 
 router = APIRouter(prefix="/api", tags=["work-orders"])
@@ -41,6 +41,9 @@ class WorkOrderOut(BaseModel):
     created_at: datetime
     updated_at: datetime
     closed_at: datetime | None
+    root_cause: str | None = None
+    fix_notes: str | None = None
+    parts_used: str | None = None
 
 
 class WorkOrderIn(BaseModel):
@@ -55,6 +58,10 @@ class WorkOrderIn(BaseModel):
 class WorkOrderPatch(BaseModel):
     status: Status | None = None
     assignee_id: int | None = None
+    # what the technician found and did; saved to the team know-how log
+    root_cause: str | None = Field(default=None, max_length=200)
+    fix_notes: str | None = Field(default=None, max_length=2000)
+    parts_used: str | None = Field(default=None, max_length=200)
 
 
 def out(wo: m.WorkOrder) -> WorkOrderOut:
@@ -76,6 +83,9 @@ def out(wo: m.WorkOrder) -> WorkOrderOut:
         created_at=wo.created_at,
         updated_at=wo.updated_at,
         closed_at=wo.closed_at,
+        root_cause=wo.root_cause,
+        fix_notes=wo.fix_notes,
+        parts_used=wo.parts_used,
     )
 
 
@@ -126,11 +136,22 @@ def update_work_order(wo_id: int, body: WorkOrderPatch, db: Session = Depends(ge
             raise ApiError(404, "TECH_NOT_FOUND", "Technician not found")
         wo.assignee_id = body.assignee_id
         wo.updated_at = now
+    for field in ("root_cause", "fix_notes", "parts_used"):
+        val = getattr(body, field)
+        if val is not None:
+            setattr(wo, field, val.strip() or None)
+            wo.updated_at = now
     if body.status:
         workorders.set_status(db, wo, body.status, now)
     db.commit()
     db.refresh(wo)
     return out(wo)
+
+
+@router.get("/knowledge")
+def knowledge_log(q: str = "", component: str | None = None, db: Session = Depends(get_db)) -> list[dict]:
+    """Team know-how: closed work orders with the technician's fix notes, newest first."""
+    return knowledge.search(db, q, component)
 
 
 @router.get("/technicians")
@@ -172,7 +193,7 @@ def alerts(limit: int = 30, db: Session = Depends(get_db)) -> dict:
 
 @router.get("/work-orders/kpis")
 def kpis(db: Session = Depends(get_db)) -> dict:
-    rows = db.scalars(select(m.WorkOrder)).all()
+    rows = db.scalars(select(m.WorkOrder).where(m.WorkOrder.source != "history")).all()
     done = [w for w in rows if w.status == "done" and w.closed_at]
     hours = [(w.closed_at - w.created_at).total_seconds() / 3600 for w in done]
     auto = [w for w in rows if w.source == "auto_alert"]

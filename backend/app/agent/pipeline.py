@@ -86,7 +86,7 @@ def answer(db: Session, message: str, machine_id: int | None = None, language: s
         comp = health["likely_component"]
     kind = plan.get("manual_kind") if plan.get("manual_kind") in ("motor", "pump") else None
     hits, found = search_manual(str(plan.get("english_query") or message), kind=kind)
-    history = search_history(db, get_now(db), mid, comp) if (mid or comp) else {"refs": [], "fleet": None}
+    history = search_history(db, get_now(db), mid, comp) if (mid or comp) else {"refs": [], "fleet": None, "fixes": []}
 
     suggested = None
     if mid:
@@ -102,6 +102,7 @@ def answer(db: Session, message: str, machine_id: int | None = None, language: s
         "health": health,
         "history_refs": history["refs"],
         "fleet": history["fleet"],
+        "team_fixes": history["fixes"],
         "suggested_work_order": suggested,
         "plan": {"english_query": plan.get("english_query"), "component_guess": comp, "intent": plan.get("intent")},
     }
@@ -123,6 +124,7 @@ def answer(db: Session, message: str, machine_id: int | None = None, language: s
             "machine_health": health,
             "repair_history": history["refs"],
             "fleet_history": history["fleet"],
+            "team_fix_log": history["fixes"],
         }
         user = f"TECHNICIAN MESSAGE:\n{message}\n\nCONTEXT:\n{json.dumps(context, ensure_ascii=False, default=str)}"
         try:
@@ -142,6 +144,7 @@ def answer(db: Session, message: str, machine_id: int | None = None, language: s
                 "safety_warning": str(d.get("safety_warning") or "") or None,
                 "steps": [str(s) for s in d.get("steps", [])][:8],
                 "history_note": str(d.get("history_note") or "") or None,
+                "spoken": str(d.get("spoken") or "") or None,
                 "citations": valid if d.get("found", True) else [],
                 "found": bool(d.get("found", True)),
                 "provider": provider,
@@ -157,6 +160,7 @@ def answer(db: Session, message: str, machine_id: int | None = None, language: s
             "safety_warning": SAFETY_TEXT[lang],
             "steps": [],
             "history_note": None,
+            "spoken": None,
             "citations": citations(),
             "found": True,
             "provider": "fallback",
@@ -168,6 +172,7 @@ def answer(db: Session, message: str, machine_id: int | None = None, language: s
         "safety_warning": None,
         "steps": [],
         "history_note": None,
+        "spoken": None,
         "citations": [],
         "found": False,
         "provider": provider,

@@ -1,11 +1,19 @@
-"""/api/voice/transcribe: speech -> text with Groq Whisper (Urdu, Roman Urdu speakers, English)."""
+"""/api/voice: speech -> text (Groq Whisper) and text -> speech (spoken Urdu replies).
+
+/transcribe: Urdu, Roman Urdu and English speakers.
+/speak: reads the answer aloud with a Pakistani Urdu neural voice (edge-tts), so a technician
+with oily hands can listen instead of reading. The browser's own voice is the fallback.
+"""
 
 from __future__ import annotations
 
+import hashlib
 import logging
 import re
+from collections import OrderedDict
 
-from fastapi import APIRouter, File, Form, UploadFile
+from fastapi import APIRouter, File, Form, Response, UploadFile
+from pydantic import BaseModel, Field
 
 from app.agent.language import detect_language
 from app.config import get_settings
@@ -67,3 +75,42 @@ async def transcribe(file: UploadFile = File(...), language: str = Form("auto"))
     if not text:
         raise ApiError(422, "NO_SPEECH", "No speech detected. Please try again closer to the mic.")
     return {"text": text, "language": detect_language(text)}
+
+
+VOICES = {"ur": "ur-PK-AsadNeural", "roman_ur": "ur-PK-AsadNeural", "en": "en-IN-PrabhatNeural"}
+_CACHE: OrderedDict[str, bytes] = OrderedDict()  # small LRU: replays and repeated demo answers are instant
+
+
+class SpeakIn(BaseModel):
+    text: str = Field(min_length=1, max_length=3000)
+    language: str = "ur"
+
+
+async def synthesize(text: str, language: str) -> bytes:
+    import edge_tts
+
+    voice = VOICES.get(language, VOICES["ur"])
+    key = hashlib.sha256(f"{voice}|{text}".encode()).hexdigest()
+    if key in _CACHE:
+        _CACHE.move_to_end(key)
+        return _CACHE[key]
+    audio = bytearray()
+    async for chunk in edge_tts.Communicate(text, voice, rate="-5%").stream():
+        if chunk["type"] == "audio":
+            audio.extend(chunk["data"])
+    if not audio:
+        raise RuntimeError("no audio returned")
+    _CACHE[key] = bytes(audio)
+    while len(_CACHE) > 64:
+        _CACHE.popitem(last=False)
+    return bytes(audio)
+
+
+@router.post("/speak")
+async def speak(body: SpeakIn) -> Response:
+    try:
+        audio = await synthesize(body.text.strip(), body.language)
+    except Exception as exc:  # network blocked or service down: the browser falls back to its own voice
+        log.warning("speak.failed %s", exc)
+        raise ApiError(503, "TTS_UNAVAILABLE", "Spoken reply is not available right now.") from exc
+    return Response(content=audio, media_type="audio/mpeg", headers={"Cache-Control": "private, max-age=3600"})

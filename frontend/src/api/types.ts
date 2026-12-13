@@ -146,11 +146,13 @@ export interface ChatResponse {
   safety_warning: string | null
   steps: string[]
   history_note: string | null
+  spoken?: string | null
   citations: Citation[]
   found: boolean
   history_refs: ChatHistoryRef[]
   fleet: { component: string; component_name: string; failures: number; machines: number } | null
   health: { machine: string; status: Status | 'unknown'; risk?: number; component_name?: string | null; reasons?: string[] } | null
+  team_fixes: TeamFix[]
   suggested_work_order: { machine_id: number; component: string | null; priority: 'P1' | 'P2' | 'P3'; problem: string } | null
   provider: 'groq' | 'gemini' | 'fallback'
   latency_ms: number
@@ -174,10 +176,26 @@ export interface WorkOrder {
   citations: { manual: string; page: number; snippet: string }[]
   assignee_id: number | null
   assignee_name: string | null
-  source: 'auto_alert' | 'chat' | 'manual'
+  source: 'auto_alert' | 'chat' | 'manual' | 'history'
   created_at: string
   updated_at: string
   closed_at: string | null
+  root_cause: string | null
+  fix_notes: string | null
+  parts_used: string | null
+}
+export interface TeamFix {
+  code: string
+  machine_id: number
+  display_name: string
+  component: string | null
+  component_name: string | null
+  technician: string | null
+  date: string
+  problem: string
+  root_cause: string | null
+  fix_notes: string
+  parts_used: string | null
 }
 export interface Technician { id: number; name: string; skill: string; shift: string; open_work_orders: number }
 export interface AlertItem {
@@ -201,3 +219,14 @@ export interface WoKpis {
   downtime_hours_avoided_est: number
   pkr_saved_est: number
 }
+
+export interface PhotoVision {
+  what_i_see: string
+  equipment: string | null
+  nameplate: Record<string, string | number> | null
+  issues: string[] | null
+  component_guess: string | null
+  confidence: 'high' | 'medium' | 'low' | null
+  provider: string
+}
+export interface PhotoDiagnosis { vision: PhotoVision; answer: ChatResponse }

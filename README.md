@@ -22,6 +22,9 @@ When a machine breaks in a Pakistani factory, the line stops and everyone waits 
 | 3 | Alerts: one email digest per event (Resend), optional WhatsApp (CallMeBot), always an in-app log, with a cooldown | Work Orders → Alerts |
 | 3 | Precision / recall / F1 report against a baseline | Reports |
 | 3 | Live deployment (Docker) | link above |
+| ⭐ Extra | **Team know-how:** closing a work order asks "what was wrong, what fixed it" (type or speak). Fixes become searchable and Ustad quotes them in answers and new work orders ("Naveed fixed the same fault on M-040 by cleaning the fan cowl") | Work Orders → Team know-how, Assistant |
+| ⭐ Extra | **Spoken replies:** every answer can be read aloud in a Pakistani Urdu voice, and plays automatically when the question was spoken (hands-free for a technician at the machine) | Assistant (Sunein / Listen) |
+| ⭐ Extra | **Photo diagnosis:** photograph a part, leak or nameplate. A vision model describes it, reads the nameplate, and the assistant answers with cited manual pages | Assistant (camera button) |
 | Judges | Paste or upload **new sensor rows** (CSV or form); messy CSVs are cleaned and explained | Live Test |
 
 ## Accuracy
@@ -49,14 +52,21 @@ flowchart LR
     X -->|turns 🔴| W[Auto work order: skill + shift] --> A[Email / WhatsApp / log alert]
     V[Voice or text: Urdu · Roman Urdu · EN] --> WH[Groq Whisper] --> P[Planner LLM: translate + classify]
     P --> M[Manual search: MiniLM vectors + BM25, page-level] & H[Repair history] & D
+    I[Photo: part, leak, nameplate] --> VL[Vision LLM: describe + read nameplate] --> P
+    K[Team know-how: fixes written when closing work orders] --> C
     M & H --> C[Composer LLM: answer in user's language, cites pages] --> T[Technician]
+    C --> TTS[Spoken Urdu reply]
+    W -.team tip.-> K
 ```
 - **LLMs:** Groq `openai/gpt-oss-120b` first, Google `gemini-3.6-flash` as automatic fallback. If both fail, the app shows the manual pages directly. It never shows a blank screen.
+- **Photo diagnosis:** Groq `qwen/qwen3.8-27b` (vision) first, Gemini as fallback. The photo is only described; the answer still comes from the manuals, so pages stay verifiable.
+- **Spoken replies:** Microsoft Edge neural voice `ur-PK-AsadNeural` via `edge-tts` (no key). If it is unreachable, the browser's own Urdu voice is used.
+- **Team know-how:** the 6 starter entries are example notes attached to real failures in the dataset (machine, date and part are real; the note text is illustrative). Everything closed in the app is added to the same log.
 - **Two LLM calls per question** (planner, then composer). Cited pages are checked against the retrieved pages, so the model cannot invent page numbers.
 - **Light enough for a 512 MB free server:** an int8 MiniLM embedder runs on onnxruntime, with no torch and no vector DB. The whole app uses about 300–400 MB RAM.
 
 ## Tech stack
-FastAPI · SQLAlchemy + SQLite · XGBoost · scikit-learn (Isolation Forest) · PyMuPDF · onnxruntime (MiniLM int8) · BM25 · Groq (gpt-oss + Whisper) · Gemini · React 19 · Vite · TypeScript · Tailwind v4 · TanStack Query · Recharts · Resend · Docker · Railway
+FastAPI · SQLAlchemy + SQLite · XGBoost · scikit-learn (Isolation Forest) · PyMuPDF · onnxruntime (MiniLM int8) · BM25 · Groq (gpt-oss, Qwen vision, Whisper) · Gemini · edge-tts · React 19 · Vite · TypeScript · Tailwind v4 · TanStack Query · Recharts · Resend · Docker · Railway
 
 ## Run it locally
 Requirements: Python 3.12+ and Node 20+.
@@ -78,14 +88,16 @@ npm install && npm run dev                          # open http://localhost:5173
 ```
 Or run everything in one container: `docker build -t ustadai . && docker run -p 10000:10000 --env-file .env ustadai`, then open http://localhost:10000.
 
-**Tests:** `cd backend && python -m pytest` runs 32 tests: model, API, telemetry cleaning, assistant, work orders and alerts.
+**Tests:** `cd backend && python -m pytest` runs 37 tests: model, API, telemetry cleaning, assistant, work orders, alerts, team know-how, spoken replies and photo diagnosis.
 
 ## Demo script (for judges)
 1. **Dashboard:** machines sorted worst first. Open a 🔴 machine to see the risk trend, the reasons and the normal ranges.
 2. Click **+24h** on the simulated clock. M-003 turns 🔴, a work order is created and assigned, and the email alert goes out.
 3. **Assistant:** pick the machine and ask, or tap the mic and say, *"motor bohat garam ho rahi hai"*. You get safety steps in Roman Urdu with manual page chips. Click a chip to read the page.
 4. **Live Test:** paste your own sensor rows. Extreme values turn the machine 🔴 immediately, with the reason.
-5. **Reports:** precision, recall and F1 against the baseline.
+5. **Assistant, camera button:** send a photo of a motor, pump, leak or nameplate. Ustad says what it sees and gives cited steps.
+6. **Work Orders:** close an order with "what fixed it", then open **Team know-how**: the fix is now searchable and quoted in the next answer.
+7. **Reports:** precision, recall and F1 against the baseline.
 
 ## Data & credits
 - Microsoft Azure Predictive Maintenance dataset (Kaggle: `arnabbiswas1/microsoft-azure-predictive-maintenance`). The sim clock replays Dec 2015.

@@ -32,6 +32,7 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai/"
     gemini_chat_model: str = "gemini-3.6-flash"
+    groq_vision_model: str = "qwen/qwen3.8-27b"  # photo diagnosis; Gemini chat model is the fallback
     llm_timeout_seconds: int = 20
 
     # alerts (Level 3)

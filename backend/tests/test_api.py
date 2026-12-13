@@ -151,3 +151,50 @@ def test_voice_without_key_is_clear_error(client):
     r = client.post("/api/voice/transcribe", files={"file": ("a.webm", b"1234", "audio/webm")})
     assert r.status_code == 503
     assert r.json()["error"]["code"] == "VOICE_UNAVAILABLE"
+
+
+def test_team_know_how_loop(client):
+    # seeded fixes from real dataset failures are searchable, in Roman Urdu too
+    log = client.get("/api/knowledge").json()
+    assert len(log) >= 6 and all(f["fix_notes"] for f in log)
+    assert any(f["display_name"] == "M-016" for f in client.get("/api/knowledge?q=coupling spider").json())
+    # a new auto work order quotes the latest proven fix for the same part
+    wo = client.get("/api/work-orders?machine_id=55").json()[0]
+    assert wo["steps"][-1].startswith("Team tip")
+    # closing with notes adds to the log; history orders don't count in KPIs
+    r = client.patch(
+        f"/api/work-orders/{wo['id']}",
+        json={"status": "done", "root_cause": "Terminal lug overheated", "fix_notes": "Lug badla, torque check kiya"},
+    ).json()
+    assert r["fix_notes"] == "Lug badla, torque check kiya"
+    assert client.get("/api/knowledge?q=torque").json()[0]["code"] == wo["code"]
+    k = client.get("/api/work-orders/kpis").json()
+    assert k["done"] <= len([w for w in client.get("/api/work-orders").json() if w["source"] != "history"])
+
+
+def test_history_tool_returns_team_fixes(client):
+    from app.agent.tools import search_history
+    from app.db.session import SessionLocal
+    from app.services.sim_clock import get_now
+
+    with SessionLocal() as db:
+        h = search_history(db, get_now(db), 3, "comp2")
+    assert h["fixes"] and h["fixes"][0]["component"] == "comp2"
+
+
+def test_speak_returns_audio_or_clean_503(client, monkeypatch):
+    from app.api import voice
+
+    async def fake(text, language):
+        return b"ID3fake-mp3"
+
+    monkeypatch.setattr(voice, "synthesize", fake)
+    r = client.post("/api/voice/speak", json={"text": "موٹر بند کریں", "language": "ur"})
+    assert r.status_code == 200 and r.headers["content-type"] == "audio/mpeg"
+
+    async def broken(text, language):
+        raise OSError("blocked")
+
+    monkeypatch.setattr(voice, "synthesize", broken)
+    r = client.post("/api/voice/speak", json={"text": "test", "language": "en"})
+    assert r.status_code == 503 and r.json()["error"]["code"] == "TTS_UNAVAILABLE"

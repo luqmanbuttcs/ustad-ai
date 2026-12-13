@@ -129,3 +129,62 @@ def test_is_english_filters_bundled_translations():
     assert is_english(en)
     assert not is_english(es)
     assert not is_english(pt)
+
+
+class FakeVisionLLM(FakeLLM):
+    def __init__(self, vision: dict, composer: dict):
+        super().__init__(composer)
+        self.vision = vision
+        self.seen_image = None
+
+    def json_vision(self, system, text, image_data_url):
+        self.seen_image = image_data_url
+        return LLMResult(self.vision, "groq", "fake-vision", 1)
+
+
+PNG = bytes.fromhex(
+    "89504e470d0a1a0a0000000d4948445200000001000000010806000000"
+    "1f15c4890000000d49444154789c6360000002000100e221bc330000000049454e44ae426082"
+)
+
+
+def test_photo_diagnosis_answers_with_citations(client):
+    fake = FakeVisionLLM(
+        {
+            "is_equipment": True,
+            "what_i_see": "An electric motor with heavy dust on the fan cover.",
+            "equipment": "electric motor",
+            "nameplate": {},
+            "issues": ["fan cover blocked with dust"],
+            "component_guess": "comp1",
+            "manual_kind": "motor",
+            "english_query": "motor overheating ventilation fan cover cleaning",
+            "confidence": "high",
+        },
+        {
+            "answer": "Clean the fan cover.",
+            "steps": ["Clean it"],
+            "cited_pages": [{"manual": "x", "page": 2}],
+            "found": True,
+        },
+    )
+    set_llm(fake)
+    r = client.post(
+        "/api/vision/diagnose",
+        files={"file": ("p.png", PNG, "image/png")},
+        data={"note": "motor garam ho rahi hai", "machine_id": "3"},
+    ).json()
+    assert fake.seen_image.startswith("data:image/png;base64,")
+    assert r["vision"]["equipment"] == "electric motor"
+    assert r["answer"]["language"] == "roman_ur" and r["answer"]["citations"]
+
+
+def test_photo_rejects_non_images_and_non_equipment(client):
+    r = client.post("/api/vision/diagnose", files={"file": ("a.txt", b"hi", "text/plain")})
+    assert r.status_code == 422 and r.json()["error"]["code"] == "BAD_IMAGE"
+    set_llm(FakeVisionLLM({"is_equipment": False, "what_i_see": "A cat."}, {}))
+    r = client.post("/api/vision/diagnose", files={"file": ("p.png", PNG, "image/png")})
+    assert r.json()["error"]["code"] == "NOT_EQUIPMENT"
+    set_llm(FakeLLM(fail=True))  # no json_vision at all
+    r = client.post("/api/vision/diagnose", files={"file": ("p.png", PNG, "image/png")})
+    assert r.status_code == 503

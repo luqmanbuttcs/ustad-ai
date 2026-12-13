@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from app import errors
-from app.api import chat, machines, reports, simulator, telemetry, voice, work_orders
+from app.api import chat, machines, reports, simulator, telemetry, vision, voice, work_orders
 from app.config import BACKEND_DIR, get_settings
 from app.db.seed import needs_seed, reset_and_seed
 from app.db.session import Base, SessionLocal, engine
@@ -58,6 +58,7 @@ if not get_settings().is_prod:
     )
 
 app.include_router(machines.router)
+app.include_router(vision.router)
 app.include_router(telemetry.router)
 app.include_router(simulator.router)
 app.include_router(reports.router)

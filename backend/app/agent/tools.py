@@ -108,4 +108,6 @@ def search_history(
             "failures": n,
             "machines": machines,
         }
-    return {"refs": refs, "fleet": fleet}
+    from app.services.knowledge import find_fixes
+
+    return {"refs": refs, "fleet": fleet, "fixes": find_fixes(db, before, machine_id, component)}

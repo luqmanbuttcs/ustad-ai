@@ -27,6 +27,101 @@ TECHNICIANS = [
     ("Kashif", "pump", "night"),
 ]
 
+# Example fix notes on REAL failures from the dataset (machine, date, part), written the way
+# technicians write in the register. They show the team-know-how loop on day one; every work order
+# closed in the app with notes is added to the same log. Marked source="history".
+PAST_FIXES = [
+    # (machine, failure date, component, technician, root cause, fix notes, parts)
+    (
+        16,
+        "2015-11-28 06:00",
+        "comp2",
+        "Bilal",
+        "Worn coupling element and 0.4 mm misalignment",
+        "Coupling ka rubber spider phata hua tha. Naya spider lagaya, dial gauge se alignment 0.05 mm tak ki, "
+        "foundation bolts tight kiye. Speed wapas 1480 rpm.",
+        "Coupling spider",
+    ),
+    (
+        29,
+        "2015-11-28 06:00",
+        "comp2",
+        "Usman",
+        "Missing shim under motor foot (soft foot)",
+        "Motor base ke neeche shim missing tha, rotor rub kar raha tha. Shims lagaye, re-align kiya, vibration normal.",
+        "Shim set",
+    ),
+    (
+        68,
+        "2015-11-28 06:00",
+        "comp1",
+        "Imran",
+        "Loose, burnt cable lug on one phase",
+        "One phase was 198 V. Terminal box lug loose and burnt. Replaced lug, cleaned terminals, "
+        "insulation test 120 MOhm OK.",
+        "Cable lug 35 mm2",
+    ),
+    (
+        40,
+        "2015-11-30 06:00",
+        "comp1",
+        "Naveed",
+        "Cooling fan cover choked with cotton fluff",
+        "Fan cowl par cotton ki tah jami hui thi, motor garam ho rahi thi. Air blow se saaf kiya, "
+        "temperature 15 C kam. Weekly cleaning list mein daal diya.",
+        None,
+    ),
+    (
+        76,
+        "2015-11-29 06:00",
+        "comp3",
+        "Asif",
+        "Pump ran dry at night (low tank level), seal burnt",
+        "Mechanical seal leak. Raat ko tank level kam tha aur pump dry chala. Seal badla, "
+        "low-level float switch theek kiya.",
+        "Mechanical seal",
+    ),
+    (
+        83,
+        "2015-11-27 06:00",
+        "comp4",
+        "Usman",
+        "Bearing grease contaminated with dust",
+        "Bearing se awaaz aa rahi thi, grease mein mitti mili hui thi. Bearing 6309 badla, "
+        "manual ke mutabiq grease bhari, seal cover lagaya.",
+        "Bearing 6309",
+    ),
+]
+
+
+def _seed_past_fixes(db: Session) -> None:
+    from datetime import timedelta
+
+    from app.services.workorders import PLAYBOOK
+
+    techs = {t.name: t.id for t in db.scalars(select(m.Technician)).all()}
+    for mid, when, comp, tech, cause, notes, parts in PAST_FIXES:
+        failed = pd.Timestamp(when).to_pydatetime()
+        db.add(
+            m.WorkOrder(
+                machine_id=mid,
+                component=comp,
+                problem=f"{comp} failure on M-{mid:03d}",
+                priority="P1",
+                status="done",
+                steps=list(PLAYBOOK[comp][1]),
+                citations=[],
+                assignee_id=techs.get(tech),
+                source="history",
+                created_at=failed - timedelta(hours=2),
+                updated_at=failed + timedelta(hours=5),
+                closed_at=failed + timedelta(hours=5),
+                root_cause=cause,
+                fix_notes=notes,
+                parts_used=parts,
+            )
+        )
+
 
 def _bulk(db: Session, table, df: pd.DataFrame) -> None:
     if len(df):
@@ -63,6 +158,8 @@ def reset_and_seed(db: Session, raw_dir: Path = RAW, art_dir: Path = ART) -> Non
 
     for name, skill, shift in TECHNICIANS:
         db.add(m.Technician(name=name, skill=skill, shift=shift))
+    db.flush()
+    _seed_past_fixes(db)
     db.add(m.SimState(id=1, sim_now=pd.Timestamp(get_settings().sim_start).to_pydatetime()))
     db.add(m.Meta(key="schema_version", value=str(m.SCHEMA_VERSION)))
     db.commit()

@@ -9,7 +9,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.session import Base
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2  # 2: work order fix notes (team know-how)
 
 
 def _utcnow() -> datetime:
@@ -114,11 +114,15 @@ class WorkOrder(Base):
     steps: Mapped[list] = mapped_column(JSON, default=list)
     citations: Mapped[list] = mapped_column(JSON, default=list)
     assignee_id: Mapped[int | None] = mapped_column(ForeignKey("technicians.id"), nullable=True)
-    source: Mapped[str] = mapped_column(String(15))  # auto_alert | chat | manual
+    source: Mapped[str] = mapped_column(String(15))  # auto_alert | chat | manual | history
     prediction_id: Mapped[int | None] = mapped_column(ForeignKey("predictions.id"), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime)  # sim time
     updated_at: Mapped[datetime] = mapped_column(DateTime)
     closed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    # filled in by the technician when closing: what was really wrong and what fixed it
+    root_cause: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    fix_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    parts_used: Mapped[str | None] = mapped_column(String(200), nullable=True)
     assignee: Mapped[Technician | None] = relationship(lazy="joined")
 
     @property

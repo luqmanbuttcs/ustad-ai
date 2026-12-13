@@ -137,14 +137,20 @@ def create(
     prediction_id: int | None = None,
     steps: list[str] | None = None,
 ) -> m.WorkOrder:
+    from app.services.knowledge import team_tip
+
     tech = pick_technician(db, component, at)
+    steps = list(steps or PLAYBOOK.get(component or "", GENERIC)[1])
+    tip = team_tip(db, component, at)
+    if tip and source != "history":
+        steps.append(tip)
     wo = m.WorkOrder(
         machine_id=machine_id,
         component=component,
         problem=problem,
         priority=priority,
         status="open",
-        steps=steps or list(PLAYBOOK.get(component or "", GENERIC)[1]),
+        steps=steps,
         citations=_citations(component),
         assignee_id=tech.id if tech else None,
         source=source,
