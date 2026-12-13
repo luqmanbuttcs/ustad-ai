@@ -1,17 +1,5 @@
----
-title: UstadAI
-emoji: 🛠️
-colorFrom: green
-colorTo: blue
-sdk: docker
-app_port: 7860
-pinned: false
-short_description: AI maintenance engineer for Pakistani factories
----
+# Hugging Face Space (not used)
 
-# UstadAI (استاد)
-
-AI maintenance engineer: predicts machine failures 24 h ahead, answers technicians in Urdu / Roman Urdu / English
-from the equipment manuals (with page numbers), and raises work orders + alerts automatically.
-
-Source code: https://github.com/luqmanbuttcs/ustad-ai
+Hugging Face now requires a paid plan for Docker Spaces (Dec 2026), so UstadAI deploys to Render's
+free tier instead, using the root `Dockerfile` and `render.yaml`. This folder is kept only for
+reference in case a paid Space is available later.

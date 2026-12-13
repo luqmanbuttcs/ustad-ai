@@ -1,4 +1,4 @@
-"""Hybrid manual search: Chroma vectors + BM25 keywords, fused with Reciprocal Rank Fusion."""
+"""Hybrid manual search: MiniLM vectors (numpy cosine) + BM25 keywords, fused with Reciprocal Rank Fusion."""
 
 from __future__ import annotations
 
@@ -7,9 +7,10 @@ import logging
 import re
 from pathlib import Path
 
+import numpy as np
 from rank_bm25 import BM25Okapi
 
-from app.rag.ingest import COLLECTION, RAG_DIR, use_local_embedding_model
+from app.rag.ingest import EMBEDDINGS, RAG_DIR
 
 log = logging.getLogger(__name__)
 RRF_K = 60
@@ -24,13 +25,14 @@ def tokenize(text: str) -> list[str]:
 
 class Retriever:
     def __init__(self, rag_dir: Path = RAG_DIR):
-        import chromadb
-
-        use_local_embedding_model()
         self.chunks: list[dict] = json.loads((rag_dir / "chunks.json").read_text(encoding="utf-8"))
         self.by_id = {c["id"]: c for c in self.chunks}
         self.bm25 = BM25Okapi([tokenize(c["text"]) for c in self.chunks]) if self.chunks else None
-        self.col = chromadb.PersistentClient(path=str(rag_dir / "chroma")).get_collection(COLLECTION)
+        vec_file = rag_dir / EMBEDDINGS
+        self.vectors = np.load(vec_file) if vec_file.exists() else None
+        if self.vectors is not None and len(self.vectors) != len(self.chunks):
+            log.warning("embeddings.npy does not match chunks.json; re-run python -m app.rag.ingest")
+            self.vectors = None
         self.manuals = sorted({(c["manual"], c["kind"]) for c in self.chunks})
 
     def search(self, query: str, k: int = 4, kind: str | None = None) -> tuple[list[dict], bool]:
@@ -39,8 +41,16 @@ class Retriever:
             return [], False
         where = {"kind": kind} if kind and any(kd == kind for _, kd in self.manuals) else None
         try:
-            res = self.col.query(query_texts=[query], n_results=min(10, len(self.chunks)), where=where)
-            vec_ids, vec_sims = res["ids"][0], [1 - d for d in res["distances"][0]]
+            if self.vectors is None:
+                raise RuntimeError("no embeddings")
+            from app.rag.embedder import get_embedder
+
+            sims = self.vectors @ get_embedder().embed([query])[0]
+            if where:
+                sims = np.where([c["kind"] == kind for c in self.chunks], sims, -1.0)
+            idx = np.argsort(-sims)[:10]
+            vec_ids = [self.chunks[i]["id"] for i in idx if sims[i] > -1.0]
+            vec_sims = [float(sims[i]) for i in idx if sims[i] > -1.0]
         except Exception as exc:  # embedder missing/offline: keyword search still answers
             log.warning("vector search unavailable (%s); using keyword search only", exc)
             vec_ids, vec_sims = [], []

@@ -17,8 +17,8 @@ backend/ustad.db*
 backend/*.db
 backend/*.db-*
 
-# local embedding model (copied/downloaded, ~90 MB)
-backend/models/
+# full-size embedding model (local only; the app uses the committed int8 copy in backend/models/minilm-int8)
+backend/models/all-MiniLM-L6-v2/
 
 # ---- frontend ----
 node_modules/

@@ -1,4 +1,4 @@
-"""Manual PDFs -> page-level chunks -> Chroma (vectors) + chunks.json (for BM25).
+"""Manual PDFs -> page-level chunks -> chunks.json (text, for BM25) + embeddings.npy (vectors).
 
 Run from backend/:  python -m app.rag.ingest
 Chunks never cross a page, so every answer can cite an exact page number.
@@ -19,10 +19,7 @@ from app.config import BACKEND_DIR
 log = logging.getLogger(__name__)
 MANUALS_DIR = BACKEND_DIR / "data" / "manuals"
 RAG_DIR = BACKEND_DIR / "artifacts" / "rag"
-COLLECTION = "manuals"
-# Local copy of Chroma's default embedding model (all-MiniLM-L6-v2, ONNX). If present, it is used
-# instead of downloading from S3, which can time out on some networks. Not committed to git.
-LOCAL_MODEL_DIR = BACKEND_DIR / "models" / "all-MiniLM-L6-v2"
+EMBEDDINGS = "embeddings.npy"
 CHUNK_CHARS = 900
 OVERLAP = 150
 
@@ -42,28 +39,6 @@ def is_english(text: str) -> bool:
     en = sum(w in _EN for w in words)
     other = sum(w in _OTHER for w in words)
     return en >= other
-
-
-def use_local_embedding_model(model_dir: Path = LOCAL_MODEL_DIR) -> bool:
-    """Point Chroma's default embedder at backend/models if the model is there.
-
-    model.onnx may arrive split into model.onnx.part1, part2, ... (to fit file-copy limits);
-    the parts are joined on first use.
-    """
-    onnx = model_dir / "onnx"
-    model = onnx / "model.onnx"
-    parts = sorted(onnx.glob("model.onnx.part*"), key=lambda p: int(p.suffix.removeprefix(".part")))
-    if not model.exists() and parts:
-        with model.open("wb") as out:
-            for part in parts:
-                out.write(part.read_bytes())
-        log.info("joined %d model parts into %s", len(parts), model)
-    if not (model.exists() and (onnx / "tokenizer.json").exists()):
-        return False
-    from chromadb.utils.embedding_functions.onnx_mini_lm_l6_v2 import ONNXMiniLM_L6_V2
-
-    ONNXMiniLM_L6_V2.DOWNLOAD_PATH = model_dir
-    return True
 
 
 def manual_meta(pdf: Path) -> dict:
@@ -140,26 +115,21 @@ def extract_chunks(pdf: Path) -> list[dict]:
 
 
 def build_index(manuals_dir: Path = MANUALS_DIR, out_dir: Path = RAG_DIR) -> int:
-    import chromadb
+    import numpy as np
 
-    use_local_embedding_model()
+    from app.rag.embedder import get_embedder
+
     pdfs = sorted(manuals_dir.glob("*.pdf"))
     chunks = [c for pdf in pdfs for c in extract_chunks(pdf)]
+    vectors = get_embedder().embed([c["text"] for c in chunks])
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "chunks.json").write_text(json.dumps(chunks, ensure_ascii=False), encoding="utf-8")
-    client = chromadb.PersistentClient(path=str(out_dir / "chroma"))
-    try:
-        client.delete_collection(COLLECTION)
-    except Exception:
-        pass
-    col = client.create_collection(COLLECTION, metadata={"hnsw:space": "cosine"})
-    for i in range(0, len(chunks), 200):
-        batch = chunks[i : i + 200]
-        col.add(
-            ids=[c["id"] for c in batch],
-            documents=[c["text"] for c in batch],
-            metadatas=[{k: c[k] for k in ("manual", "kind", "file", "page")} for c in batch],
-        )
+    np.save(out_dir / EMBEDDINGS, vectors)
+    old = out_dir / "chroma"  # from earlier versions
+    if old.exists():
+        import shutil
+
+        shutil.rmtree(old, ignore_errors=True)
     log.info("indexed %d chunks from %d manual(s): %s", len(chunks), len(pdfs), [p.name for p in pdfs])
     return len(chunks)
 

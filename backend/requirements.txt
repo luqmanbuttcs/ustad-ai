@@ -21,6 +21,7 @@ pytest==9.1.1
 ruff==0.17.7
 # manual search (RAG) + LLM
 pymupdf==2.2
-chromadb==1.5.9
+onnxruntime==1.32.0
+tokenizers==0.23.3
 rank-bm25==0.2.2
 openai==3.68.0
