@@ -107,6 +107,8 @@ Or run everything in one container: `docker build -t ustadai . && docker run -p 
 - all-MiniLM-L6-v2 (sentence-transformers, Apache-2.0), int8 ONNX.
 
 ## Team
+<img src="frontend/public/luqman.jpg" alt="Muhammad Luqman Butt" width="96" height="96" align="left" style="border-radius:50%;margin-right:12px">
+
 **Muhammad Luqman Butt** (solo): ML model, backend, RAG assistant, voice and vision, frontend, deployment.
 - LinkedIn: https://www.linkedin.com/in/muhammad-luqman-butt/
 - GitHub: https://github.com/luqmanbuttcs

@@ -8,7 +8,7 @@ import {
 import { getModelReport } from '../../api'
 import { useApp } from '../../store'
 import { ThemeToggle } from '../../components/AppShell'
-import { GITHUB, GitHubIcon, LINKEDIN, LinkedInIcon, REPO } from '../../components/BrandIcons'
+import { BuilderPhoto, GITHUB, GitHubIcon, LINKEDIN, LinkedInIcon, REPO } from '../../components/BrandIcons'
 
 const FEATURES = [
   { icon: Activity, title: 'Failure warning 24 h early', text: 'An XGBoost model plus sensor guardrails scores every machine every hour and says which part is likely to fail, and why.' },
@@ -99,8 +99,11 @@ export function WelcomePage() {
               </button>
             </div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-muted dark:text-white/55">
-              <span>
-                Built by <span className="font-semibold text-ink dark:text-white/85">Muhammad Luqman Butt</span>
+              <span className="flex items-center gap-2">
+                <BuilderPhoto size={36} />
+                <span>
+                  Built by <span className="font-semibold text-ink dark:text-white/85">Muhammad Luqman Butt</span>
+                </span>
               </span>
               <span className="flex items-center gap-1">
                 <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" aria-label="Luqman Butt on LinkedIn (opens in a new tab)" className="grid size-9 place-items-center rounded-lg text-ink/70 hover:bg-ink/5 hover:text-ink dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white">
@@ -234,9 +237,7 @@ export function WelcomePage() {
         </div>
         <div className="lift mt-6 flex flex-col gap-4 rounded-2xl border border-line/80 bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="btn-brand grid size-12 shrink-0 place-items-center rounded-full font-display text-lg font-bold text-white" aria-hidden>
-              LB
-            </span>
+            <BuilderPhoto size={72} className="ring-4 ring-brand-soft ring-offset-0" />
             <div className="min-w-0">
               <p className="text-[11px] font-bold tracking-wider text-brand uppercase">Built by</p>
               <p className="font-display text-lg font-semibold text-ink">Muhammad Luqman Butt</p>

@@ -7,7 +7,7 @@ import { advanceSim, getSim } from '../api'
 import { ROLE_HOME, useApp, type Role } from '../store'
 import { cn, fmtTime } from '../lib/utils'
 import { TourCard } from './TourCard'
-import { GITHUB, GitHubIcon, LINKEDIN, LinkedInIcon } from './BrandIcons'
+import { BuilderPhoto, GITHUB, GitHubIcon, LINKEDIN, LinkedInIcon } from './BrandIcons'
 
 const NAV: { to: string; label: string; short: string; icon: typeof LayoutDashboard; roles: Role[] }[] = [
   { to: '/', label: 'Dashboard', short: 'Home', icon: LayoutDashboard, roles: ['supervisor', 'manager', 'technician'] },
@@ -283,6 +283,7 @@ export function AppShell() {
             <Info size={14} aria-hidden /> About UstadAI &amp; guided demo
           </NavLink>
           <span className="flex items-center gap-1">
+            <BuilderPhoto size={30} className="mr-1" />
             Built by <span className="font-semibold text-ink">Muhammad Luqman Butt</span>
             <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" aria-label="Luqman Butt on LinkedIn (opens in a new tab)" className="ml-1 grid size-9 place-items-center rounded-lg hover:bg-surface-subtle hover:text-[#0A66C2]">
               <LinkedInIcon size={16} />

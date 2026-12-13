@@ -19,3 +19,19 @@ export function GitHubIcon({ size = 18 }: { size?: number }) {
   )
 }
 
+
+/** Luqman's photo in a circle with a thin ring, so it stays crisp on light and dark backgrounds. */
+export function BuilderPhoto({ size = 24, className = '' }: { size?: number; className?: string }) {
+  return (
+    <img
+      src={size < 48 ? '/luqman-face.jpg' : '/luqman.jpg'}
+      alt="Muhammad Luqman Butt"
+      width={size}
+      height={size}
+      loading="lazy"
+      decoding="async"
+      className={`shrink-0 rounded-full object-cover ring-2 ring-brand/40 ring-offset-1 ring-offset-transparent ${className}`}
+      style={{ width: size, height: size }}
+    />
+  )
+}
