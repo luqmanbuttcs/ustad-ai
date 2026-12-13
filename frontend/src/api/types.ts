@@ -55,8 +55,8 @@ export interface Transition { machine_id: number; previous: Status | null; curre
 
 export interface AdvanceResult extends SimState {
   changed: Transition[]
-  work_orders_created: unknown[]
-  alerts_sent: unknown[]
+  work_orders_created: CreatedWorkOrder[]
+  alerts_sent: AlertSent[]
 }
 
 export interface ScoreResult {
@@ -78,8 +78,8 @@ export interface TelemetryResult {
   fixed: { row: number; field: string; action: string }[]
   results: ScoreResult[]
   transitions: Transition[]
-  work_orders_created: unknown[]
-  alerts_sent: unknown[]
+  work_orders_created: CreatedWorkOrder[]
+  alerts_sent: AlertSent[]
 }
 
 export interface TelemetryRowIn {
@@ -154,4 +154,50 @@ export interface ChatResponse {
   suggested_work_order: { machine_id: number; component: string | null; priority: 'P1' | 'P2' | 'P3'; problem: string } | null
   provider: 'groq' | 'gemini' | 'fallback'
   latency_ms: number
+}
+
+export interface CreatedWorkOrder { code: string; machine_id: number; component: string | null; assignee: string | null }
+export interface AlertSent { channel: 'email' | 'whatsapp' | 'log'; delivered: boolean; machines: number[]; error: string | null }
+
+export type WoStatus = 'open' | 'in_progress' | 'done'
+export interface WorkOrder {
+  id: number
+  code: string
+  machine_id: number
+  display_name: string
+  component: string | null
+  component_name: string | null
+  problem: string
+  priority: 'P1' | 'P2' | 'P3'
+  status: WoStatus
+  steps: string[]
+  citations: { manual: string; page: number; snippet: string }[]
+  assignee_id: number | null
+  assignee_name: string | null
+  source: 'auto_alert' | 'chat' | 'manual'
+  created_at: string
+  updated_at: string
+  closed_at: string | null
+}
+export interface Technician { id: number; name: string; skill: string; shift: string; open_work_orders: number }
+export interface AlertItem {
+  id: number
+  machine_id: number
+  work_order_id: number | null
+  channel: 'email' | 'whatsapp' | 'log'
+  delivered: boolean
+  error: string | null
+  message: string
+  created_at: string
+}
+export interface AlertsResponse { channels: Record<'email' | 'whatsapp' | 'log', boolean>; items: AlertItem[] }
+export interface WoKpis {
+  open: number
+  in_progress: number
+  done: number
+  p1_open: number
+  auto_created: number
+  mean_hours_to_close: number | null
+  downtime_hours_avoided_est: number
+  pkr_saved_est: number
 }

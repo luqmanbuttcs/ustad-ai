@@ -22,3 +22,20 @@ export const uploadCsv = async (file: File) => {
 export const getModelReport = async () => (await api.get<ModelReport>('/reports/model')).data
 export const sendChat = async (body: { message: string; machine_id?: number | null; session_id: string; input_mode?: 'text' | 'voice' }) =>
   (await api.post<import('./types').ChatResponse>('/chat', body, { timeout: 60_000 })).data
+
+export const listWorkOrders = async (params: { status?: string; machine_id?: number } = {}) =>
+  (await api.get<import('./types').WorkOrder[]>('/work-orders', { params })).data
+export const createWorkOrder = async (body: { machine_id: number; component?: string | null; problem: string; priority: 'P1' | 'P2' | 'P3'; source: 'chat' | 'manual'; steps?: string[] }) =>
+  (await api.post<import('./types').WorkOrder>('/work-orders', body)).data
+export const updateWorkOrder = async (id: number, body: { status?: string; assignee_id?: number }) =>
+  (await api.patch<import('./types').WorkOrder>(`/work-orders/${id}`, body)).data
+export const listTechnicians = async () => (await api.get<import('./types').Technician[]>('/technicians')).data
+export const listAlerts = async () => (await api.get<import('./types').AlertsResponse>('/alerts')).data
+export const getWoKpis = async () => (await api.get<import('./types').WoKpis>('/work-orders/kpis')).data
+export const transcribe = async (audio: Blob, language: 'auto' | 'ur' | 'en' = 'auto') => {
+  const form = new FormData()
+  const ext = audio.type.includes('mp4') ? 'mp4' : audio.type.includes('ogg') ? 'ogg' : 'webm'
+  form.append('file', audio, `voice.${ext}`)
+  form.append('language', language)
+  return (await api.post<{ text: string; language: string }>('/voice/transcribe', form, { timeout: 45_000 })).data
+}

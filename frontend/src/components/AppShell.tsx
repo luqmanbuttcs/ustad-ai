@@ -27,7 +27,11 @@ function SimClock() {
       const reds = r.changed.filter((c) => c.current === 'red')
       setJustChanged(r.changed.map((c) => c.machine_id))
       if (reds.length) toast.error(`🔴 ${reds.map((c) => `M-${String(c.machine_id).padStart(3, '0')}`).join(', ')} turned critical`)
-      else toast.success(`Clock moved to ${fmtTime(r.sim_now)}. ${r.changed.length} status changes.`)
+      if (r.work_orders_created.length)
+        toast.info(`🛠 ${r.work_orders_created.map((w) => `${w.code} → ${w.assignee ?? 'unassigned'}`).join(', ')}`, {
+          description: r.alerts_sent.some((a) => a.channel === 'email' && a.delivered) ? 'Email alert sent' : undefined,
+        })
+      if (!reds.length) toast.success(`Clock moved to ${fmtTime(r.sim_now)}. ${r.changed.length} status changes.`)
     },
     onError: (e: Error) => toast.error(e.message),
   })

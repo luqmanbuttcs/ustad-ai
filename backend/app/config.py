@@ -37,6 +37,7 @@ class Settings(BaseSettings):
     # alerts (Level 3)
     resend_api_key: str = ""
     alert_email_to: str = ""
+    alert_email_from: str = "UstadAI <onboarding@resend.dev>"  # Resend test sender: only to your own email
     callmebot_phone: str = ""
     callmebot_api_key: str = ""
     alert_cooldown_hours: int = 6

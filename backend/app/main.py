@@ -13,11 +13,12 @@ from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from app import errors
-from app.api import chat, machines, reports, simulator, telemetry
+from app.api import chat, machines, reports, simulator, telemetry, voice, work_orders
 from app.config import BACKEND_DIR, get_settings
 from app.db.seed import needs_seed, reset_and_seed
 from app.db.session import Base, SessionLocal, engine
 from app.rag.retriever import get_retriever
+from app.services.events import handle_transitions
 from app.services.scoring import score_range
 from app.services.sim_clock import data_bounds, get_now
 from app.state import get_predictor
@@ -30,7 +31,8 @@ STATIC_DIR = BACKEND_DIR / "static"  # built React app (copied in by the Dockerf
 def initial_scoring(db: Session) -> None:
     """Score the 24 h before sim start so the dashboard has a status and a risk trend."""
     now = get_now(db)
-    score_range(db, get_predictor(), now - timedelta(hours=24), now, source="replay")
+    transitions = score_range(db, get_predictor(), now - timedelta(hours=24), now, source="replay")
+    handle_transitions(db, transitions, notify=False)  # machines already red get a work order, no email
     db.commit()
 
 
@@ -60,6 +62,8 @@ app.include_router(telemetry.router)
 app.include_router(simulator.router)
 app.include_router(reports.router)
 app.include_router(chat.router)
+app.include_router(work_orders.router)
+app.include_router(voice.router)
 
 
 @app.get("/api/health", tags=["health"])

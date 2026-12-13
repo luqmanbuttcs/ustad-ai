@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { useMutation, useQuery } from '@tanstack/react-query'
-import { AlertTriangle, BookOpen, History, Send, ShieldAlert } from 'lucide-react'
-import { listMachines, sendChat } from '../../api'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { toast } from 'sonner'
+import { AlertTriangle, BookOpen, ClipboardPlus, History, Loader2, Mic, Send, ShieldAlert, Square } from 'lucide-react'
+import { createWorkOrder, listMachines, sendChat, transcribe } from '../../api'
+import { ApiError } from '../../api/client'
 import type { ChatResponse, Citation } from '../../api/types'
 import { Button, StatusBadge } from '../../components/ui'
 import { cn, fmtDate, isUrduScript } from '../../lib/utils'
@@ -49,6 +51,47 @@ function CitationDialog({ c, onClose }: { c: Citation | null; onClose: () => voi
         </div>
       )}
     </dialog>
+  )
+}
+
+function CreateWorkOrder({ r }: { r: ChatResponse }) {
+  const qc = useQueryClient()
+  const [code, setCode] = useState<string | null>(null)
+  const s = r.suggested_work_order
+  const create = useMutation({
+    mutationFn: () =>
+      createWorkOrder({
+        machine_id: s!.machine_id,
+        component: s!.component,
+        problem: s!.problem,
+        priority: s!.priority,
+        source: 'chat',
+        steps: r.steps.length ? r.steps : undefined,
+      }),
+    onSuccess: (wo) => {
+      setCode(wo.code)
+      toast.success(`${wo.code} created${wo.assignee_name ? ` and assigned to ${wo.assignee_name}` : ''}`)
+      qc.invalidateQueries({ queryKey: ['work-orders'] })
+      qc.invalidateQueries({ queryKey: ['machines'] })
+    },
+    onError: (e: Error) => {
+      if (e instanceof ApiError && e.code === 'ALREADY_OPEN') setCode(String(e.details.code ?? 'open'))
+      toast.error(e.message)
+    },
+  })
+  if (!s) return null
+  if (code)
+    return (
+      <p className="text-xs text-slate-600" dir="ltr">
+        Work order <span className="font-mono font-semibold">{code}</span> is open for M-{String(s.machine_id).padStart(3, '0')}.
+      </p>
+    )
+  return (
+    <div dir="ltr">
+      <Button variant="secondary" disabled={create.isPending} onClick={() => create.mutate()} className="min-h-9 text-xs">
+        <ClipboardPlus size={15} aria-hidden /> Create {s.priority} work order for M-{String(s.machine_id).padStart(3, '0')}
+      </Button>
+    </div>
   )
 }
 
@@ -110,11 +153,62 @@ function BotAnswer({ r, onCite }: { r: ChatResponse; onCite: (c: Citation) => vo
           )}
         </details>
       )}
+      <CreateWorkOrder r={r} />
       <p className="text-[11px] text-slate-400" dir="ltr">
         {r.provider === 'fallback' ? 'manual search only' : `answered by ${r.provider}`} · {(r.latency_ms / 1000).toFixed(1)} s
       </p>
     </div>
   )
+}
+
+type RecState = 'idle' | 'recording' | 'transcribing'
+
+function useVoice(onText: (text: string) => void) {
+  const [state, setState] = useState<RecState>('idle')
+  const rec = useRef<MediaRecorder | null>(null)
+  const timer = useRef<number | undefined>(undefined)
+  const supported = typeof window !== 'undefined' && 'MediaRecorder' in window && !!navigator.mediaDevices?.getUserMedia
+
+  const stop = () => {
+    window.clearTimeout(timer.current)
+    if (rec.current?.state === 'recording') rec.current.stop()
+  }
+  const start = async () => {
+    let stream: MediaStream
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+    } catch {
+      toast.error('Microphone permission was blocked. Allow it in the browser address bar, or type instead.')
+      return
+    }
+    const r = new MediaRecorder(stream)
+    const parts: Blob[] = []
+    r.ondataavailable = (e) => e.data.size && parts.push(e.data)
+    r.onstop = async () => {
+      stream.getTracks().forEach((t) => t.stop())
+      const blob = new Blob(parts, { type: r.mimeType || 'audio/webm' })
+      if (blob.size < 1500) {
+        setState('idle')
+        toast.error('Recording was too short. Tap the mic, speak, then tap again.')
+        return
+      }
+      setState('transcribing')
+      try {
+        const { text } = await transcribe(blob)
+        onText(text)
+      } catch (e) {
+        toast.error((e as Error).message)
+      } finally {
+        setState('idle')
+      }
+    }
+    rec.current = r
+    r.start()
+    setState('recording')
+    timer.current = window.setTimeout(stop, 30_000) // hard cap: 30 s
+  }
+  useEffect(() => () => stop(), [])
+  return { state, supported, toggle: () => (state === 'recording' ? stop() : state === 'idle' ? void start() : undefined) }
 }
 
 export function AssistantPage() {
@@ -138,13 +232,14 @@ export function AssistantPage() {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
   }, [msgs, chat.isPending])
 
-  const send = (message: string) => {
+  const send = (message: string, mode: 'text' | 'voice' = 'text') => {
     const t = message.trim()
     if (!t || chat.isPending) return
     setMsgs((m) => [...m, { role: 'user', text: t }])
     setText('')
-    chat.mutate({ message: t, machine_id: machineId, session_id: SESSION, input_mode: 'text' })
+    chat.mutate({ message: t, machine_id: machineId, session_id: SESSION, input_mode: mode })
   }
+  const voice = useVoice((t) => send(t, 'voice'))
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
     send(text)
@@ -226,10 +321,21 @@ export function AssistantPage() {
             rows={2}
             maxLength={1000}
             dir="auto"
-            placeholder="Type your problem… / apna masla likhein…"
+            placeholder={voice.state === 'recording' ? 'Listening… tap ■ when done / bolain…' : 'Type or tap the mic… / likhein ya bolain…'}
             className={cn('w-full resize-none rounded-xl border border-slate-300 px-3 py-2 text-sm', isUrduScript(text) && 'urdu')}
           />
         </label>
+        {voice.supported && (
+          <Button
+            variant={voice.state === 'recording' ? 'primary' : 'secondary'}
+            onClick={voice.toggle}
+            disabled={voice.state === 'transcribing' || chat.isPending}
+            className={cn('min-h-12 px-4', voice.state === 'recording' && 'animate-pulse bg-red-600 hover:bg-red-700')}
+            aria-label={voice.state === 'recording' ? 'Stop recording' : 'Speak your question (Urdu or English)'}
+          >
+            {voice.state === 'recording' ? <Square size={18} aria-hidden /> : voice.state === 'transcribing' ? <Loader2 size={18} className="animate-spin" aria-hidden /> : <Mic size={18} aria-hidden />}
+          </Button>
+        )}
         <Button type="submit" disabled={!text.trim() || chat.isPending} className="min-h-12 px-4" aria-label="Send">
           <Send size={18} aria-hidden />
         </Button>

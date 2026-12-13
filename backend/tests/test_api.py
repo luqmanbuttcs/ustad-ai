@@ -8,6 +8,9 @@ import pytest
 _tmp = tempfile.mkdtemp()
 os.environ["DATABASE_URL"] = f"sqlite:///{_tmp}/test.db"
 os.environ["ADMIN_TOKEN"] = "test-token"
+# never send real alerts or call real APIs from tests, whatever is in .env
+for _k in ("RESEND_API_KEY", "CALLMEBOT_API_KEY", "GROQ_API_KEY", "GEMINI_API_KEY"):
+    os.environ[_k] = ""
 
 from fastapi.testclient import TestClient  # noqa: E402
 
@@ -94,3 +97,57 @@ def test_reset_needs_token(client):
     r = client.post("/api/simulator/reset", headers={"X-Admin-Token": "test-token"})
     assert r.status_code == 200
     assert r.json()["sim_now"].startswith("2015-12-01T06")
+
+
+# ---- Level 3: work orders + alerts -------------------------------------------------------------
+
+
+def test_red_at_start_has_work_order_without_email(client):
+    wos = client.get("/api/work-orders?machine_id=55").json()
+    auto = [w for w in wos if w["source"] == "auto_alert"]
+    assert len(auto) == 1
+    wo = auto[0]
+    assert wo["priority"] == "P1" and wo["code"].startswith("WO-")
+    assert wo["component"] == "comp1" and wo["steps"][0].startswith("Switch off")
+    techs = {t["id"]: t for t in client.get("/api/technicians").json()}
+    assert techs[wo["assignee_id"]]["skill"] == "electrical"
+    m55 = client.get("/api/machines/55").json()
+    assert m55["open_work_order"] == wo["code"]
+
+
+def test_advance_creates_one_work_order_per_red_machine(client):
+    client.post("/api/simulator/advance", json={"hours": 24})
+    client.post("/api/simulator/advance", json={"hours": 6})
+    wos = [w for w in client.get("/api/work-orders").json() if w["source"] == "auto_alert"]
+    machines = [w["machine_id"] for w in wos if w["status"] != "done"]
+    assert len(machines) == len(set(machines))  # never two open auto orders for one machine
+    assert 3 in machines  # M-003 turns red ~24 h after start (comp2 failure on 12-03)
+    alerts = client.get("/api/alerts").json()
+    assert alerts["channels"] == {"email": False, "whatsapp": False, "log": True}
+    assert any(a["machine_id"] == 3 and a["channel"] == "log" for a in alerts["items"])
+    assert not any(a["machine_id"] == 55 for a in alerts["items"])  # start-up orders are silent
+
+
+def test_work_order_lifecycle_and_kpis(client):
+    wo = client.get("/api/work-orders?machine_id=55").json()[0]
+    r = client.patch(f"/api/work-orders/{wo['id']}", json={"status": "in_progress"})
+    assert r.status_code == 200 and r.json()["status"] == "in_progress"
+    r = client.patch(f"/api/work-orders/{wo['id']}", json={"status": "done"})
+    assert r.json()["closed_at"] is not None
+    k = client.get("/api/work-orders/kpis").json()
+    assert k["done"] >= 1 and k["pkr_saved_est"] > 0
+    assert client.patch("/api/work-orders/99999", json={"status": "done"}).status_code == 404
+
+
+def test_manual_work_order_and_duplicate(client):
+    body = {"machine_id": 10, "component": "comp4", "problem": "Bearing noise reported by operator", "priority": "P2"}
+    r = client.post("/api/work-orders", json=body)
+    assert r.status_code == 201 and r.json()["source"] == "manual"
+    assert client.post("/api/work-orders", json=body).status_code == 409
+    assert client.post("/api/work-orders", json={**body, "machine_id": 999}).status_code == 404
+
+
+def test_voice_without_key_is_clear_error(client):
+    r = client.post("/api/voice/transcribe", files={"file": ("a.webm", b"1234", "audio/webm")})
+    assert r.status_code == 503
+    assert r.json()["error"]["code"] == "VOICE_UNAVAILABLE"

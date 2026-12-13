@@ -107,9 +107,12 @@ def answer(db: Session, message: str, machine_id: int | None = None, language: s
     }
 
     def citations(pages: set[tuple[str, int]] | None = None) -> list[dict]:
-        out = []
+        out, seen = [], set()
         for h in hits:
+            if (h["manual"], h["page"]) in seen:
+                continue  # two chunks from the same page -> one chip
             if pages is None or (h["manual"], h["page"]) in pages or ("*", h["page"]) in pages:
+                seen.add((h["manual"], h["page"]))
                 out.append({k: h[k] for k in ("manual", "page", "printed_page", "snippet", "score")})
         return out
 
