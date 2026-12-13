@@ -13,6 +13,17 @@ from app.ml.constants import COMPONENT_NAMES
 from app.rag.retriever import get_retriever
 
 
+_PUMP_WORDS = ("pump", "pamp", "impeller", "cavitation", "priming", "پمپ")
+_MOTOR_WORDS = ("motor", "moter", "winding", "موٹر")
+
+
+def guess_manual_kind(*texts: str) -> str | None:
+    """'pump' or 'motor' when the question names only one of them, else None (search both manuals)."""
+    t = " ".join(texts).lower()
+    pump, motor = any(w in t for w in _PUMP_WORDS), any(w in t for w in _MOTOR_WORDS)
+    return "pump" if pump and not motor else "motor" if motor and not pump else None
+
+
 def search_manual(query: str, kind: str | None = None, k: int = 4) -> tuple[list[dict], bool]:
     r = get_retriever()
     if r is None:

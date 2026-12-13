@@ -57,7 +57,8 @@ class Predictor:
         self.iforest, self.iforest_cols = iso["model"], iso["columns"]
         self.stats = json.loads((art_dir / "sensor_stats.json").read_text())
         self.metrics = json.loads((art_dir / "metrics.json").read_text())
-        self.guard = self.metrics.get("guardrails", {"yellow_z": 4.0, "red_z": 8.0})
+        self.guard = {"yellow_z": 4.0, "red_z": 8.0, "latest_yellow_z": 4.0, "latest_red_z": 5.0}
+        self.guard.update(self.metrics.get("guardrails", {}))
         self.signal_comp = {v: k for k, v in COMPONENT_SIGNAL.items()}
         thr = self.metrics["thresholds"]
         self.yellow = yellow if yellow is not None else thr["yellow"]
@@ -70,6 +71,16 @@ class Predictor:
             z24 = abs(row[f"{s}_mean_24h"] - st["mean"]) / st["std_24h"]
             z3 = abs(row[f"{s}_mean_3h"] - st["mean"]) / st["std_3h"]
             z[s] = float(max(z24, z3))
+        return z
+
+    def _latest_z(self, row: dict) -> dict[str, float]:
+        """|z| of the newest single reading vs. normal hourly spread (0 when the reading is missing)."""
+        z = {}
+        for s in SENSORS:
+            v = row.get(f"{s}_last")
+            st = self.stats[s]
+            sd = st.get("std_1h") or st["std_3h"] * 3**0.5
+            z[s] = 0.0 if v is None or v != v else float(abs(v - st["mean"]) / sd)
         return z
 
     def _worst_window(self, row: dict, sensor: str) -> str:
@@ -108,9 +119,21 @@ class Predictor:
                 status, guardrail = "yellow", worst
                 frac = (z[worst] - gy) / (gr - gy)
                 risk = max(risk, self.yellow + frac * (self.red - self.yellow) * 0.9)
+            # Latest-reading guardrail: one reading far outside the normal hourly spread (as when a
+            # judge pastes a single extreme row) must not be averaged away by the normal hours before it.
+            latest = False
+            zl = self._latest_z(row)
+            lw = max(zl, key=zl.get)
+            ly, lr = self.guard["latest_yellow_z"], self.guard["latest_red_z"]
+            if zl[lw] >= lr and status != "red":
+                status, guardrail, latest = "red", lw, True
+                risk = max(risk, min(0.99, 0.75 + 0.03 * (zl[lw] - lr)))
+            elif zl[lw] >= ly and status == "green":
+                status, guardrail, latest = "yellow", lw, True
+                risk = max(risk, self.yellow + (zl[lw] - ly) / (lr - ly) * (self.red - self.yellow) * 0.9)
             if guardrail:
                 comp = self.signal_comp[guardrail]
-                feat = f"{guardrail}_mean_{self._worst_window(row, guardrail)}"
+                feat = f"{guardrail}_last" if latest else f"{guardrail}_mean_{self._worst_window(row, guardrail)}"
                 text = reason_text(feat, row, self.stats)
                 reasons = [{"feature": feat, "text": text, "guardrail": True}] + [
                     r for r in reasons if r["feature"] != feat

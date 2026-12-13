@@ -86,6 +86,22 @@ def test_extreme_sensor_rows_turn_red(predictor):  # guardrail for judge rows
     assert "Vibration" in s.reasons[0]["text"]
 
 
+def test_single_extreme_row_turns_red(predictor):  # one pasted judge row is not averaged away
+    tel = telemetry(48)
+    tel.loc[tel.index[-1], ["volt", "vibration"]] = [260.0, 75.0]
+    s = predictor.score_at({1: tel.datetime.max()}, tel, NO_ERR, NO_ERR, MACHINES)[0]
+    assert s.status == "red"
+    assert "latest reading" in s.reasons[0]["text"]
+
+
+def test_single_moderate_row_is_watch(predictor):  # about 4.5 hourly std devs: watch, not alarm
+    tel = telemetry(48)
+    tel.loc[tel.index[-1], "pressure"] = 150.0
+    s = predictor.score_at({1: tel.datetime.max()}, tel, NO_ERR, NO_ERR, MACHINES)[0]
+    assert s.status == "yellow"
+    assert "Pressure latest reading" in s.reasons[0]["text"]
+
+
 def test_healthy_rows_stay_green(predictor):
     s = predictor.score_at({1: T0 + pd.Timedelta("47h")}, telemetry(48), NO_ERR, NO_ERR, MACHINES)[0]
     assert s.status in ("green", "yellow")

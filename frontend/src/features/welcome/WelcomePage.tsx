@@ -51,7 +51,7 @@ export function WelcomePage() {
     { value: r ? `${r.events.caught}/${r.events.failures}` : '114/114', label: 'real failures caught in the test period' },
     { value: r ? `${Math.round(r.events.avg_lead_hours)} h` : '23 h', label: 'warning before the breakdown, on average' },
     { value: r ? r.binary.f1.toFixed(2) : '0.96', label: 'F1 score on unseen months' },
-    { value: '87%', label: 'questions answered from the right manual page first' },
+    { value: '84%', label: 'questions answered from the right manual page first' },
   ]
 
   return (

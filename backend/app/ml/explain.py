@@ -27,8 +27,12 @@ def reason_text(feature: str, row: dict, stats: dict) -> str | None:
                 return f"{label} {word} {abs(pct):.0f}% vs previous 24 h (now {m24:.1f})"
             if "std" in feature:
                 return f"{label} unstable: swings of ±{row[feature]:.1f} ({'3 h' if '3h' in feature else '24 h'})"
-            window = "3 h" if "3h" in feature else "24 h"
             val = row[feature]
+            if feature.endswith("_last"):
+                pct = (val - normal) / normal * 100
+                word = "above" if pct >= 0 else "below"
+                return f"{label} latest reading {val:.1f}, {abs(pct):.0f}% {word} normal ({normal:.1f})"
+            window = "3 h" if "3h" in feature else "24 h"
             pct = (val - normal) / normal * 100
             if abs(pct) < 5:
                 return None

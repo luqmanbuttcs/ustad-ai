@@ -11,14 +11,14 @@
     "red": 0.4451
   },
   "binary": {
-    "precision": 0.9257,
+    "precision": 0.9221,
     "recall": 0.9981,
-    "f1": 0.9605,
+    "f1": 0.9586,
     "pr_auc": 0.9994,
     "confusion": [
       [
-        144203,
-        215
+        144192,
+        226
       ],
       [
         5,
@@ -48,7 +48,9 @@
   },
   "guardrails": {
     "yellow_z": 4.0,
-    "red_z": 8.0
+    "red_z": 8.0,
+    "latest_yellow_z": 4.0,
+    "latest_red_z": 5.0
   },
   "per_component": {
     "comp1": {

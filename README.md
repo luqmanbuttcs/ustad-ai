@@ -32,15 +32,15 @@ When a machine breaks in a Pakistani factory, the line stops and everyone waits 
 
 | Test set (Nov–Dec 2015, 147,100 machine-hours) | Precision | Recall | F1 |
 |---|---|---|---|
-| **UstadAI** (XGBoost + sensor guardrails) | **0.926** | **0.998** | **0.961** |
+| **UstadAI** (XGBoost + sensor guardrails) | **0.922** | **0.998** | **0.959** |
 | XGBoost only | 0.985 | 0.998 | 0.992 |
 | Baseline rule (any sensor 24 h z-score > 2) | 0.121 | 1.000 | 0.216 |
 
 All **114 of 114** test-period failures were flagged 🔴, on average **23.5 hours before** they happened. Per-component F1 is 0.98 to 1.00.
 
-The guardrails flag extreme sensor readings even when the model has seen no error codes, which is the case for judges' brand-new rows. They cost a little precision and make the system robust.
+The guardrails flag extreme sensor readings even when the model has seen no error codes, which is the case for judges' brand-new rows. There are two: one on the 3 h and 24 h averages, and one on the **newest single reading**, so a single extreme row pasted in Live Test (for example vibration 75) turns the machine 🔴 at once instead of being averaged away. They cost a little precision (11 extra alarms in two months) and make the system robust.
 
-**Manual search.** On 15 hand-labelled technician questions, the right manual page is the top result for **13/15 (87%)**. Run `python -m scripts.eval_rag` to check. In the app, an LLM first rewrites Urdu and Roman Urdu questions into English search queries.
+**Manual search.** On 25 hand-labelled technician questions (15 original plus 10 judge-style questions written later, without tuning on them), the right manual page is the top result for **21/25 (84%)** and in the top 4 for **23/25 (92%)**. Run `python -m scripts.eval_rag` to check. In the app, an LLM first rewrites Urdu and Roman Urdu questions into English search queries.
 
 Sources: `backend/artifacts/metrics.json` and `backend/data/eval/golden_questions.json`.
 

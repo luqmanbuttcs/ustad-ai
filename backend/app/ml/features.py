@@ -16,6 +16,10 @@ from app.ml.constants import COMPONENTS, ERROR_CODES, MODELS, SENSORS
 MAX_HOURS_SINCE = 8760.0  # cap "hours since replacement" at one year
 
 
+# Newest raw reading per sensor: used by the latest-reading guardrail and explanations, not by the model.
+LAST_COLUMNS = [f"{s}_last" for s in SENSORS]
+
+
 def feature_columns() -> list[str]:
     cols: list[str] = []
     for s in SENSORS:
@@ -121,10 +125,12 @@ def build_features(
         f["age"] = age
         for m in MODELS:
             f[f"model_{m}"] = 1.0 if model == m else 0.0
+        for s_ in SENSORS:  # the newest raw reading, for the latest-reading guardrail (not a model input)
+            f[f"{s_}_last"] = g[s_].to_numpy(dtype=float)
         f.insert(0, "machineID", mid)
         f.insert(0, "datetime", g["datetime"].to_numpy())
         parts.append(f)
 
     out = pd.concat(parts, ignore_index=True)
     out["low_history"] = out["history_hours"] < 24
-    return out[["datetime", "machineID", "history_hours", "low_history"] + feature_columns()]
+    return out[["datetime", "machineID", "history_hours", "low_history"] + feature_columns() + LAST_COLUMNS]

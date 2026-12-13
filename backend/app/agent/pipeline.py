@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 from app.agent import prompts
 from app.agent.language import LANGUAGE_NAMES, detect_language
 from app.agent.llm import LLMUnavailable, get_llm
-from app.agent.tools import get_machine_health, search_history, search_manual
+from app.agent.tools import get_machine_health, guess_manual_kind, search_history, search_manual
 from app.ml.constants import COMPONENT_NAMES
 from app.services.sim_clock import get_now
 
@@ -85,6 +85,8 @@ def answer(db: Session, message: str, machine_id: int | None = None, language: s
     if comp is None and health and health.get("likely_component"):
         comp = health["likely_component"]
     kind = plan.get("manual_kind") if plan.get("manual_kind") in ("motor", "pump") else None
+    if kind is None:  # planner unsure or offline: route by the words in the question
+        kind = guess_manual_kind(message, str(plan.get("english_query") or ""))
     hits, found = search_manual(str(plan.get("english_query") or message), kind=kind)
     history = search_history(db, get_now(db), mid, comp) if (mid or comp) else {"refs": [], "fleet": None, "fixes": []}
 

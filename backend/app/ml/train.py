@@ -42,6 +42,9 @@ VAL_END = pd.Timestamp("2015-11-01")
 # Sensor guardrails: a 24 h or 3 h mean this many healthy-fleet std devs from normal
 GUARD_YELLOW_Z = 4.0
 GUARD_RED_Z = 8.0
+# Latest-reading guardrail: the newest single reading this many hourly std devs from normal
+GUARD_LATEST_YELLOW_Z = 4.0
+GUARD_LATEST_RED_Z = 5.0
 IFOREST_COLS = [f"{s}_mean_3h" for s in SENSORS] + [f"{s}_std_3h" for s in SENSORS]
 
 
@@ -198,12 +201,19 @@ def main() -> None:
             "median": round(float(raw["telemetry"][s].median()), 3),
             "min": round(float(raw["telemetry"][s].min()), 3),
             "max": round(float(raw["telemetry"][s].max()), 3),
+            "std_1h": round(float(raw["telemetry"].loc[raw["telemetry"]["datetime"] < TRAIN_END, s].std()), 3),
         }
         for s in SENSORS
     }
-    guard = {"yellow_z": GUARD_YELLOW_Z, "red_z": GUARD_RED_Z}
+    guard = {
+        "yellow_z": GUARD_YELLOW_Z,
+        "red_z": GUARD_RED_Z,
+        "latest_yellow_z": GUARD_LATEST_YELLOW_Z,
+        "latest_red_z": GUARD_LATEST_RED_Z,
+    }
     zmax = sensor_z(test, sensor_stats).max(axis=1).to_numpy()
-    served_risk = np.where(zmax >= GUARD_RED_Z, np.maximum(test_risk, red), test_risk)
+    zlast = np.max([(test[f"{s}_last"] - sensor_stats[s]["mean"]).abs() / sensor_stats[s]["std_1h"] for s in SENSORS], axis=0)
+    served_risk = np.where((zmax >= GUARD_RED_Z) | (zlast >= GUARD_LATEST_RED_Z), np.maximum(test_risk, red), test_risk)
     served = binary_metrics(y_test, served_risk, red)
 
     ART_DIR.mkdir(parents=True, exist_ok=True)
