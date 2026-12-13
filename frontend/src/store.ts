@@ -13,7 +13,17 @@ export interface Incident { at: string; machines: { id: number; wo: string | nul
 
 export type Theme = 'light' | 'dark'
 
+export type TourStep = 'clock' | 'ask' | 'close'
+export interface Tour { active: boolean; done: TourStep[]; minimized: boolean }
+
 interface AppState {
+  seenIntro: boolean
+  setSeenIntro: (v: boolean) => void
+  tour: Tour
+  startTour: () => void
+  endTour: () => void
+  markTour: (s: TourStep) => void
+  setTourMinimized: (v: boolean) => void
   theme: Theme
   setTheme: (t: Theme) => void
   role: Role
@@ -27,6 +37,13 @@ interface AppState {
 export const useApp = create<AppState>()(
   persist(
     (set) => ({
+      seenIntro: false,
+      setSeenIntro: (seenIntro) => set({ seenIntro }),
+      tour: { active: false, done: [], minimized: false },
+      startTour: () => set({ seenIntro: true, tour: { active: true, done: [], minimized: false } }),
+      endTour: () => set((st) => ({ tour: { ...st.tour, active: false } })),
+      markTour: (step) => set((st) => (st.tour.active && !st.tour.done.includes(step) ? { tour: { ...st.tour, done: [...st.tour.done, step], minimized: false } } : {})),
+      setTourMinimized: (minimized) => set((st) => ({ tour: { ...st.tour, minimized } })),
       theme: typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
       setTheme: (theme) => set({ theme }),
       role: 'supervisor',
@@ -36,6 +53,6 @@ export const useApp = create<AppState>()(
       incident: null,
       setIncident: (incident) => set({ incident }),
     }),
-    { name: 'ustad-app', partialize: (s) => ({ role: s.role, theme: s.theme }) },
+    { name: 'ustad-app', partialize: (s) => ({ role: s.role, theme: s.theme, seenIntro: s.seenIntro, tour: s.tour }) },
   ),
 )

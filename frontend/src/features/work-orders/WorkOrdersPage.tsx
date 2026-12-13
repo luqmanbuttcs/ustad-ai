@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
+import { useApp } from '../../store'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { AlertCircle, BookOpen, CheckCircle2, CircleCheck, Lightbulb, Loader2, Mail, MessageCircle, Mic, PiggyBank, Play, ScrollText, Search, Square, Users } from 'lucide-react'
@@ -170,10 +171,12 @@ function WorkOrderRow({ wo }: { wo: WorkOrder }) {
   const qc = useQueryClient()
   const techs = useQuery({ queryKey: ['technicians'], queryFn: listTechnicians })
   const [closing, setClosing] = useState(false)
+  const markTour = useApp((s) => s.markTour)
   const upd = useMutation({
     mutationFn: (body: { status?: WoStatus; assignee_id?: number } & Partial<Omit<CloseBody, 'status'>>) => updateWorkOrder(wo.id, body),
     onSuccess: (r) => {
       setClosing(false)
+      if (r.status === 'done') markTour('close')
       if (r.fix_notes && r.status === 'done') qc.invalidateQueries({ queryKey: ['knowledge'] })
       toast.success(`${r.code}: ${STATUS_LABEL[r.status]}${r.assignee_name ? ` · ${r.assignee_name}` : ''}`)
       qc.invalidateQueries({ queryKey: ['work-orders'] })

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { useApp } from '../../store'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { AlertTriangle, BookOpen, ClipboardPlus, History, Lightbulb, Loader2, Mic, Send, ShieldAlert, Square, Volume2, Camera, ScanEye, MessageSquarePlus, Sparkles } from 'lucide-react'
@@ -250,16 +251,23 @@ export function AssistantPage() {
   const machines = useQuery({ queryKey: ['machines'], queryFn: listMachines })
   const selected = machines.data?.find((m) => m.id === machineId)
 
+  const markTour = useApp((s) => s.markTour)
   const chat = useMutation({
     mutationFn: sendChat,
-    onSuccess: (res, vars) => setMsgs((m) => [...m, { role: 'bot', res, autoplay: vars.input_mode === 'voice' }]),
+    onSuccess: (res, vars) => {
+      setMsgs((m) => [...m, { role: 'bot', res, autoplay: vars.input_mode === 'voice' }])
+      markTour('ask')
+    },
     onError: (e: Error) => setMsgs((m) => [...m, { role: 'error', text: e.message }]),
   })
 
   const fileRef = useRef<HTMLInputElement>(null)
   const photo = useMutation({
     mutationFn: async ({ file, note }: { file: File; note: string }) => diagnosePhoto(await shrinkPhoto(file), note, machineId, SESSION),
-    onSuccess: (r) => setMsgs((m) => [...m, { role: 'bot', res: r.answer, vision: r.vision }]),
+    onSuccess: (r) => {
+      setMsgs((m) => [...m, { role: 'bot', res: r.answer, vision: r.vision }])
+      markTour('ask')
+    },
     onError: (e: Error) => setMsgs((m) => [...m, { role: 'error', text: e.message }]),
   })
   const busy = chat.isPending || photo.isPending

@@ -1,11 +1,12 @@
 import { useEffect } from 'react'
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { AlertCircle, BarChart3, BriefcaseBusiness, ChevronsUpDown, ClipboardCheck, ClipboardList, Clock3, HardHat, LayoutDashboard, Moon, Radio, Sparkles, Sun, Wrench } from 'lucide-react'
+import { AlertCircle, BarChart3, BriefcaseBusiness, ChevronsUpDown, ClipboardCheck, ClipboardList, Clock3, HardHat, Info, LayoutDashboard, Moon, Radio, Sparkles, Sun, Wrench } from 'lucide-react'
 import { advanceSim, getSim } from '../api'
 import { ROLE_HOME, useApp, type Role } from '../store'
 import { cn, fmtTime } from '../lib/utils'
+import { TourCard } from './TourCard'
 
 const NAV: { to: string; label: string; short: string; icon: typeof LayoutDashboard; roles: Role[] }[] = [
   { to: '/', label: 'Dashboard', short: 'Home', icon: LayoutDashboard, roles: ['supervisor', 'manager', 'technician'] },
@@ -85,6 +86,7 @@ function SimClock({ mobile = false }: { mobile?: boolean }) {
   const qc = useQueryClient()
   const setJustChanged = useApp((s) => s.setJustChanged)
   const setIncident = useApp((s) => s.setIncident)
+  const markTour = useApp((s) => s.markTour)
   const sim = useQuery({ queryKey: ['sim'], queryFn: getSim })
   const adv = useMutation({
     mutationFn: advanceSim,
@@ -92,6 +94,7 @@ function SimClock({ mobile = false }: { mobile?: boolean }) {
       qc.setQueryData(['sim'], { sim_now: r.sim_now, start: r.start, end: r.end })
       qc.invalidateQueries({ predicate: (q) => q.queryKey[0] !== 'sim' && q.queryKey[0] !== 'report' })
       const reds = r.changed.filter((c) => c.current === 'red')
+      markTour('clock')
       setJustChanged(r.changed.map((c) => c.machine_id))
       if (reds.length)
         setIncident({
@@ -138,7 +141,7 @@ function SimClock({ mobile = false }: { mobile?: boolean }) {
 }
 
 export function AppShell() {
-  const { role, setRole, theme } = useApp()
+  const { role, setRole, theme, seenIntro } = useApp()
   const navigate = useNavigate()
   const loc = useLocation()
   const items = NAV.filter((n) => n.roles.includes(role))
@@ -151,6 +154,8 @@ export function AppShell() {
     document.documentElement.dataset.theme = theme
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0A1513' : '#F5F3EC')
   }, [theme])
+
+  if (!seenIntro && loc.pathname === '/') return <Navigate to="/welcome" replace />
 
   return (
     <div className="min-h-dvh pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">
@@ -182,6 +187,9 @@ export function AppShell() {
           </nav>
           <div className="ml-auto flex min-w-0 flex-wrap items-center gap-2">
             <SimClock />
+            <NavLink to="/welcome" viewTransition title="About UstadAI and the guided demo" aria-label="About UstadAI and the guided demo" className="hidden size-10 place-items-center rounded-full border border-line bg-surface-subtle text-muted hover:text-ink min-[400px]:grid">
+              <Info size={18} aria-hidden />
+            </NavLink>
             <ThemeToggle />
             <RolePicker
               role={role}
@@ -197,6 +205,7 @@ export function AppShell() {
       <main className="mx-auto max-w-[1400px] px-3 py-4 min-[360px]:px-4 sm:py-6 md:px-6">
         <div className="page"><Outlet /></div>
       </main>
+      <TourCard />
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 flex justify-around border-t border-line bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
         {items.map((n) => (
           <NavLink

@@ -9,6 +9,7 @@ import { LiveTestPage } from './features/live-test/LiveTestPage'
 import { ReportsPage } from './features/reports/ReportsPage'
 import { AssistantPage } from './features/assistant/AssistantPage'
 import { WorkOrdersPage } from './features/work-orders/WorkOrdersPage'
+import { WelcomePage } from './features/welcome/WelcomePage'
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 10_000, retry: 1, refetchOnWindowFocus: false } } })
 
@@ -26,6 +27,7 @@ function PageError() {
 }
 
 const router = createBrowserRouter([
+  { path: '/welcome', element: <WelcomePage />, errorElement: <PageError /> },
   {
     element: <AppShell />,
     errorElement: <PageError />,
