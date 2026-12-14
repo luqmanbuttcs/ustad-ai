@@ -3,7 +3,7 @@
 > Infinity Hack '26 · AI Track · Level 3.
 > UstadAI predicts which machine will fail in the next 24 hours. It guides the technician to the fix in Urdu, Roman Urdu or English, by text or voice, and quotes the manual page. When a machine turns critical, it writes the work order and sends the alert on its own.
 
-**Live demo:** https://ustadai-production.up.railway.app · **Demo video:** _add link_ · **Pitch deck:** _add link_
+**Live demo:** https://ustadai-production.up.railway.app · **Demo video:** [watch](#demo-video) · **Pitch deck:** [PDF](docs/pitch-deck.pdf)
 
 > The live server may take up to a minute to wake if nobody has used it recently.
 
