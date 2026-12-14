@@ -9,6 +9,12 @@
 
 ![UstadAI welcome page: your factory's AI maintenance engineer](docs/screenshots/welcome.jpg)
 
+## Demo video
+
+https://github.com/user-attachments/assets/e8dafa26-11f5-4110-ad06-8542268d5446
+
+
+
 **Jump to:** [Screenshots](#screenshots) · [What it does](#what-ustadai-does) · [Accuracy](#accuracy) · [Architecture](#architecture) · [Project structure](#project-structure) · [Run it locally](#run-it-locally) · [Demo script](#demo-script-for-judges) · [Team](#team)
 
 ## The problem
