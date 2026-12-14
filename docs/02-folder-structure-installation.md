@@ -6,7 +6,6 @@ The repo root is `C:\Users\Administrator\Desktop\infinity-wave-hackathon`, which
 
 ```text
 infinity-wave-hackathon/
-├── CLAUDE.md                     # ground rules + doc index (read first)
 ├── README.md                     # setup, architecture, team, live link (judged)
 ├── .env.example                  # names only, never values
 ├── .gitignore
@@ -179,7 +178,6 @@ KAGGLE_KEY=
 
 ### 4.1 Phase 0: repo (≈15 min)
 - [ ] `cd C:\Users\Administrator\Desktop\infinity-wave-hackathon`
-- [ ] `git init` → add `.gitignore` (below) → first commit with `CLAUDE.md` + `docs/`
 - [ ] Create public GitHub repo, `git remote add origin …`, `git push -u origin main`
 - [ ] Add all team members as collaborators; list them in README
 
